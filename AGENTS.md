@@ -1,6 +1,7 @@
 # Project rules
 
 - Organisation and invitation signup completion runs through the shared authenticated completion helper after session establishment; invitations use token-and-email-bound server assignment and safe previews, never browser-written roles.
+- Allocation entry points authenticate before dispatch and validate every referenced donor, intent and target against the source organisation, including calls using server privileges; this prevents bypassing RPC containment via the edge URL.
 
 - Beneficiary custom fields reuse the existing sector step and config; settings validate names and labels against shared core-field rules, and exports read education from core columns to avoid duplicate sources of truth.
 

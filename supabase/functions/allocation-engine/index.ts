@@ -7,6 +7,7 @@
 //     resolution: "redirect" | "hold", redirectBeneficiaryId?, reason }
 
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { ALLOCATION_MODE, authorizeAllocation } from '../_shared/allocationAuthorization.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -757,25 +758,27 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    // Resolve calling user (best-effort, used as allocated_by)
+    // Reject unauthenticated direct calls before any elevated reads or writes.
     let actorId: string | null = null;
-    const authHeader = req.headers.get("Authorization");
-    if (authHeader?.startsWith("Bearer ")) {
-      try {
-        const { data, error: queryError } = await supabase.auth.getUser(authHeader.replace("Bearer ", ""));
-        if (queryError) throw new Error(`Database read failed: ${queryError.message}`);
-        actorId = data?.user?.id ?? null;
-      } catch (_) { /* anonymous / service call */ }
+    const token = req.headers.get('Authorization')?.replace(/^Bearer /, '') || '';
+    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    const server = !!serviceKey && token === serviceKey;
+    if (!server) {
+      if (!token) return json(401, { error: 'authentication required' });
+      const { data, error: authError } = await supabase.auth.getUser(token);
+      if (authError || !data.user) return json(401, { error: 'authentication required' });
+      actorId = data.user.id;
     }
 
     const body = await req.json().catch(() => ({}));
-    const mode = body?.mode;
+    await authorizeAllocation(supabase, actorId, server, body);
+    const mode = String(body?.mode || '').toLowerCase();
 
-    if (mode === "allocate_donation") {
+    if (mode === ALLOCATION_MODE.DONATION.toLowerCase()) {
       if (!body.donationId) return json(400, { error: "donationId_required" });
       return await allocateDonation(supabase, body.donationId, actorId);
     }
-    if (mode === "exit_beneficiary") {
+    if (mode === ALLOCATION_MODE.EXIT.toLowerCase()) {
       return await exitBeneficiary(supabase, {
         beneficiaryId: body.beneficiaryId,
         projectId: body.projectId,
@@ -784,7 +787,7 @@ Deno.serve(async (req) => {
         reason: body.reason,
       }, actorId);
     }
-    if (mode === "top_up_project") {
+    if (mode === ALLOCATION_MODE.TOP_UP.toLowerCase()) {
       return await topUpProject(supabase, {
         sourcePoolId: body.sourcePoolId,
         projectId: body.projectId,
