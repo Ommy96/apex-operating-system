@@ -12,6 +12,7 @@ import {
   MapPin,
   Check,
 } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { ApexLogo } from "@/components/brand/ApexLogo";
@@ -121,6 +122,20 @@ const pricingTiers = [
 
 const Index = () => {
   const navigate = useNavigate();
+  // Sections fade up once as they scroll into view; reduced-motion users get no movement.
+  const reduceMotion = useReducedMotion();
+  const ease = [0.16, 1, 0.3, 1] as const;
+  const heroMotion = {
+    initial: { opacity: 0, y: reduceMotion ? 0 : 24 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: reduceMotion ? 0 : 0.8, ease },
+  };
+  const reveal = {
+    initial: { opacity: 0, y: reduceMotion ? 0 : 32 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.15 },
+    transition: { duration: reduceMotion ? 0 : 0.7, ease },
+  };
   const { user } = useAuth();
 
   return (
@@ -190,7 +205,7 @@ const Index = () => {
 
       <main id="landing-main" role="main">
         {/* Hero */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10 sm:pt-24 sm:pb-16">
+        <motion.section {...heroMotion} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10 sm:pt-24 sm:pb-16">
           <div className="grid lg:grid-cols-[1.1fr_1fr] gap-10 items-center">
             <div className="animate-fade-in">
               <div
@@ -263,10 +278,10 @@ const Index = () => {
               </div>
             </div>
           </div>
-        </section>
+        </motion.section>
 
         {/* Problem */}
-        <section className="py-20">
+        <motion.section {...reveal} className="py-20">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl mb-10">
               <p className="text-[13px] uppercase tracking-widest mb-3" style={{ color: "var(--accent-mid)" }}>
@@ -292,10 +307,10 @@ const Index = () => {
               ))}
             </div>
           </div>
-        </section>
+        </motion.section>
 
         {/* Differentiators */}
-        <section
+        <motion.section {...reveal}
           id="product"
           className="py-20 border-y"
           style={{ borderColor: "rgba(255,255,255,0.06)", background: "rgba(255,255,255,0.02)" }}
@@ -336,10 +351,10 @@ const Index = () => {
               ))}
             </div>
           </div>
-        </section>
+        </motion.section>
 
         {/* Product screenshots */}
-        <section className="py-20">
+        <motion.section {...reveal} className="py-20">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl mb-10">
               <p className="text-[13px] uppercase tracking-widest mb-3" style={{ color: "var(--accent-mid)" }}>
@@ -378,10 +393,10 @@ const Index = () => {
               ))}
             </div>
           </div>
-        </section>
+        </motion.section>
 
         {/* Who it's for */}
-        <section
+        <motion.section {...reveal}
           className="py-20 border-y"
           style={{ borderColor: "rgba(255,255,255,0.06)", background: "rgba(255,255,255,0.02)" }}
         >
@@ -410,10 +425,10 @@ const Index = () => {
               ))}
             </div>
           </div>
-        </section>
+        </motion.section>
 
         {/* Pricing */}
-        <section id="pricing" className="py-20">
+        <motion.section {...reveal} id="pricing" className="py-20">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-12">
               <p className="text-[13px] uppercase tracking-widest mb-3" style={{ color: "var(--accent-mid)" }}>
@@ -483,10 +498,10 @@ const Index = () => {
               Indicative pricing. Contact us for confirmed rates and multi-org discounts.
             </p>
           </div>
-        </section>
+        </motion.section>
 
         {/* Final CTA */}
-        <section
+        <motion.section {...reveal}
           className="py-20"
           style={{
             background: "rgba(15,123,108,0.08)",
@@ -525,7 +540,7 @@ const Index = () => {
               </Button>
             </div>
           </div>
-        </section>
+        </motion.section>
       </main>
 
       {/* Footer */}
