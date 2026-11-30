@@ -265,20 +265,6 @@ const Index = () => {
           </div>
         </section>
 
-        {/* Social proof */}
-        <section className="py-8 border-y" style={{ borderColor: "rgba(255,255,255,0.06)", background: "rgba(255,255,255,0.02)" }}>
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <p className="text-[13px] uppercase tracking-widest mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>
-              Trusted in production by
-            </p>
-            <p className="text-white text-lg">
-              Heart to Heart Organization,{" "}
-              <span style={{ color: "rgba(255,255,255,0.6)" }}>in partnership with</span>{" "}
-              NSP-AID Norway
-            </p>
-          </div>
-        </section>
-
         {/* Problem */}
         <section className="py-20">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
