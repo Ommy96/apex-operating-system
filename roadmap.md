@@ -3,9 +3,9 @@
 ## S1 v2 — authorization containment (current request)
 - [x] Inventory vulnerable RPCs, signup callers, role policies and storage state; confirmation is enabled.
 - [x] Replace registration/invitation signatures and revoke anonymous/internal helper access.
-- [ ] Finish authenticated signup completion, URL conflict recovery and safe invitation preview.
-- [ ] Harden RBAC writes, last-admin protection, profile promotion, merge and allocation chain; verify preserved functions.
-- [ ] Run tests and publish a numbered evidence report including all blocked real-user flows.
+- [x] Finish authenticated signup completion, URL conflict recovery and safe invitation preview.
+- [x] Harden RBAC writes, last-admin protection, profile promotion, merge and allocation chain; verify preserved functions.
+- [~] Run tests (212 pass); live signed-in flows blocked — a numbered evidence report including all blocked real-user flows.
 
 ## Remove duplicate sector fields (current request)
 - [x] Check stored sector data: query returned no rows; no education migration or undated history decisions needed.
