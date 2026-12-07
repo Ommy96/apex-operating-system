@@ -19535,6 +19535,10 @@ export type Database = {
           need_type_id: string
         }[]
       }
+      get_donor_institution_overview: {
+        Args: { _account: string }
+        Returns: Json
+      }
       get_donor_requests: {
         Args: Record<PropertyKey, never>
         Returns: {
