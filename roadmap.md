@@ -62,3 +62,10 @@
   - [ ] Phase 6: Funding & Sponsorship (committed/received/disbursed)
   - [ ] Phase 7: Registration wizard + beneficiary profile
   - [ ] Phase 8: Analytics, Communications, staff/donor workspace menus
+
+## Donor portal defects — current request
+- [ ] Diagnose relationship/name counts, photo paths, imported dates and funding rows.
+- [ ] Replace donor name authorization with account membership/relationships; preserve/backfill links and receipt identity.
+- [ ] Add consent-bound private photo policies for portraits and stories.
+- [ ] Deduplicate cards, suppress imported anniversaries and reconcile captured-rate money totals.
+- [ ] Run regression tests and report NSP-AID/Umazi signed-in verification gaps.
