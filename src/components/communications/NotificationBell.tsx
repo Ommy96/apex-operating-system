@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { useNavigate } from 'react-router-dom';
 import { useComplianceAlerts } from '@/hooks/useComplianceAlerts';
 import { COMPLIANCE_LEVEL, COMPLIANCE_SETTINGS_URL } from '@/lib/complianceAlerts';
+import { notificationCategoryLabel } from '@/lib/notificationCategory';
 
 const severityStyles: Record<string, string> = {
   info: "bg-info/10 text-info",
@@ -96,7 +97,7 @@ export function NotificationBell() {
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-semibold truncate">{n.title}</span>
                         <Badge variant="outline" className={cn("text-[9px] px-1 py-0", severityStyles[n.severity] || "")}>
-                          {n.category}
+                          {notificationCategoryLabel(n.category)}
                         </Badge>
                       </div>
                       <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{n.message}</p>
