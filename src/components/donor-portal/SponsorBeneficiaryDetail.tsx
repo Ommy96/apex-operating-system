@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { format, differenceInYears } from 'date-fns';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
-import { GraduationCap, FileText, ShieldCheck, Sparkles, ImageOff } from 'lucide-react';
+import { GraduationCap, FileText, ShieldCheck, Sparkles, ImageOff, Download } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useDonorPortal } from '@/hooks/useDonorPortal';
 import { useDonorFx } from '@/hooks/useDonorFx';
@@ -24,6 +24,8 @@ import {
 import { cn } from '@/lib/utils';
 import { receivedRows, transactionTotal } from '@/lib/donorMoney';
 import { programmeChipClass } from '@/lib/donorPortalDisplay';
+import { DONOR_ACTIVITY } from '@/lib/donorTeam';
+import { generateSponsorProfile } from '@/lib/sponsorProfileData';
 
 function Chips({ items, label }: { items: string[]; label: string }) {
   return (
@@ -47,8 +49,9 @@ export function SponsorBeneficiaryDetail({
   const b = data?.beneficiary;
   const {
     activeEnrollments, sharedBeneficiaryDocuments, getSharedDocumentUrl, currency, correspondence,
-    fetchFundedNeeds, fetchBeneficiaryUpdates, fetchSharedUploads, sendCorrespondence,
+    fetchFundedNeeds, fetchBeneficiaryUpdates, fetchSharedUploads, sendCorrespondence, access, org, logActivity,
   } = useDonorPortal();
+  const [downloading, setDownloading] = useState(false);
   const fx = useDonorFx(currency);
   const [action, setAction] = useState<ActionKind | null>(null);
   const [message, setMessage] = useState('');
@@ -103,7 +106,6 @@ export function SponsorBeneficiaryDetail({
     ['Interests', interests.length ? <Chips items={interests} label="Interests" /> : null],
     ['Strengths', b.personal_strengths],
     ['Wants to be', b.career_ambition],
-    ['About', b.bio ? <span className="whitespace-pre-line leading-relaxed">{b.bio}</span> : null],
   ] as [string, React.ReactNode][]).filter(([, v]) => v != null && v !== '');
   const years = yearsSince(data.donation_date);
   const gradeChange = gradeChangeSince(data.donation_date, b.grade, progression || []);
@@ -143,6 +145,19 @@ export function SponsorBeneficiaryDetail({
       toast.error(`Could not send: ${e?.message || 'unknown error'}`);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const downloadProfile = async () => {
+    setDownloading(true);
+    try {
+      await generateSponsorProfile(b.id);
+      await logActivity(DONOR_ACTIVITY.PROFILE_DOWNLOAD, b.id);
+      toast.success('Profile downloaded');
+    } catch (e: any) {
+      toast.error(`Could not download the profile: ${e?.message || 'unknown error'}`);
+    } finally {
+      setDownloading(false);
     }
   };
 
@@ -199,6 +214,11 @@ export function SponsorBeneficiaryDetail({
             <Button className="min-h-[44px] rounded-xl" onClick={() => setAction(DONOR_REQUEST_KIND.UPDATE)}>
               Request an update
             </Button>
+            {access?.children && (
+              <Button variant="outline" className="min-h-[44px] gap-2 rounded-xl" onClick={downloadProfile} disabled={downloading}>
+                <Download aria-hidden="true" className="h-4 w-4" /> {downloading ? 'Preparing…' : 'Download profile'}
+              </Button>
+            )}
             <Button variant="outline" className="min-h-[44px] rounded-xl" onClick={() => setAction(DONOR_REQUEST_KIND.VISIT_REPORT)}>
               Request a visit report
             </Button>
@@ -251,16 +271,16 @@ export function SponsorBeneficiaryDetail({
       )}
 
       {/* About + What you fund */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <Card className="rounded-2xl">
           <CardContent className="space-y-4 p-5">
             <h3 className="font-display text-lg font-semibold text-donor-heading">About {name || 'this participant'}</h3>
             {aboutRows.length > 0 ? (
-              <dl className="divide-y divide-border">
+              <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
                 {aboutRows.map(([k, v]) => (
-                  <div key={k} className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-[9rem_1fr] sm:gap-4">
-                    <dt className="text-xs font-medium uppercase tracking-wider text-muted-foreground sm:pt-0.5">{k}</dt>
-                    <dd className="text-sm text-foreground">{v}</dd>
+                  <div key={k} className="min-w-0 space-y-1">
+                    <dt className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{k}</dt>
+                    <dd className="break-words text-sm text-foreground">{v}</dd>
                   </div>
                 ))}
               </dl>
@@ -311,6 +331,15 @@ export function SponsorBeneficiaryDetail({
           </CardContent>
         </Card>
       </section>
+
+      {b.bio && b.bio.trim() && (
+        <StorySection
+          title={`${name ? `${name.split(' ')[0]}'s` : 'Their'} story`}
+          text={b.bio}
+          recordedBy={org?.name || null}
+          updatedAt={b.bio_updated_at || null}
+        />
+      )}
 
       {/* Latest */}
       <section className="space-y-3">
@@ -422,5 +451,40 @@ function UpdateCard({ item }: { item: { kind: 'update' | 'upload'; category?: st
         <p className="text-xs text-muted-foreground">{format(new Date(item.date), 'd MMM yyyy')}</p>
       </div>
     </article>
+  );
+}
+
+/** Full-width story: reading width, first 4 lines then a fade with "Read full story". */
+function StorySection({ title, text, recordedBy, updatedAt }: { title: string; text: string; recordedBy: string | null; updatedAt: string | null }) {
+  const ref = useRef<HTMLParagraphElement | null>(null);
+  const [open, setOpen] = useState(false);
+  const [overflows, setOverflows] = useState(false);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || open) return;
+    const check = () => setOverflows(el.scrollHeight > el.clientHeight + 1);
+    check();
+    const ro = new ResizeObserver(check); ro.observe(el);
+    return () => ro.disconnect();
+  }, [text, open]);
+  const id = 'donor-story-body';
+  return (
+    <Card className="rounded-2xl">
+      <CardContent className="space-y-3 p-5 sm:p-6">
+        <h3 className="font-display text-lg font-semibold text-donor-heading">{title}</h3>
+        <div className="relative max-w-[70ch]">
+          <p id={id} ref={ref} className={cn('whitespace-pre-line text-base leading-[1.7] text-foreground', !open && 'line-clamp-4')}>{text}</p>
+          {!open && overflows && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-card to-transparent" />}
+        </div>
+        {(overflows || open) && (
+          <Button variant="link" className="h-auto px-0 text-donor-link" aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)}>
+            {open ? 'Show less' : 'Read full story'}
+          </Button>
+        )}
+        {recordedBy && updatedAt && (
+          <p className="text-xs text-muted-foreground">Recorded by {recordedBy} · {format(new Date(updatedAt), 'MMMM yyyy')}</p>
+        )}
+      </CardContent>
+    </Card>
   );
 }

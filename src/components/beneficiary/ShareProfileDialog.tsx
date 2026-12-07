@@ -19,6 +19,7 @@ import {
   downloadShareableProfile, SHARE_MODES, type ShareMode,
   type ShareNeed, type ShareMilestone, type ShareProgramme,
 } from '@/lib/shareableProfile';
+import { generateSponsorProfile } from '@/lib/sponsorProfileData';
 
 interface Props {
   open: boolean;
@@ -137,6 +138,12 @@ export function ShareProfileDialog({ open, onOpenChange, beneficiary }: Props) {
   const handleExport = async () => {
     setBusy(true);
     try {
+      if (mode === 'sponsor') {
+        await generateSponsorProfile(beneficiary.id);
+        await logExport('pdf', mode);
+        toast.success('Profile exported', { description: `${SHARE_MODES.find(m => m.value === mode)?.label} · logged to audit trail` });
+        return;
+      }
       const extra = await collect();
       await downloadShareableProfile({
         mode,

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { TAGLINE_MAX } from '@/lib/sponsorProfile';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { BookOpen, Save, Loader2, AlertTriangle, Clock } from 'lucide-react';
@@ -36,6 +37,7 @@ export function BeneficiaryBioTab({ beneficiary, canEdit = true, onUpdated }: Pr
     career_ambition: beneficiary?.career_ambition || '',
     favourite_subject: beneficiary?.favourite_subject || '',
     personal_strengths: beneficiary?.personal_strengths || '',
+    profile_tagline: beneficiary?.profile_tagline || '',
   });
   const [saving, setSaving] = useState(false);
 
@@ -47,6 +49,7 @@ export function BeneficiaryBioTab({ beneficiary, canEdit = true, onUpdated }: Pr
       career_ambition: beneficiary?.career_ambition || '',
       favourite_subject: beneficiary?.favourite_subject || '',
       personal_strengths: beneficiary?.personal_strengths || '',
+      profile_tagline: beneficiary?.profile_tagline || '',
     });
   }, [beneficiary?.id]);
 
@@ -56,6 +59,7 @@ export function BeneficiaryBioTab({ beneficiary, canEdit = true, onUpdated }: Pr
     form.career_ambition !== (beneficiary?.career_ambition || '') ||
     form.favourite_subject !== (beneficiary?.favourite_subject || '') ||
     form.personal_strengths !== (beneficiary?.personal_strengths || '') ||
+    form.profile_tagline !== (beneficiary?.profile_tagline || '') ||
     JSON.stringify(form.hobbies_list) !== JSON.stringify(beneficiary?.hobbies_list || []) ||
     JSON.stringify(form.interests) !== JSON.stringify(beneficiary?.interests || [])
   ), [form, beneficiary]);
@@ -68,6 +72,7 @@ export function BeneficiaryBioTab({ beneficiary, canEdit = true, onUpdated }: Pr
     try {
       const patch = {
         ...form,
+        profile_tagline: form.profile_tagline.trim().slice(0, TAGLINE_MAX) || null,
         bio_updated_at: new Date().toISOString(),
         bio_updated_by: user?.id ?? null,
       };
@@ -169,6 +174,18 @@ export function BeneficiaryBioTab({ beneficiary, canEdit = true, onUpdated }: Pr
           <CardTitle className="text-base">Ambition & strengths</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-1.5 md:col-span-2">
+            <Label htmlFor="profile-tagline">One-line description for sponsor profiles</Label>
+            <Input
+              id="profile-tagline"
+              value={form.profile_tagline}
+              maxLength={TAGLINE_MAX}
+              disabled={!canEdit}
+              placeholder="e.g. A determined student who dreams of becoming a nurse"
+              onChange={(e) => setForm({ ...form, profile_tagline: e.target.value })}
+            />
+            <p className="text-xs text-muted-foreground">{form.profile_tagline.length}/{TAGLINE_MAX} · Left out of the profile when empty.</p>
+          </div>
           <div className="space-y-1.5">
             <Label>Career ambition</Label>
             <Input

@@ -1,7 +1,7 @@
 export const DONOR_TYPES = ['individual', 'family', 'institution', 'church', 'corporate', 'government'] as const;
 export const DONOR_ROLES = ['owner', 'programme', 'finance', 'viewer'] as const;
 export const DONOR_MEMBER_STATUS = { INVITED: 'invited', ACTIVE: 'active', REMOVED: 'removed' } as const;
-export const DONOR_ACTIVITY = { SIGN_IN: 'sign_in', DOCUMENT_DOWNLOAD: 'document_download', REPORT_DOWNLOAD: 'report_download' } as const;
+export const DONOR_ACTIVITY = { SIGN_IN: 'sign_in', DOCUMENT_DOWNLOAD: 'document_download', REPORT_DOWNLOAD: 'report_download', PROFILE_DOWNLOAD: 'profile_download' } as const;
 export type DonorRole = typeof DONOR_ROLES[number];
 export interface DonorAccess {
   role: DonorRole; donor_type: string;

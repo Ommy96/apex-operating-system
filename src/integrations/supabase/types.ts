@@ -1534,6 +1534,7 @@ export type Database = {
           phone: string | null
           photo_url: string | null
           primary_need: string | null
+          profile_tagline: string | null
           registration_source: string | null
           religion: string | null
           sector_data: NonNullable<Json>
@@ -1647,6 +1648,7 @@ export type Database = {
           phone?: string | null
           photo_url?: string | null
           primary_need?: string | null
+          profile_tagline?: string | null
           registration_source?: string | null
           religion?: string | null
           sector_data?: NonNullable<Json>
@@ -1759,6 +1761,7 @@ export type Database = {
           phone?: string | null
           photo_url?: string | null
           primary_need?: string | null
+          profile_tagline?: string | null
           registration_source?: string | null
           religion?: string | null
           sector_data?: NonNullable<Json>
@@ -12079,6 +12082,8 @@ export type Database = {
           description: string | null
           donor_birthday_alerts_enabled: boolean
           donor_name_display: string
+          donor_profile_footer: string | null
+          donor_profile_term_months: number | null
           dpo_email: string | null
           dpo_name: string | null
           email: string | null
@@ -12178,6 +12183,8 @@ export type Database = {
           description?: string | null
           donor_birthday_alerts_enabled?: boolean
           donor_name_display?: string
+          donor_profile_footer?: string | null
+          donor_profile_term_months?: number | null
           dpo_email?: string | null
           dpo_name?: string | null
           email?: string | null
@@ -12276,6 +12283,8 @@ export type Database = {
           description?: string | null
           donor_birthday_alerts_enabled?: boolean
           donor_name_display?: string
+          donor_profile_footer?: string | null
+          donor_profile_term_months?: number | null
           dpo_email?: string | null
           dpo_name?: string | null
           email?: string | null
@@ -19618,6 +19627,10 @@ export type Database = {
       }
       get_shared_beneficiary_profile: {
         Args: { _token: string }
+        Returns: Json
+      }
+      get_sponsor_profile_pack: {
+        Args: { _beneficiary: string }
         Returns: Json
       }
       get_staff_task_workload: {

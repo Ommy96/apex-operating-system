@@ -1,5 +1,9 @@
 import jsPDF from 'jspdf';
 import { format } from 'date-fns';
+import {
+  costLine, footerText, journeyRows, profileFileName, supportReceived,
+  type JourneyRow, type SponsorProfilePack,
+} from './sponsorProfile';
 
 /**
  * Shareable beneficiary profile — a privacy artifact, not just a document.
@@ -438,4 +442,212 @@ export async function printShareableProfile(input: ShareProfileInput): Promise<v
   const url = doc.output('bloburl') as unknown as string;
   const win = window.open(url, '_blank');
   if (win) win.addEventListener('load', () => { try { win.focus(); win.print(); } catch { /* ignore */ } });
+}
+
+// ---------- Child sponsorship profile (Heart to Heart template) ----------
+// One template for the donor portal "Download profile" and staff "Share profile → Sponsor".
+// Input is the get_sponsor_profile_pack RPC result, already consent-masked server-side.
+
+const mix = (c: [number, number, number], w: number): [number, number, number] =>
+  c.map((v) => Math.round(v + (255 - v) * w)) as [number, number, number];
+
+/** Crops to a portrait with rounded corners on a canvas; returns a PNG data URL. */
+async function portraitDataUrl(src: string, wMm: number, hMm: number): Promise<string | null> {
+  const data = await loadImage(src);
+  if (!data) return null;
+  return await new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = 12; const W = Math.round(wMm * scale); const H = Math.round(hMm * scale); const r = 4 * scale;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const ctx = c.getContext('2d'); if (!ctx) return resolve(null);
+      ctx.beginPath(); ctx.moveTo(r, 0); ctx.arcTo(W, 0, W, H, r); ctx.arcTo(W, H, 0, H, r); ctx.arcTo(0, H, 0, 0, r); ctx.arcTo(0, 0, W, 0, r); ctx.closePath(); ctx.clip();
+      const s = Math.max(W / img.width, H / img.height);
+      ctx.drawImage(img, (W - img.width * s) / 2, (H - img.height * s) / 2, img.width * s, img.height * s);
+      resolve(c.toDataURL('image/png'));
+    };
+    img.onerror = () => resolve(null);
+    img.src = data;
+  });
+}
+
+export async function buildSponsorProfilePdf(pack: SponsorProfilePack, photoUrl: string | null): Promise<jsPDF> {
+  const teal = hexToRgb(pack.organization.primary_color);
+  const tealLight = mix(teal, 0.88);
+  const ink: [number, number, number] = [33, 37, 41];
+  const grey: [number, number, number] = [110, 110, 110];
+  const coral: [number, number, number] = [214, 88, 66];
+  const rose: [number, number, number] = [252, 236, 233];
+  const BODY = 11; const LH = 5.2; // 11pt body ≈ 3.9mm cap, 5.2mm leading
+
+  const doc = new jsPDF('p', 'mm', 'a4');
+  const PW = doc.internal.pageSize.getWidth(); const PH = doc.internal.pageSize.getHeight();
+  const M = 18; const CW = PW - 2 * M; const BOTTOM = PH - M - 8; // footer band
+  let y = M;
+  const fits = (h: number) => y + h <= BOTTOM;
+  const newPage = () => { doc.addPage(); y = M; };
+  const keep = (h: number) => { if (!fits(h)) newPage(); };
+  const c = pack.child; const first = c.first_name; const orgName = pack.organization.name;
+
+  // a. Header: logo left, teal band right
+  const logo = pack.organization.logo_url ? await loadImage(pack.organization.logo_url) : null;
+  if (logo) { try { doc.addImage(logo, M, y, 34, 17, undefined, 'FAST'); } catch { /* unreadable logo */ } }
+  const bandX = M + 40; const bandW = CW - 40;
+  doc.setFillColor(...teal); doc.rect(bandX, y, bandW, 17, 'F');
+  doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(14);
+  doc.text('Child Sponsorship Profile', bandX + bandW - 5, y + 7.5, { align: 'right' });
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+  doc.text(format(new Date(), 'MMMM yyyy'), bandX + bandW - 5, y + 13, { align: 'right' });
+  y += 25;
+
+  // b. Identity
+  const PWmm = 45; const PHmm = 56;
+  const photo = photoUrl && c.consented ? await portraitDataUrl(photoUrl, PWmm, PHmm) : null;
+  if (photo) { try { doc.addImage(photo, 'PNG', M, y, PWmm, PHmm); } catch { /* skip */ } }
+  else { doc.setFillColor(236, 238, 240); doc.roundedRect(M, y, PWmm, PHmm, 4, 4, 'F'); }
+  const tx = M + PWmm + 8; const tw = CW - PWmm - 8; let ty = y + 8;
+  doc.setTextColor(...ink); doc.setFont('helvetica', 'bold'); doc.setFontSize(22);
+  const nameLines: string[] = doc.splitTextToSize(c.name || 'A sponsored child', tw);
+  doc.text(nameLines, tx, ty); ty += nameLines.length * 8.5;
+  if (c.tagline) {
+    doc.setFont('helvetica', 'italic'); doc.setFontSize(12); doc.setTextColor(...teal);
+    const tl: string[] = doc.splitTextToSize(c.tagline, tw); doc.text(tl, tx, ty); ty += tl.length * 5.6 + 2;
+  }
+  ty += 3;
+  const age = calcAge(c.date_of_birth);
+  const ident: [string, string][] = ([
+    ['AGE', age != null ? `${age} years` : ''],
+    ['GENDER', c.gender ? String(c.gender).replace(/^\w/, (s) => s.toUpperCase()) : ''],
+    ['PROGRAMME', pack.programmes.join(', ')],
+  ] as [string, string][]).filter(([, v]) => v);
+  ident.forEach(([k, v]) => {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(...grey); doc.text(k, tx, ty);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(BODY); doc.setTextColor(...ink);
+    const vl: string[] = doc.splitTextToSize(v, tw - 30); doc.text(vl, tx + 30, ty); ty += Math.max(1, vl.length) * LH + 1.5;
+  });
+  y = Math.max(y + PHmm, ty) + 9;
+
+  const headingH = 10;
+  const heading = (t: string) => {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(...teal);
+    doc.setCharSpace(0.4); doc.text(t.toUpperCase(), M, y); doc.setCharSpace(0);
+    doc.setDrawColor(...teal); doc.setLineWidth(0.3); doc.line(M, y + 2, PW - M, y + 2);
+    y += headingH - 1;
+  };
+
+  // c. Story — heading kept with first paragraph lines
+  if (c.bio && c.bio.trim()) {
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(BODY);
+    const paras = c.bio.split(/\n\s*\n|\r?\n/).map((p) => p.trim()).filter(Boolean);
+    const paraLines = paras.map((p) => doc.splitTextToSize(p, CW) as string[]);
+    keep(headingH + Math.min(paraLines[0].length, 3) * LH);
+    heading(`${first ? `${first}'s` : 'Their'} story`);
+    paraLines.forEach((lines, i) => {
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(BODY); doc.setTextColor(...ink);
+      if (!fits(Math.min(lines.length, 2) * LH)) newPage();
+      lines.forEach((ln) => { if (!fits(LH)) newPage(); doc.text(ln, M, y + 3.8); y += LH; });
+      if (i < paraLines.length - 1) y += 2.5;
+    });
+    y += 7;
+  }
+
+  // d. Journey table — rows never split
+  const rows = journeyRows(pack);
+  if (rows.length) {
+    const LW = 42; const pad = 3;
+    const measure = (r: JourneyRow) => {
+      doc.setFont('helvetica', r.bold ? 'bold' : 'normal'); doc.setFontSize(BODY);
+      const tl: string[] = doc.splitTextToSize(r.text, CW - LW - 2 * pad);
+      doc.setFont('helvetica', 'bold'); const ll: string[] = doc.splitTextToSize(r.label, LW - 2 * pad);
+      return { tl, ll, h: Math.max(tl.length, ll.length) * LH + 2 * pad };
+    };
+    const first0 = measure(rows[0]);
+    keep(headingH + first0.h);
+    heading('The journey so far');
+    rows.forEach((r) => {
+      const m = measure(r);
+      if (!fits(m.h)) newPage();
+      doc.setFillColor(...tealLight); doc.rect(M, y, LW, m.h, 'F');
+      doc.setDrawColor(220, 224, 226); doc.setLineWidth(0.2); doc.rect(M, y, CW, m.h);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(BODY); doc.setTextColor(...teal); doc.text(m.ll, M + pad, y + pad + 3.8);
+      doc.setFont('helvetica', r.bold ? 'bold' : 'normal'); doc.setTextColor(...ink); doc.text(m.tl, M + LW + pad, y + pad + 3.8);
+      y += m.h;
+    });
+    y += 8;
+  }
+
+  // e. Support received / current needs — boxes never split
+  const support = supportReceived(pack); const open = pack.needs_open; const cost = costLine(pack);
+  if (support.length || open.length || cost) {
+    const gap = 6; const BW = (CW - gap) / 2; const pad = 5; const iw = BW - 2 * pad - 6;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(BODY);
+    const sl = support.map((s) => doc.splitTextToSize(s, iw) as string[]);
+    const ol = open.map((s) => doc.splitTextToSize(s, iw) as string[]);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(14);
+    const cl: string[] = cost ? doc.splitTextToSize(cost, BW - 2 * pad) : [];
+    const listH = (l: string[][]) => l.reduce((h, x) => h + x.length * LH + 1.5, 0);
+    const emptyH = LH + 1.5;
+    const h1 = 14 + (sl.length ? listH(sl) : emptyH) + pad;
+    const h2 = 14 + (ol.length ? listH(ol) : emptyH) + (cl.length ? cl.length * 6.5 + 4 : 0) + pad;
+    const H = Math.max(h1, h2);
+    keep(H);
+    const box = (x: number, fill: [number, number, number], title: string, titleColor: [number, number, number]) => {
+      doc.setFillColor(...fill); doc.roundedRect(x, y, BW, H, 3, 3, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(...titleColor); doc.text(title, x + pad, y + 9);
+    };
+    box(M, tealLight, 'SUPPORT RECEIVED', teal);
+    let by = y + 15;
+    doc.setFontSize(BODY);
+    if (sl.length) sl.forEach((lines) => {
+      doc.setDrawColor(...teal); doc.setLineWidth(0.6);
+      doc.line(M + pad, by + 1.6, M + pad + 1.4, by + 3); doc.line(M + pad + 1.4, by + 3, M + pad + 3.6, by - 0.2);
+      doc.setFont('helvetica', 'normal'); doc.setTextColor(...ink); doc.text(lines, M + pad + 6, by + 3); by += lines.length * LH + 1.5;
+    });
+    else { doc.setFont('helvetica', 'italic'); doc.setTextColor(...grey); doc.text('None recorded yet', M + pad, by + 3); }
+    const x2 = M + BW + gap;
+    box(x2, rose, 'CURRENT NEEDS', coral);
+    by = y + 15;
+    if (ol.length) ol.forEach((lines) => {
+      doc.setFillColor(...coral); doc.circle(x2 + pad + 1.3, by + 1.8, 1.1, 'F');
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(BODY); doc.setTextColor(...ink); doc.text(lines, x2 + pad + 6, by + 3); by += lines.length * LH + 1.5;
+    });
+    else { doc.setFont('helvetica', 'italic'); doc.setFontSize(BODY); doc.setTextColor(...grey); doc.text('No open needs recorded', x2 + pad, by + 3); by += emptyH; }
+    if (cl.length) { by += 3; doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.setTextColor(...coral); doc.text(cl, x2 + pad, by + 4.5); }
+    y += H + 9;
+  }
+
+  // f. Closing line
+  doc.setFont('helvetica', 'italic'); doc.setFontSize(12);
+  const close: string[] = doc.splitTextToSize(`Your support gives ${first || 'this child'} the chance to learn, to grow and to reach for a better future.`, CW - 10);
+  keep(close.length * 6 + 4);
+  doc.setTextColor(...teal); doc.text(close, PW / 2, y + 4, { align: 'center' }); y += close.length * 6 + 8;
+
+  // g. About the organisation
+  const desc = (pack.organization.description || '').trim();
+  if (desc) {
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(BODY);
+    const dl: string[] = doc.splitTextToSize(desc, CW - 12);
+    const H = 15 + dl.length * LH + 5;
+    keep(Math.min(H, BOTTOM - M));
+    doc.setFillColor(243, 244, 246); doc.roundedRect(M, y, CW, Math.min(H, BOTTOM - y), 3, 3, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(...teal); doc.text(`ABOUT ${orgName.toUpperCase()}`, M + 6, y + 9);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(BODY); doc.setTextColor(...ink); doc.text(dl, M + 6, y + 16.5);
+    y += H;
+  }
+
+  // h. Footer on every page
+  const foot: string[] = (() => { doc.setFont('helvetica', 'normal'); doc.setFontSize(10); return doc.splitTextToSize(footerText(pack), CW); })();
+  const pages = (doc as any).internal.pages.length - 1;
+  for (let i = 1; i <= pages; i++) {
+    doc.setPage(i);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(...grey);
+    doc.setDrawColor(220, 220, 220); doc.setLineWidth(0.2); doc.line(M, PH - M - 4, PW - M, PH - M - 4);
+    doc.text(foot.slice(0, 2), PW / 2, PH - M + 0.5, { align: 'center' });
+  }
+  return doc;
+}
+
+export async function downloadSponsorProfile(pack: SponsorProfilePack, photoUrl: string | null): Promise<void> {
+  const doc = await buildSponsorProfilePdf(pack, photoUrl);
+  doc.save(profileFileName(pack));
 }

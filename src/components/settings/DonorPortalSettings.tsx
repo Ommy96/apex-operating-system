@@ -29,6 +29,7 @@ import { format } from 'date-fns';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ensureWritten } from '@/lib/settingsWrite';
 import { DONOR_NAME_DISPLAY, type DonorNameDisplay } from '@/lib/donorPortalDisplay';
+import { DEFAULT_PROFILE_FOOTER } from '@/lib/sponsorProfile';
 
 interface DonorAccount {
   id: string;
@@ -101,6 +102,32 @@ export function DonorPortalSettings() {
       ensureWritten(result, 'names shown to donors');
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['donor-name-display', orgId] }); toast.success('Saved'); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const { data: profileSettings } = useQuery({
+    queryKey: ['donor-profile-settings', orgId],
+    enabled: !!orgId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from('organizations').select('id, donor_profile_footer, donor_profile_term_months').eq('id', orgId).maybeSingle();
+      if (error) { toast.error(error.message); throw error; }
+      return { footer: (data?.donor_profile_footer as string | null) || '', term: data?.donor_profile_term_months ? String(data.donor_profile_term_months) : '' };
+    },
+  });
+  const [footerDraft, setFooterDraft] = useState<string | null>(null);
+  const [termDraft, setTermDraft] = useState<string | null>(null);
+  const saveProfileSettings = useMutation({
+    mutationFn: async () => {
+      const footer = (footerDraft ?? profileSettings?.footer ?? '').trim();
+      const termRaw = (termDraft ?? profileSettings?.term ?? '').trim();
+      const term = termRaw ? Number(termRaw) : null;
+      if (term != null && (!Number.isInteger(term) || term < 1 || term > 12)) throw new Error('Term length must be a whole number of months from 1 to 12');
+      const result = await (supabase as any).from('organizations')
+        .update({ donor_profile_footer: footer && footer !== DEFAULT_PROFILE_FOOTER ? footer : null, donor_profile_term_months: term })
+        .eq('id', orgId).select('id');
+      ensureWritten(result, 'sponsor profile settings');
+    },
+    onSuccess: () => { setFooterDraft(null); setTermDraft(null); queryClient.invalidateQueries({ queryKey: ['donor-profile-settings', orgId] }); toast.success('Saved'); },
     onError: (e: any) => toast.error(e.message),
   });
 
@@ -266,6 +293,30 @@ export function DonorPortalSettings() {
               <SelectItem value={DONOR_NAME_DISPLAY.FULL_NAME}>Full name</SelectItem>
             </SelectContent>
           </Select>
+        </CardContent>
+      </Card>
+
+      {/* Sponsor profile PDF */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">Sponsor profile download</CardTitle>
+          <CardDescription>Used on the child sponsorship profile that sponsors and staff download.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="profile-footer">Footer note</Label>
+            <Input id="profile-footer" value={footerDraft ?? (profileSettings?.footer || DEFAULT_PROFILE_FOOTER)} disabled={!profileSettings}
+              onChange={(e) => setFooterDraft(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="profile-term">School term length (months)</Label>
+            <Input id="profile-term" type="number" min={1} max={12} className="max-w-[10rem]" placeholder="Not set: cost shown per month"
+              value={termDraft ?? profileSettings?.term ?? ''} disabled={!profileSettings} onChange={(e) => setTermDraft(e.target.value)} />
+            <p className="text-xs text-muted-foreground">When set, the sponsorship cost is shown per term instead of per month.</p>
+          </div>
+          <Button size="sm" onClick={() => saveProfileSettings.mutate()} disabled={!profileSettings || saveProfileSettings.isPending || (footerDraft == null && termDraft == null)}>
+            Save
+          </Button>
         </CardContent>
       </Card>
 

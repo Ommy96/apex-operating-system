@@ -74,7 +74,7 @@ export function useDonorPortal(period: string = 'all') {
           id, beneficiary_id, started_on, start_date_verified, status, ended_on,
           beneficiary:beneficiaries!sponsor_relationships_beneficiary_id_fkey(
             id, photo_url, beneficiary_code, beneficiary_type, gender, grade, academic_level,
-            institution_name, status, date_of_birth, county, bio, hobbies_list, interests, career_ambition,
+            institution_name, status, date_of_birth, county, bio, bio_updated_at, hobbies_list, interests, career_ambition,
             favourite_subject, personal_strengths, consent_given
           )`).eq('donor_account_id', donorId).eq('organization_id', orgId)
           .eq('status', SPONSOR_STATUS.ACTIVE).is('ended_on', null).order('id')),
