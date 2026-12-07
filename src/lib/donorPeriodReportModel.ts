@@ -27,7 +27,7 @@ export function buildReportModel(r: PeriodReport, currency: string, programmeNam
     model.tiles = [
       { label: 'Received', value: tileValue(m.received, currency, P), allTime: tileValue(m.received, currency) },
       { label: 'Allocated', value: tileValue(m.allocated, currency, P), allTime: tileValue(m.allocated, currency) },
-      { label: basis === 'child' ? 'Spent' : 'Spent (programme-wide)', value: tileValue(m.spent, currency, P), allTime: tileValue(m.spent, currency) },
+      { label: 'Spent', value: tileValue(m.spent, currency, P), allTime: tileValue(m.spent, currency) },
       { label: 'Balance', value: balanceValue(m.allocated, m.spent, basis, currency, P), allTime: balanceValue(m.allocated, m.spent, basis, currency) },
     ];
     const groups = spendingByPurpose(m.spent as SpentRow[], currency, P);
@@ -100,7 +100,7 @@ export function buildReportModel(r: PeriodReport, currency: string, programmeNam
   if (r.scope !== 'beneficiary' && r.sections.impact) {
     const re = r.reach || {};
     if (r.scope === 'programme') {
-      model.sections.push({
+      model.sections.unshift({
         title: 'Reach', note: 'Groups under 5 are shown as <5 to protect privacy.', headers: ['Measure', 'Children'],
         rows: [['Reached in the period', cell(re.reached)], ['New enrolments', cell(re.new)], ['Exits', cell(re.exits)],
           ...(re.gender || []).map((g: any) => [`Gender: ${g.label}`, cell(g.n)]), ...(re.age || []).map((g: any) => [`Age ${g.label}`, cell(g.n)])],

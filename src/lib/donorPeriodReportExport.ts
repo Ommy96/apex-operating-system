@@ -18,12 +18,12 @@ export function reportPdf(model: ReportModel, orgName: string): jsPDF {
     const w = (CW - 9) / 4;
     model.tiles.forEach((tile, i) => {
       const x = M + i * (w + 3);
-      doc.setFillColor(240, 247, 246); doc.roundedRect(x, y, w, 24, 2, 2, 'F');
+      doc.setFillColor(240, 247, 246); doc.roundedRect(x, y, w, 28, 2, 2, 'F');
       doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(...teal); doc.text(tile.label.toUpperCase(), x + 3, y + 6, { maxWidth: w - 6 });
       doc.setFontSize(11); doc.setTextColor(...ink); doc.text(doc.splitTextToSize(tile.value, w - 6).slice(0, 2), x + 3, y + 12);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(...grey); doc.text(doc.splitTextToSize(`All time: ${tile.allTime}`, w - 6).slice(0, 1), x + 3, y + 21);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(...grey); doc.text(doc.splitTextToSize(`All time: ${tile.allTime}`, w - 6).slice(0, 2), x + 3, y + 21);
     });
-    y += 31;
+    y += 35;
   }
   for (const s of model.sections) {
     if (y + 22 > PH - M) { doc.addPage(); y = M; }

@@ -17,7 +17,7 @@ import { DONOR_MONEY_DEFINITIONS } from '@/lib/donorMoney';
 
 interface Props { donorAccountId: string; scope: 'portfolio' | 'programme' | 'beneficiary'; targetId?: string | null; periodStart: string; periodEnd: string; currency: string; programmeName?: string }
 
-const TILE_TERMS: Record<string, keyof typeof DONOR_MONEY_DEFINITIONS> = { Received: 'received', Allocated: 'allocated', Spent: 'spent', 'Spent (programme-wide)': 'spent', Balance: 'balance' };
+const TILE_TERMS: Record<string, keyof typeof DONOR_MONEY_DEFINITIONS> = { Received: 'received', Allocated: 'allocated', Spent: 'spent', Balance: 'balance' };
 
 /** Period report: what happened with the money and what changed between two dates. Built only from the donor-safe server report. */
 export function DonorPeriodReport({ donorAccountId, scope, targetId, periodStart, periodEnd, currency, programmeName }: Props) {
