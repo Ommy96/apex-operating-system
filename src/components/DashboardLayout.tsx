@@ -27,14 +27,8 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   const location = useLocation();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [showBanner, setShowBanner] = useState(false);
 
   const impersonating = typeof window !== 'undefined' ? JSON.parse(sessionStorage.getItem('impersonating_org') || 'null') : null;
-
-  useEffect(() => {
-    const needs2fa = sessionStorage.getItem("requires_2fa_setup") === "true";
-    setShowBanner(needs2fa && location.pathname !== "/setup-2fa");
-  }, [location.pathname]);
 
   useEffect(() => {
     if (impersonating && user) {
@@ -112,22 +106,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             navigate('/admin/infera');
             window.location.reload();
           }}>Exit Impersonation</Button>
-        </BannerAlert>
-      )}
-
-      {/* 2FA banner */}
-      {showBanner && (
-        <BannerAlert 
-          borderColor="var(--status-warning)" 
-          bg="var(--status-warning-bg)" 
-          icon={ShieldAlert} 
-          iconColor="var(--status-warning)"
-          onDismiss={() => { setShowBanner(false); sessionStorage.removeItem("requires_2fa_setup"); }}
-        >
-          <span style={{ color: 'var(--brand-ink-2)' }}>
-            Your role requires two-factor authentication. Set it up now to maintain access.
-          </span>
-          <Button size="sm" variant="outline" onClick={() => navigate("/setup-2fa")} className="text-[12px]">Set up 2FA</Button>
         </BannerAlert>
       )}
 

@@ -169,16 +169,6 @@ export default function DonorPortal() {
     );
   }
 
-  if (access?.mfa_required && !access.mfa_satisfied) {
-    return <div className="donor-theme min-h-screen grid place-items-center p-4"><Card className="max-w-md w-full"><CardContent className="p-6 space-y-4 text-center">
-      <ShieldAlert className="h-8 w-8 mx-auto text-warning" />
-      <h1 className="text-xl font-bold">Two-factor sign-in required</h1>
-      <p className="text-sm text-muted-foreground">Owners and finance officers of institutional donors must use an authenticator app before viewing the portal.</p>
-      <Button className="w-full" onClick={() => navigate('/setup-2fa?next=/donor/dashboard')}>Set up or verify two-factor sign-in</Button>
-      <Button variant="ghost" onClick={handleSignOut}>Sign out</Button>
-    </CardContent></Card></div>;
-  }
-
   const handleViewBeneficiary = async (beneficiaryId: string) => {
     setSelectedBeneficiary(beneficiaryId);
     setLoadingDetail(true);

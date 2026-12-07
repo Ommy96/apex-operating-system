@@ -45,7 +45,6 @@ export function SystemConfiguration() {
     trialDays: 14,
     maxLoginAttempts: 5,
     sessionTimeout: 480,
-    enforce2FA: false,
     passwordMinLength: 8,
     requireSpecialChars: true,
     maxFileUploadMB: 10,
@@ -224,7 +223,6 @@ export function SystemConfiguration() {
                 </div>
                 <div className="space-y-3">
                   {[
-                    { key: 'enforce2FA', label: 'Enforce 2FA for Admin Roles', desc: 'Require two-factor authentication for all admin and management users' },
                     { key: 'requireSpecialChars', label: 'Require Special Characters', desc: 'Passwords must contain at least one special character' },
                   ].map(item => (
                     <div key={item.key} className="flex items-center justify-between p-3 rounded-lg bg-muted-foreground/30 border border-border/30">

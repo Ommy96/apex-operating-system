@@ -343,7 +343,6 @@ export function UserAccessSettings({ section }: Props) {
           </CardHeader>
           <CardContent className="space-y-4">
             {[
-              { key: 'enforce2fa', label: 'Enforce Two-Factor Authentication', desc: 'Require all users to enable 2FA' },
               { key: 'passwordExpiry', label: 'Password Expiry (90 days)', desc: 'Force password changes every 90 days' },
               { key: 'loginAttemptLimit', label: 'Login Attempt Limiting', desc: 'Lock accounts after 5 failed attempts' },
               { key: 'sessionTimeout', label: 'Auto Session Timeout', desc: 'Automatically log out after 30 minutes of inactivity' },

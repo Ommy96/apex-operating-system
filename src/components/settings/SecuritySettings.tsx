@@ -1,4 +1,7 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -28,7 +31,39 @@ export function SecuritySettings() {
   );
 
   const timeout = String(security.values.sessionTimeout ?? "60");
-  const has2FA = !!(user as any)?.factors?.length;
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [code, setCode] = useState("");
+  const [removing, setRemoving] = useState(false);
+  const factors = useQuery({
+    queryKey: ["my-mfa-factors", user?.id], enabled: !!user?.id,
+    queryFn: async () => {
+      const { data, error } = await supabase.auth.mfa.listFactors();
+      if (error) { toast.error(`Could not check two-factor status: ${error.message}`); throw error; }
+      return data?.totp || [];
+    },
+  });
+  const factor = factors.data?.[0];
+  const has2FA = !!factor;
+
+  // Removing a verified factor needs a fresh code from the authenticator app.
+  const removeFactor = async () => {
+    if (!factor) return;
+    setRemoving(true);
+    try {
+      const { data: ch, error: chErr } = await supabase.auth.mfa.challenge({ factorId: factor.id });
+      if (chErr) throw chErr;
+      const { error: vErr } = await supabase.auth.mfa.verify({ factorId: factor.id, challengeId: ch.id, code: code.trim() });
+      if (vErr) throw vErr;
+      const { error } = await supabase.auth.mfa.unenroll({ factorId: factor.id });
+      if (error) throw error;
+      setCode("");
+      toast.success("Two-factor sign-in removed");
+      qc.invalidateQueries({ queryKey: ["my-mfa-factors"] });
+    } catch (e: any) {
+      toast.error(`Could not remove two-factor sign-in: ${e?.message || "unknown error"}`);
+    } finally { setRemoving(false); }
+  };
 
   useEffect(() => {
     localStorage.setItem("session_timeout", timeout);
@@ -63,10 +98,24 @@ export function SecuritySettings() {
           <div className="flex items-center justify-between">
             <div>
               <Label className="text-sm font-medium">Two-Factor Authentication</Label>
-              <p className="text-xs text-muted-foreground mt-0.5">Add an extra layer of security to your account</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Optional. Add an extra layer of security to your account</p>
             </div>
-            <Badge variant={has2FA ? "default" : "secondary"}>{has2FA ? "Enabled" : "Disabled"}</Badge>
+            <div className="flex items-center gap-2">
+              <Badge variant={has2FA ? "default" : "secondary"}>{has2FA ? "Enabled" : "Disabled"}</Badge>
+              {!factors.isLoading && !has2FA && <Button size="sm" variant="outline" onClick={() => navigate("/setup-2fa")}>Turn on</Button>}
+            </div>
           </div>
+          {has2FA && (
+            <div className="flex flex-wrap items-end gap-2">
+              <div className="space-y-1">
+                <Label htmlFor="remove-2fa-code" className="text-xs">Code from your authenticator app</Label>
+                <Input id="remove-2fa-code" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} className="w-36" />
+              </div>
+              <Button size="sm" variant="outline" disabled={code.trim().length !== 6 || removing} onClick={removeFactor}>
+                {removing ? "Removing…" : "Remove two-factor"}
+              </Button>
+            </div>
+          )}
 
           {/* Session timeout */}
           <div className="flex items-center justify-between gap-4">

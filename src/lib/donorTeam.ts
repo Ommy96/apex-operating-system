@@ -4,7 +4,7 @@ export const DONOR_MEMBER_STATUS = { INVITED: 'invited', ACTIVE: 'active', REMOV
 export const DONOR_ACTIVITY = { SIGN_IN: 'sign_in', DOCUMENT_DOWNLOAD: 'document_download', REPORT_DOWNLOAD: 'report_download' } as const;
 export type DonorRole = typeof DONOR_ROLES[number];
 export interface DonorAccess {
-  role: DonorRole; donor_type: string; mfa_required: boolean; mfa_satisfied: boolean;
+  role: DonorRole; donor_type: string;
   children: boolean; money: boolean; money_summary: boolean; impact: boolean; team: boolean;
 }
 export const sameValue = (a: string | null | undefined, b: string) => (a || '').toLowerCase() === b.toLowerCase();

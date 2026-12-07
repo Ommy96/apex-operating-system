@@ -232,24 +232,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } else if (data.user) {
       supabase.from('profiles').update({ last_login_at: new Date().toISOString() })
         .eq('user_id', data.user.id).then(() => {});
-
-      // Check 2FA requirement for org_admin roles
-      try {
-        const role = await fetchUserRole(data.user.id);
-        if (role === 'admin') {
-          const { data: factorsData, error: factorsDataError } = await supabase.auth.mfa.listFactors();
-          if (factorsDataError) throw factorsDataError;
-          const totpFactors = factorsData?.totp || [];
-          if (totpFactors.length === 0) {
-            sessionStorage.setItem('requires_2fa_setup', 'true');
-          } else {
-            sessionStorage.removeItem('requires_2fa_setup');
-          }
-        }
-      } catch (e) {
-        logger.error('MFA check failed:', e);
-        toast({ title: 'Access check failed', description: `Could not check two-factor status: ${(e as any)?.message ?? 'unknown error'}`, variant: 'destructive' });
-      }
     }
     
     return { error };
