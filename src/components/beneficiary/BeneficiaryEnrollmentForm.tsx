@@ -70,6 +70,8 @@ export const BeneficiaryEnrollmentForm = ({
   // Donation form state
   const [isDonationOpen, setIsDonationOpen] = useState(false);
   const [donorName, setDonorName] = useState('');
+  const [donorAccountId, setDonorAccountId] = useState<string | null>(null);
+  const [editDonorAccountId, setEditDonorAccountId] = useState<string | null>(null);
   const [donationAmount, setDonationAmount] = useState('');
   const [donationDate, setDonationDate] = useState(new Date().toISOString().split('T')[0]);
   const [donationProgramId, setDonationProgramId] = useState('');
@@ -104,6 +106,15 @@ export const BeneficiaryEnrollmentForm = ({
   }, []);
 
   // Fetch existing donor names
+  const { data: donorAccounts = [] } = useQuery({
+    queryKey: ['enrollment-donor-accounts', currentOrganization?.organization_id],
+    enabled: !!currentOrganization?.organization_id,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('donor_accounts').select('id, donor_name').eq('organization_id', currentOrganization?.organization_id ?? '').eq('is_active', true);
+      if (error) { toast.error(error.message); throw error; }
+      return data || [];
+    },
+  });
   const { data: existingDonors = [] } = useQuery({
     queryKey: ['existing-donor-names', currentOrganization?.organization_id],
     queryFn: async () => {
@@ -292,6 +303,7 @@ export const BeneficiaryEnrollmentForm = ({
         program_id: donationProgramId || null,
         sponsorship_package_id: donationPackageId || null,
         donor_name: donorName.trim(),
+        donor_account_id: donorAccountId,
         amount_received: donationAmount ? parseFloat(donationAmount) : null,
         donation_date: donationDate || null,
         notes: donationNotes || null,
@@ -356,6 +368,7 @@ export const BeneficiaryEnrollmentForm = ({
       if (!editDonorId || !editDonorName.trim()) throw new Error('Donor name required');
       const { error } = await supabase.from('beneficiary_donors').update({
         donor_name: editDonorName.trim(),
+        donor_account_id: editDonorAccountId,
         amount_received: editDonorAmount ? parseFloat(editDonorAmount) : null,
         donation_date: editDonorDate || null,
         notes: editDonorNotes || null,
@@ -382,6 +395,7 @@ export const BeneficiaryEnrollmentForm = ({
 
   const resetDonationForm = () => {
     setDonorName('');
+    setDonorAccountId(null);
     setDonationAmount('');
     setDonationDate(new Date().toISOString().split('T')[0]);
     setDonationProgramId('');
@@ -399,6 +413,7 @@ export const BeneficiaryEnrollmentForm = ({
   const openEditDonor = (donor: any) => {
     setEditDonorId(donor.id);
     setEditDonorName(donor.donor_name || '');
+    setEditDonorAccountId(donor.donor_account_id || null);
     setEditDonorAmount(donor.amount_received?.toString() || '');
     setEditDonorDate(donor.donation_date || '');
     setEditDonorNotes(donor.notes || '');
@@ -406,6 +421,7 @@ export const BeneficiaryEnrollmentForm = ({
 
   const openDonationDialog = (programId?: string) => {
     setDonorName('');
+    setDonorAccountId(null);
     setDonationAmount('');
     setDonationDate(new Date().toISOString().split('T')[0]);
     setDonationProgramId(programId || '');
@@ -442,6 +458,14 @@ export const BeneficiaryEnrollmentForm = ({
 
     return (
       <div className="space-y-3">
+        <Select value={(isDonationOpen ? donorAccountId : editDonorAccountId) || 'unlinked'} onValueChange={id => {
+          const account = donorAccounts.find(a => a.id === id);
+          if (isDonationOpen) setDonorAccountId(account?.id || null); else setEditDonorAccountId(account?.id || null);
+          if (account) onChange(account.donor_name);
+        }}>
+          <SelectTrigger aria-label="Donor portal account"><SelectValue placeholder="Donor portal account" /></SelectTrigger>
+          <SelectContent><SelectItem value="unlinked">No portal account</SelectItem>{donorAccounts.map(a => <SelectItem key={a.id} value={a.id}>{a.donor_name}</SelectItem>)}</SelectContent>
+        </Select>
         <Input
           placeholder="Type a donor name or search existing donors"
           value={value}

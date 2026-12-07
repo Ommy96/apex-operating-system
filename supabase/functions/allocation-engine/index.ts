@@ -198,13 +198,13 @@ async function itemiseByPackage(
   },
 ) {
   // 1) Locate the sponsorship (beneficiary_donors) with a package.
-  //    donor_account_id link is not on beneficiary_donors, so we match by
-  //    beneficiary_id and prefer records with a package attached.
+  //    Use the donor account identity, not another donor's package.
   const { data: sponsorships, error: sponsorshipsError } = await supabase
     .from("beneficiary_donors")
     .select("id, sponsorship_package_id, created_at")
     .eq("organization_id", args.organization_id)
     .eq("beneficiary_id", args.beneficiary_id)
+    .eq("donor_account_id", args.donor_account_id)
     .not("sponsorship_package_id", "is", null)
     .order("created_at", { ascending: false })
     .limit(1);

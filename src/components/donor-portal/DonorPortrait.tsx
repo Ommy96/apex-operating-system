@@ -48,7 +48,7 @@ interface Props {
  * panel — never initials, which would leak the withheld name.
  */
 export function DonorPortrait({ photoPath, consented, name, showReleaseBadge, compact, className }: Props) {
-  const { ref, src, markFailed } = useInViewSignedPhoto(photoPath, consented);
+  const { ref, src, failed, markFailed } = useInViewSignedPhoto(photoPath, consented);
   const showPhoto = consented && !!src;
   return (
     <div ref={ref} className={cn('relative aspect-[4/5] w-full overflow-hidden rounded-[20px]', className)}>
@@ -63,7 +63,7 @@ export function DonorPortrait({ photoPath, consented, name, showReleaseBadge, co
         <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-border bg-donor-inset p-4 text-center">
           <UserRound aria-hidden="true" className={compact ? 'h-10 w-10 text-muted-foreground' : 'h-16 w-16 text-muted-foreground'} />
           {consented ? (
-            <p className="text-xs text-muted-foreground">Photo not available right now.</p>
+            <p className="text-xs text-muted-foreground">{!photoPath ? 'No photo on file.' : failed ? 'Photo not available right now.' : 'Photo loading…'}</p>
           ) : (
             <>
               <span className="sr-only">Photo withheld — no release on file</span>

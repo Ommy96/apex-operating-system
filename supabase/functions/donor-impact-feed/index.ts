@@ -48,8 +48,8 @@ Deno.serve(async (req) => {
   const authHeader = req.headers.get("Authorization") ?? "";
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    { auth: { persistSession: false } }
+    Deno.env.get("SUPABASE_ANON_KEY")!,
+    { auth: { persistSession: false }, global: { headers: { Authorization: authHeader } } }
   );
 
   try {
@@ -63,23 +63,23 @@ Deno.serve(async (req) => {
     const token = authHeader.replace(/^Bearer\s+/i, "");
     const { data: authData, error: authError } = await supabase.auth.getUser(token);
     if (authError || !authData.user) throw new Error("Unauthorized");
-    const { data: account, error: accountError } = await supabase.from("donor_accounts")
-      .select("id, organization_id, donor_name").eq("user_id", authData.user.id).eq("is_active", true).maybeSingle();
+    const { data: accounts, error: accountError } = await supabase.rpc('get_my_donor_account');
+    const account = body.donor_account_id ? (accounts || []).find((a: any) => a.id === body.donor_account_id) : accounts?.[0];
     if (accountError) throw accountError;
     if (!account || (body.donor_account_id && body.donor_account_id !== account.id)) throw new Error("Forbidden");
     const donorAccountId = account.id;
     const { data: updates, error: updatesError } = await supabase.from('sponsorship_updates')
-      .select('id,title,content,created_at,beneficiary_id,donor_name,contribution_id')
+      .select('id,title,content,created_at,beneficiary_id,donor_account_id,donor_name,contribution_id')
       .eq('organization_id', account.organization_id).eq('visible_to_donor', true)
       .not('approved_at','is',null).is('deleted_at',null).order('created_at',{ascending:false});
     if (updatesError) throw updatesError;
-    const { data: links, error: linksError } = await supabase.from('beneficiary_donors')
-      .select('beneficiary_id,amount_received').eq('organization_id',account.organization_id).eq('donor_name',account.donor_name);
+    const { data: links, error: linksError } = await supabase.from('sponsor_relationships')
+      .select('beneficiary_id').eq('organization_id',account.organization_id).eq('donor_account_id',account.id).eq('status','active').is('ended_on',null);
     if (linksError) throw linksError;
     const ids = new Set((links || []).map((r: any) => r.beneficiary_id));
-    const posts = (updates || []).filter((u: any) => ids.has(u.beneficiary_id) && (!u.donor_name || u.donor_name === account.donor_name) && !u.contribution_id)
+    const posts = (updates || []).filter((u: any) => ids.has(u.beneficiary_id) && (!u.donor_account_id && !u.donor_name || u.donor_account_id === account.id) && !u.contribution_id)
       .map((u: any) => ({id:u.id,kind:'approved_update',occurred_at:u.created_at,title:u.title,body:u.content,photo_url:null,attribution_base:0,attribution_currency:'KES'}));
-    return new Response(JSON.stringify({ok:true,posts,totals:{recorded:(links||[]).reduce((sum:number,r:any)=>sum+Number(r.amount_received||0),0),currency:'KES'},next_cursor:null}),{status:200,headers:{...corsHeaders,'Content-Type':'application/json'}});
+    return new Response(JSON.stringify({ok:true,posts,next_cursor:null}),{status:200,headers:{...corsHeaders,'Content-Type':'application/json'}});
   } catch (e: any) {
     return new Response(JSON.stringify({ ok: false, message: String(e?.message ?? e) }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });

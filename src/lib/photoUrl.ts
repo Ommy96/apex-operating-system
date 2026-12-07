@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 export const PHOTO_BUCKET = 'beneficiary-photos';
 
 /** Buckets whose objects are private and must be read through signed URLs. */
-const PRIVATE_BUCKETS = ['beneficiary-photos', 'child-photos', 'beneficiary-documents'];
+const PRIVATE_BUCKETS = ['beneficiary-photos', 'child-photos', 'beneficiary-documents', 'impact-stories'];
 
 /**
  * Values stored in `photo_url` come in three historical shapes:
@@ -52,8 +52,6 @@ export function isValidExternalImageUrl(value: string): boolean {
   }
 }
 
-const cache = new Map<string, { url: string; expires: number }>();
-
 /** Resolve any stored photo reference to a renderable src (signed when private). */
 export async function resolvePhotoSrc(
   value: string | null | undefined,
@@ -63,16 +61,11 @@ export async function resolvePhotoSrc(
   if (!ref) return null;
   if (ref.kind === 'external') return ref.url;
 
-  const cacheKey = `${ref.bucket}/${ref.path}`;
-  const hit = cache.get(cacheKey);
-  if (hit && hit.expires > Date.now()) return hit.url;
-
   const { data, error } = await supabase.storage
     .from(ref.bucket)
     .createSignedUrl(ref.path, ttlSeconds);
-  if (error || !data?.signedUrl) return null;
-
-  cache.set(cacheKey, { url: data.signedUrl, expires: Date.now() + (ttlSeconds - 60) * 1000 });
+  if (error) throw error;
+  if (!data?.signedUrl) return null;
   return data.signedUrl;
 }
 

@@ -22,6 +22,7 @@ import {
   isStatus, needStatusLabel, yearsSince,
 } from '@/lib/donorProfile';
 import { cn } from '@/lib/utils';
+import { receivedRows, transactionTotal } from '@/lib/donorMoney';
 
 type ActionKind = typeof DONOR_REQUEST_KIND[keyof typeof DONOR_REQUEST_KIND] | 'letter';
 
@@ -185,10 +186,10 @@ export function SponsorBeneficiaryDetail({
             </div>
           )}
 
-          {data.amount_received ? (
+          {data.receipts?.some((r: any) => Number(r.amount_received) > 0) ? (
             <p className="text-sm text-donor-secondary">
               Your recorded contribution:{' '}
-              <FxAmount amount={Number(data.amount_received)} currency="KES" on={data.donation_date} fx={fx} className="font-semibold text-donor-heading" />
+              <span className="font-semibold text-donor-heading">{transactionTotal(receivedRows([], data.receipts), currency)}</span>
             </p>
           ) : null}
         </div>

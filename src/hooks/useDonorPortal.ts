@@ -526,6 +526,7 @@ export function useDonorPortal(period: string = 'all') {
     impactStories,
     totals,
     receivedDonations,
+    sponsorshipReceipts,
     updatePreferredCurrency,
     sendCorrespondence,
     fetchBeneficiaryAcademics,

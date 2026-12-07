@@ -3,7 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useDonorPortal } from '@/hooks/useDonorPortal';
 import { useDonorFx, FX_DISCLOSURE } from '@/hooks/useDonorFx';
-import { money } from '@/lib/donorMoney';
+import { transactionTotal, receivedRows } from '@/lib/donorMoney';
 import { Building2, Users, Sparkles } from 'lucide-react';
 
 interface Props {
@@ -11,7 +11,7 @@ interface Props {
 }
 
 export function DonorProgrammesTab({ onSelectProgramme }: Props) {
-  const { programmes, impactStories, currency, totals } = useDonorPortal();
+  const { programmes, impactStories, currency, sponsorshipReceipts } = useDonorPortal();
   const fx = useDonorFx(currency);
 
   if (!programmes.length) {
@@ -57,8 +57,7 @@ export function DonorProgrammesTab({ onSelectProgramme }: Props) {
                   </div>
                   <div>
                     <p className="text-xs uppercase tracking-wider text-muted-foreground">You contributed</p>
-                    <span className="font-semibold text-success">{money(p.contributedBase, p.currency || totals.currency)}</span>
-                    <p className="text-xs text-muted-foreground">Recorded currency · no aggregate FX snapshot</p>
+                    <span className="font-semibold text-success">{transactionTotal(receivedRows([], sponsorshipReceipts.filter((r: any) => r.program_id === p.id)), currency)}</span>
                   </div>
                 </div>
 

@@ -30,14 +30,22 @@ Deno.serve(async (req) => {
     );
 
     const body = await req.json();
-    const { records, org_id, donor_name, dry_run, action, categories, multiplier, notes_text } = body;
+    const { records, org_id, donor_account_id, dry_run, action, categories, multiplier, notes_text } = body;
+    const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+    const { data: caller, error: callerError } = await supabase.auth.getUser(token);
+    if (callerError || !caller.user) throw new Error('Authentication required');
+    const { data: belongs, error: belongsError } = await supabase.rpc('user_belongs_to_org', { _user_id: caller.user.id, _org_id: org_id });
+    if (belongsError || !belongs) throw new Error('Organisation access required');
+    const { data: account, error: accountError } = await supabase.from('donor_accounts').select('id, donor_name').eq('id', donor_account_id).eq('organization_id', org_id).single();
+    if (accountError || !account) throw new Error('Select a donor account in this organisation');
+    const donor_name = account.donor_name;
 
     // Bulk update action: update amount and notes for existing donor records by category
     if (action === "bulk_update" || action === "bulk_update_null") {
       if (!org_id || !donor_name || !multiplier) {
         return new Response(
           JSON.stringify({ error: "Missing fields for bulk_update" }),
-          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
 
@@ -45,12 +53,12 @@ Deno.serve(async (req) => {
         .from("beneficiary_donors")
         .select("id, notes, amount_received")
         .eq("organization_id", org_id)
-        .eq("donor_name", donor_name);
+        .eq("donor_account_id", donor_account_id);
 
       if (fetchErr) {
         return new Response(
           JSON.stringify({ error: fetchErr.message }),
-          { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
 
@@ -100,7 +108,7 @@ Deno.serve(async (req) => {
     if (!records || !org_id || !donor_name) {
       return new Response(
         JSON.stringify({ error: "Missing required fields" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
@@ -148,7 +156,7 @@ Deno.serve(async (req) => {
       .from("beneficiary_donors")
       .select("id, beneficiary_id, program_id, donor_name")
       .eq("organization_id", org_id)
-      .eq("donor_name", donor_name);
+      .eq("donor_account_id", donor_account_id);
     if (existingDonorsError) throw new Error(`Database read failed: ${existingDonorsError.message}`);
 
     const existingDonorSet = new Set(
@@ -279,6 +287,7 @@ Deno.serve(async (req) => {
                 beneficiary_id: beneficiaryId,
                 program_id: programId,
                 donor_name: donor_name,
+                donor_account_id,
                 amount_received: record.amount || 0,
                 donation_date: new Date().toISOString().split("T")[0],
                 notes: `Bulk import - ${record.category}`,
@@ -306,7 +315,7 @@ Deno.serve(async (req) => {
   } catch (err) {
     return new Response(
       JSON.stringify({ error: err.message }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 });

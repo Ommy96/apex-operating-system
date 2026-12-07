@@ -405,6 +405,7 @@ export function useMatchAndEnroll() {
             beneficiary_id: beneficiaryId,
             program_id: project.program_id ?? application.program_id ?? null,
             sponsorship_package_id: packageId,
+            donor_account_id: donorAccountId || null,
             donor_name: donorName || "Package sponsor",
             amount_received: packageCost ?? 0,
             donation_date: new Date().toISOString().slice(0, 10),

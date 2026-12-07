@@ -45,8 +45,7 @@ Deno.serve(async (req) => {
     const path = toPath(String(ref));
     if (!path || !path.startsWith(`${story.org_id}/`)) return json({ error: "Photo not available" });
 
-    const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const { data: signed, error: signErr } = await admin.storage.from("impact-stories").createSignedUrl(path, 60);
+    const { data: signed, error: signErr } = await userClient.storage.from("impact-stories").createSignedUrl(path, 60);
     if (signErr || !signed?.signedUrl) return json({ error: signErr?.message || "Could not sign photo" });
     return json({ url: signed.signedUrl, expires_in: 60 });
   } catch (e) {

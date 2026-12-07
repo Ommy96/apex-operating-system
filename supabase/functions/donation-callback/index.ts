@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
 
     const { data: donation, error: donationError } = await admin
       .from("donations")
-      .select("id, organization_id, campaign_id, donor_name, amount, donor_phone, metadata")
+      .select("id, organization_id, campaign_id, donor_account_id, donor_name, amount, currency, fx_snapshot, donor_phone, metadata")
       .eq("provider_reference", reference)
       .maybeSingle();
     if (donationError) throw new Error(`Database read failed: ${donationError.message}`);
@@ -59,6 +59,10 @@ Deno.serve(async (req) => {
             beneficiary_id: campaign.beneficiary_id,
             program_id: campaign.program_id,
             donor_name: donation.donor_name,
+            donor_account_id: donation.donor_account_id,
+            donation_id: donation.id,
+            currency: donation.currency,
+            fx_snapshot: donation.fx_snapshot,
             amount_received: donation.amount,
             donation_date: new Date().toISOString(),
             notes: `Public donation via M-Pesa (${receipt || reference})`,

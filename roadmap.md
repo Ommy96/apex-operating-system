@@ -64,8 +64,10 @@
   - [ ] Phase 8: Analytics, Communications, staff/donor workspace menus
 
 ## Donor portal defects — current request
-- [ ] Diagnose relationship/name counts, photo paths, imported dates and funding rows.
-- [ ] Replace donor name authorization with account membership/relationships; preserve/backfill links and receipt identity.
-- [ ] Add consent-bound private photo policies for portraits and stories.
-- [ ] Deduplicate cards, suppress imported anniversaries and reconcile captured-rate money totals.
-- [ ] Run regression tests and report NSP-AID/Umazi signed-in verification gaps.
+- [x] Diagnose relationship/name counts, photo paths, imported dates and funding rows.
+- [x] Replace donor name authorization with account membership/relationships; preserve/backfill links and receipt identity.
+- [x] Add consent-bound private photo policies for portraits and stories.
+- [x] Deduplicate cards, suppress imported anniversaries and reconcile captured-rate money totals.
+- [x] Run regression tests (222 pass).
+- [ ] Signed-in NSP-AID/Umazi/cross-organisation photo checks — this backend cannot provide verification sessions; Umazi has no donor account.
+- [ ] Replace Google Drive webpage photo links with private stored photos — needs the original image files.

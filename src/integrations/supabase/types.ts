@@ -16756,6 +16756,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           deleted_at: string | null
+          donor_account_id: string | null
           donor_name: string | null
           file_type: string | null
           file_url: string | null
@@ -16779,6 +16780,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           deleted_at?: string | null
+          donor_account_id?: string | null
           donor_name?: string | null
           file_type?: string | null
           file_url?: string | null
@@ -16801,6 +16803,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           deleted_at?: string | null
+          donor_account_id?: string | null
           donor_name?: string | null
           file_type?: string | null
           file_url?: string | null
@@ -16827,6 +16830,13 @@ export type Database = {
             columns: ["contribution_id"]
             isOneToOne: false
             referencedRelation: "donations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sponsorship_updates_donor_account_id_fkey"
+            columns: ["donor_account_id"]
+            isOneToOne: false
+            referencedRelation: "donor_accounts"
             referencedColumns: ["id"]
           },
           {
