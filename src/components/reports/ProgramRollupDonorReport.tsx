@@ -22,6 +22,8 @@ interface Props {
   restriction?: "restricted" | "unrestricted" | "time_restricted";
   periodStart: string;
   periodEnd: string;
+  /** Donor members without money access get reach and results only. */
+  showMoney?: boolean;
 }
 
 export function ProgramRollupDonorReport({
@@ -31,6 +33,7 @@ export function ProgramRollupDonorReport({
   restriction = "restricted",
   periodStart,
   periodEnd,
+  showMoney = true,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [exporting, setExporting] = useState(false);
@@ -131,14 +134,14 @@ export function ProgramRollupDonorReport({
         <Card>
           <CardHeader><CardTitle className="text-base">Programme reach & spend</CardTitle></CardHeader>
           <CardContent>
-            <div className="grid grid-cols-3 gap-4 text-center text-sm">
+            <div className={`grid gap-4 text-center text-sm ${showMoney ? "grid-cols-3" : "grid-cols-2"}`}>
               <div><p className="text-2xl font-bold">{projects.length}</p><p className="text-muted-foreground">Projects</p></div>
               <div><p className="text-2xl font-bold">{combinedReach}</p><p className="text-muted-foreground">Combined reach</p></div>
-              <div><p className="text-2xl font-bold"><CurrencyAmount amount={combinedSpend} currency="KES" /></p><p className="text-muted-foreground">Spent in period</p></div>
+              {showMoney && <div><p className="text-2xl font-bold"><CurrencyAmount amount={combinedSpend} currency="KES" /></p><p className="text-muted-foreground">Spent in period</p></div>}
             </div>
-            <p className="text-xs text-muted-foreground mt-3">
+            {showMoney && <p className="text-xs text-muted-foreground mt-3">
               Your contribution allocated to this programme: <span className="font-medium"><CurrencyAmount amount={donorTotal.data || 0} currency="KES" /></span>. All figures in KES equivalent.
-            </p>
+            </p>}
           </CardContent>
         </Card>
 
@@ -181,14 +184,14 @@ export function ProgramRollupDonorReport({
             ) : (
               <Table>
                 <TableHeader>
-                  <TableRow><TableHead>Project</TableHead><TableHead className="text-right">Reach</TableHead><TableHead className="text-right">Spent</TableHead></TableRow>
+                  <TableRow><TableHead>Project</TableHead><TableHead className="text-right">Reach</TableHead>{showMoney && <TableHead className="text-right">Spent</TableHead>}</TableRow>
                 </TableHeader>
                 <TableBody>
                   {(projectSummaries.data || []).map((p) => (
                     <TableRow key={p.id}>
                       <TableCell className="text-sm">{p.name}</TableCell>
                       <TableCell className="text-right text-sm">{p.reach}</TableCell>
-                      <TableCell className="text-right text-sm"><CurrencyAmount amount={p.spend} currency="KES" /></TableCell>
+                      {showMoney && <TableCell className="text-right text-sm"><CurrencyAmount amount={p.spend} currency="KES" /></TableCell>}
                     </TableRow>
                   ))}
                 </TableBody>

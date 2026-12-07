@@ -12078,6 +12078,7 @@ export type Database = {
           default_new_staff_role: string | null
           description: string | null
           donor_birthday_alerts_enabled: boolean
+          donor_name_display: string
           dpo_email: string | null
           dpo_name: string | null
           email: string | null
@@ -12176,6 +12177,7 @@ export type Database = {
           default_new_staff_role?: string | null
           description?: string | null
           donor_birthday_alerts_enabled?: boolean
+          donor_name_display?: string
           dpo_email?: string | null
           dpo_name?: string | null
           email?: string | null
@@ -12273,6 +12275,7 @@ export type Database = {
           default_new_staff_role?: string | null
           description?: string | null
           donor_birthday_alerts_enabled?: boolean
+          donor_name_display?: string
           dpo_email?: string | null
           dpo_name?: string | null
           email?: string | null
@@ -19527,6 +19530,13 @@ export type Database = {
         Returns: string
       }
       get_donor_access: { Args: { _account: string }; Returns: Json }
+      get_donor_beneficiary_names: {
+        Args: { _account: string }
+        Returns: {
+          beneficiary_id: string
+          donor_name: string
+        }[]
+      }
       get_donor_funded_needs: {
         Args: { _beneficiary: string }
         Returns: {

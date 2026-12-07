@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { format, differenceInYears } from 'date-fns';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
@@ -23,6 +23,15 @@ import {
 } from '@/lib/donorProfile';
 import { cn } from '@/lib/utils';
 import { receivedRows, transactionTotal } from '@/lib/donorMoney';
+import { programmeChipClass } from '@/lib/donorPortalDisplay';
+
+function Chips({ items, label }: { items: string[]; label: string }) {
+  return (
+    <ul className="flex flex-wrap gap-1.5" aria-label={label}>
+      {items.map((c) => <li key={c} className="rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs text-donor-heading">{c}</li>)}
+    </ul>
+  );
+}
 
 type ActionKind = typeof DONOR_REQUEST_KIND[keyof typeof DONOR_REQUEST_KIND] | 'letter';
 
@@ -37,7 +46,7 @@ export function SponsorBeneficiaryDetail({
 }: { data: any; academics: any[]; progression: any[]; loading: boolean }) {
   const b = data?.beneficiary;
   const {
-    enrollments, sharedBeneficiaryDocuments, getSharedDocumentUrl, currency, correspondence,
+    activeEnrollments, sharedBeneficiaryDocuments, getSharedDocumentUrl, currency, correspondence,
     fetchFundedNeeds, fetchBeneficiaryUpdates, fetchSharedUploads, sendCorrespondence,
   } = useDonorPortal();
   const fx = useDonorFx(currency);
@@ -46,8 +55,11 @@ export function SponsorBeneficiaryDetail({
   const [submitting, setSubmitting] = useState(false);
 
   const myEnrollments = useMemo(
-    () => (enrollments || []).filter((e: any) => e.beneficiary_id === b?.id),
-    [enrollments, b?.id],
+    () => {
+      const seen = new Set<string>();
+      return (activeEnrollments || []).filter((e: any) => e.beneficiary_id === b?.id && !seen.has(e.program.id) && seen.add(e.program.id));
+    },
+    [activeEnrollments, b?.id],
   );
   const myDocs = useMemo(
     () => (sharedBeneficiaryDocuments || []).filter((d: any) => d.beneficiary_id === b?.id),
@@ -75,14 +87,24 @@ export function SponsorBeneficiaryDetail({
   if (!b) return null;
 
   const consented = !!b.consent_given;
-  const name: string | null = consented ? (b.first_name || null) : null;
+  const name: string | null = consented ? (b.display_name && b.first_name ? b.display_name : null) : null;
   const programmeName = myEnrollments[0]?.program?.name || null;
   const age = b.date_of_birth ? differenceInYears(new Date(), new Date(b.date_of_birth)) : null;
   const birthday = b.date_of_birth ? format(new Date(b.date_of_birth), 'd MMMM') : null;
   const since = data.donation_date ? format(new Date(data.donation_date), 'MMMM yyyy') : null;
   const hobbies: string[] = Array.isArray(b.hobbies_list) ? b.hobbies_list : [];
   const interests: string[] = Array.isArray(b.interests) ? b.interests : [];
-  const chips = [...hobbies, ...interests, b.favourite_subject && `Loves ${b.favourite_subject}`, b.personal_strengths, b.career_ambition && `Wants to be: ${b.career_ambition}`].filter(Boolean) as string[];
+  const levelGrade = [b.academic_level && String(b.academic_level).replace(/_/g, ' ').replace(/^\w/, (c: string) => c.toUpperCase()), b.grade].filter(Boolean).join(' · ');
+  const aboutRows: [string, React.ReactNode][] = ([
+    ['School', b.institution_name],
+    ['Level / grade', levelGrade || null],
+    ['Favourite subject', b.favourite_subject],
+    ['Hobbies', hobbies.length ? <Chips items={hobbies} label="Hobbies" /> : null],
+    ['Interests', interests.length ? <Chips items={interests} label="Interests" /> : null],
+    ['Strengths', b.personal_strengths],
+    ['Wants to be', b.career_ambition],
+    ['About', b.bio ? <span className="whitespace-pre-line leading-relaxed">{b.bio}</span> : null],
+  ] as [string, React.ReactNode][]).filter(([, v]) => v != null && v !== '');
   const years = yearsSince(data.donation_date);
   const gradeChange = gradeChangeSince(data.donation_date, b.grade, progression || []);
   const quote = consented
@@ -151,7 +173,6 @@ export function SponsorBeneficiaryDetail({
               age != null && ['Age', `${age}`],
               birthday && ['Birthday', birthday],
               b.grade && ['School', b.grade],
-              programmeName && ['Programme', programmeName],
             ].filter(Boolean).map(([k, v]: any) => (
               <div key={k} className="rounded-xl border border-border bg-donor-inset p-3">
                 <dt className="text-[11px] uppercase tracking-wider text-muted-foreground">{k}</dt>
@@ -159,6 +180,20 @@ export function SponsorBeneficiaryDetail({
               </div>
             ))}
           </dl>
+
+          {myEnrollments.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Programmes</p>
+              <ul className="flex flex-wrap gap-2" aria-label="Programmes">
+                {myEnrollments.map((e: any) => (
+                  <li key={e.program.id} title={e.enrolled_date ? `Enrolled ${format(new Date(e.enrolled_date), 'd MMMM yyyy')}` : undefined}
+                    className={cn('rounded-full border px-3 py-1 text-sm font-medium', programmeChipClass(e.program.id))}>
+                    {e.program.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-3">
             <Button className="min-h-[44px] rounded-xl" onClick={() => setAction(DONOR_REQUEST_KIND.UPDATE)}>
@@ -220,23 +255,19 @@ export function SponsorBeneficiaryDetail({
         <Card className="rounded-2xl">
           <CardContent className="space-y-4 p-5">
             <h3 className="font-display text-lg font-semibold text-donor-heading">About {name || 'this participant'}</h3>
-            {b.bio && <p className="whitespace-pre-line text-sm leading-relaxed text-foreground">{b.bio}</p>}
-            {(b.institution_name || b.academic_level) && (
-              <p className="text-sm text-donor-secondary">
-                {[b.academic_level && String(b.academic_level).replace(/_/g, ' '), b.institution_name].filter(Boolean).join(' · ')}
-              </p>
-            )}
-            {!b.bio && !chips.length && !b.institution_name && !b.academic_level && (
+            {aboutRows.length > 0 ? (
+              <dl className="divide-y divide-border">
+                {aboutRows.map(([k, v]) => (
+                  <div key={k} className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-[9rem_1fr] sm:gap-4">
+                    <dt className="text-xs font-medium uppercase tracking-wider text-muted-foreground sm:pt-0.5">{k}</dt>
+                    <dd className="text-sm text-foreground">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
               <p className="text-sm text-muted-foreground">
                 A short profile with {subject === 'this participant' ? 'their' : `${subject}'s`} interests and hopes appears here after the next home or school visit, when staff record it.
               </p>
-            )}
-            {chips.length > 0 && (
-              <ul className="flex flex-wrap gap-2" aria-label="Interests">
-                {chips.map((c) => (
-                  <li key={c} className="rounded-full border border-border bg-donor-inset px-3 py-1 text-xs text-donor-secondary">{c}</li>
-                ))}
-              </ul>
             )}
             {quote && (
               <blockquote className="border-l-2 border-primary pl-4">
@@ -266,7 +297,7 @@ export function SponsorBeneficiaryDetail({
                       <span className="flex items-center gap-2 text-donor-secondary">
                         <span aria-hidden="true" className={cn('h-2.5 w-2.5 rounded-full',
                           s.tone === 'met' && 'bg-primary', s.tone === 'partial' && 'bg-donor-warm',
-                          s.tone === 'unmet' && 'bg-muted-foreground', s.tone === 'unknown' && 'border border-muted-foreground')} />
+                          s.tone === 'unmet' && 'bg-donor-gap', s.tone === 'unknown' && 'border border-muted-foreground')} />
                         {s.label}
                       </span>
                     </li>

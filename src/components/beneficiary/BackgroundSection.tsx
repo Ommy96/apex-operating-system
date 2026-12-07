@@ -42,14 +42,18 @@ export function BackgroundSection() {
 
         <FormField
           control={form.control}
-          name="hobbies"
+          name="hobbies_list"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Hobbies & Interests</FormLabel>
               <FormControl>
                 <Input
                   placeholder="e.g., Football, Reading, Drawing, Music"
-                  {...field}
+                  name={field.name}
+                  ref={field.ref}
+                  onBlur={field.onBlur}
+                  value={Array.isArray(field.value) ? field.value.join(', ') : (field.value ?? '')}
+                  onChange={(e) => field.onChange(e.target.value.split(',').map((x) => x.trimStart()).filter((x, i, a) => x || i === a.length - 1))}
                 />
               </FormControl>
               <FormDescription>
@@ -62,7 +66,7 @@ export function BackgroundSection() {
 
         <FormField
           control={form.control}
-          name="future_ambition"
+          name="career_ambition"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Future Ambition</FormLabel>

@@ -125,8 +125,8 @@ interface Beneficiary {
   has_special_needs: boolean | null;
   special_needs_details: string | null;
   other_medical_conditions: string | null;
-  hobbies: string | null;
-  future_ambition: string | null;
+  hobbies_list: string[] | null;
+  career_ambition: string | null;
   religion: string | null;
   background_narrative: string | null;
   background_image_url: string | null;

@@ -14,6 +14,9 @@ import { ProgramRollupDonorReport } from "./ProgramRollupDonorReport";
 import { UnrestrictedDonorReport } from "./UnrestrictedDonorReport";
 import { SponsorBeneficiaryReport } from "./SponsorBeneficiaryReport";
 import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { BeneficiarySearchCombobox, type SearchPerson } from "@/components/donor-portal/BeneficiarySearchCombobox";
+import { DonorChildReport } from "@/components/donor-portal/DonorChildReport";
 
 const sb = supabase as any;
 
@@ -23,7 +26,21 @@ interface Props {
   /** Optional default period. */
   initialPeriodStart?: string;
   initialPeriodEnd?: string;
+  /** Portal mode: donor-safe data and role, used by the scope picker. */
+  portal?: {
+    programmes: { id: string; name: string; count: number }[];
+    people: SearchPerson[];
+    sponsored: any[];
+    programmesByChild: Map<string, { id: string; name: string }[]>;
+    canSeeChildren: boolean;
+    canSeeMoney: boolean;
+    currency: string;
+    organizationName?: string;
+  };
 }
+
+type PortalScope = 'portfolio' | 'programme' | 'beneficiary';
+const SCOPE = { PORTFOLIO: 'portfolio', PROGRAMME: 'programme', BENEFICIARY: 'beneficiary' } as const;
 
 /**
  * Scope-aware donor report generator.
@@ -37,6 +54,7 @@ export function DonorReportRouter({
   fixedDonorAccountId,
   initialPeriodStart,
   initialPeriodEnd,
+  portal,
 }: Props) {
   const { currentOrganization } = useOrganization();
   const orgId = currentOrganization?.organization_id;
@@ -78,6 +96,103 @@ export function DonorReportRouter({
   );
 
   const beneficiaryScopes = scopes.filter((s) => s.kind === "beneficiary");
+
+  // Portal scope picker, remembered for the browser session.
+  const storageKey = `donor-report-scope:${fixedDonorAccountId ?? ''}`;
+  const saved = (() => { try { return JSON.parse(sessionStorage.getItem(storageKey) || 'null'); } catch { return null; } })();
+  const [portalScope, setPortalScope] = useState<PortalScope>(saved?.scope ?? SCOPE.PORTFOLIO);
+  const [portalProgramme, setPortalProgramme] = useState<string>(saved?.programme ?? '');
+  const [portalChild, setPortalChild] = useState<string>(saved?.child ?? '');
+  const [childSearch, setChildSearch] = useState('');
+  const [generated, setGenerated] = useState<{ scope: PortalScope; programme: string; child: string } | null>(null);
+  const effectiveScope: PortalScope = portalScope === SCOPE.BENEFICIARY && !portal?.canSeeChildren ? SCOPE.PORTFOLIO : portalScope;
+  const remember = (next: { scope: PortalScope; programme: string; child: string }) => {
+    try { sessionStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* storage unavailable */ }
+  };
+  const ready = effectiveScope === SCOPE.PORTFOLIO || (effectiveScope === SCOPE.PROGRAMME && !!portalProgramme) || (effectiveScope === SCOPE.BENEFICIARY && !!portalChild);
+  const generate = () => {
+    const next = { scope: effectiveScope, programme: portalProgramme, child: portalChild };
+    remember(next); setGenerated(next);
+  };
+
+  if (portal && fixedDonorAccountId) {
+    const childPerson = generated?.scope === SCOPE.BENEFICIARY ? portal.sponsored.find((p: any) => p.beneficiary?.id === generated.child) : null;
+    const portfolioProgrammes = portal.programmes.filter((p) => p.count > 0);
+    const childName = portal.people.find((p) => p.id === portalChild)?.name;
+    return (
+      <div className="space-y-4">
+        <Card>
+          <CardHeader><CardTitle className="text-base">Generate a report</CardTitle></CardHeader>
+          <CardContent className="space-y-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              <div>
+                <Label htmlFor="donor-report-scope">Report for</Label>
+                <Select value={effectiveScope} onValueChange={(v) => { setPortalScope(v as PortalScope); setGenerated(null); remember({ scope: v as PortalScope, programme: portalProgramme, child: portalChild }); }}>
+                  <SelectTrigger id="donor-report-scope"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={SCOPE.PORTFOLIO}>Whole portfolio</SelectItem>
+                    <SelectItem value={SCOPE.PROGRAMME}>A programme</SelectItem>
+                    {portal.canSeeChildren && <SelectItem value={SCOPE.BENEFICIARY}>A beneficiary</SelectItem>}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label>Period start</Label>
+                <Input type="date" value={periodStart} onChange={(e) => setPeriodStart(e.target.value)} />
+              </div>
+              <div>
+                <Label>Period end</Label>
+                <Input type="date" value={periodEnd} onChange={(e) => setPeriodEnd(e.target.value)} />
+              </div>
+            </div>
+            {effectiveScope === SCOPE.PROGRAMME && (
+              <div className="max-w-md">
+                <Label htmlFor="donor-report-programme">Programme</Label>
+                <Select value={portalProgramme} onValueChange={(v) => { setPortalProgramme(v); setGenerated(null); }}>
+                  <SelectTrigger id="donor-report-programme"><SelectValue placeholder="Choose a programme" /></SelectTrigger>
+                  <SelectContent>
+                    {portfolioProgrammes.map((p) => <SelectItem key={p.id} value={p.id}>{p.name} ({p.count})</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+            {effectiveScope === SCOPE.BENEFICIARY && (
+              <div className="max-w-md space-y-1">
+                <Label>Beneficiary</Label>
+                <BeneficiarySearchCombobox people={portal.people} value={childSearch} onValueChange={setChildSearch}
+                  onSelect={(id) => { setPortalChild(id); setChildSearch(''); setGenerated(null); }} />
+                {portalChild && <p className="text-xs text-muted-foreground">Selected: <span className="font-medium text-donor-heading">{childName || 'Sponsored participant'}</span></p>}
+              </div>
+            )}
+            <Button onClick={generate} disabled={!ready}>Generate report</Button>
+          </CardContent>
+        </Card>
+
+        {generated?.scope === SCOPE.PORTFOLIO && (
+          portfolioProgrammes.length === 0 && scopes.length === 0
+            ? <p className="text-sm text-muted-foreground">No programmes or funding are recorded for your account yet.</p>
+            : <>
+                {portfolioProgrammes.map((p) => (
+                  <ProgramRollupDonorReport key={`pg-${p.id}`} programId={p.id} donorAccountId={fixedDonorAccountId}
+                    organizationName={portal.organizationName} periodStart={periodStart} periodEnd={periodEnd} showMoney={portal.canSeeMoney} />
+                ))}
+                {portal.canSeeMoney && scopes.filter((s) => s.kind === "unrestricted").map(() => (
+                  <UnrestrictedDonorReport key="u" donorAccountId={fixedDonorAccountId} organizationName={portal.organizationName} periodStart={periodStart} periodEnd={periodEnd} />
+                ))}
+              </>
+        )}
+        {generated?.scope === SCOPE.PROGRAMME && generated.programme && (
+          <ProgramRollupDonorReport key={`pg-${generated.programme}`} programId={generated.programme} donorAccountId={fixedDonorAccountId}
+            organizationName={portal.organizationName} periodStart={periodStart} periodEnd={periodEnd} showMoney={portal.canSeeMoney} />
+        )}
+        {childPerson && portal.canSeeChildren && (
+          <DonorChildReport person={childPerson} programmes={portal.programmesByChild.get(generated!.child) || []}
+            organizationName={portal.organizationName} periodStart={periodStart} periodEnd={periodEnd}
+            showMoney={portal.canSeeMoney} currency={portal.currency} />
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">

@@ -42,8 +42,8 @@ interface Beneficiary {
   has_special_needs: boolean | null;
   special_needs_details: string | null;
   other_medical_conditions: string | null;
-  hobbies: string | null;
-  future_ambition: string | null;
+  hobbies_list: string[] | null;
+  career_ambition: string | null;
   religion: string | null;
   background_narrative: string | null;
   created_at: string;
@@ -188,8 +188,8 @@ function buildStory(b: Beneficiary, guardians: Guardian[], donors: Donor[], prog
     parts.push(`Active in ${programmes.slice(0, 2).map(p => p.name).join(' and ')}.`);
   }
 
-  if (b.future_ambition) {
-    parts.push(`Dreams of becoming ${b.future_ambition.toLowerCase().startsWith('a ') || b.future_ambition.toLowerCase().startsWith('an ') ? b.future_ambition : 'a ' + b.future_ambition.toLowerCase()}.`);
+  if (b.career_ambition) {
+    parts.push(`Dreams of becoming ${b.career_ambition.toLowerCase().startsWith('a ') || b.career_ambition.toLowerCase().startsWith('an ') ? b.career_ambition : 'a ' + b.career_ambition.toLowerCase()}.`);
   }
 
   return parts.join(' ');
@@ -425,8 +425,8 @@ async function buildPdf(data: BeneficiaryReportData): Promise<jsPDF> {
     ['Gender', beneficiary.gender],
     ['Date of birth', beneficiary.date_of_birth ? format(new Date(beneficiary.date_of_birth), 'd MMM yyyy') : null],
     ['Religion', beneficiary.religion],
-    ['Hobbies', beneficiary.hobbies],
-    ['Ambition', beneficiary.future_ambition],
+    ['Hobbies', beneficiary.hobbies_list?.join(', ') || null],
+    ['Ambition', beneficiary.career_ambition],
   ]);
 
   leftY = renderSection(leftX, leftY, 'Contact & Location', [

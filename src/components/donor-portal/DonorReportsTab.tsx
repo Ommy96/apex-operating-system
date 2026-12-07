@@ -1,20 +1,21 @@
+import { useMemo } from "react";
 import { useDonorPortal } from "@/hooks/useDonorPortal";
 import { DonorReportRouter } from "@/components/reports/DonorReportRouter";
 import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { FileBarChart } from "lucide-react";
+import { programmesByChildFrom, toSearchPeople } from "@/lib/donorPortalDisplay";
 
 /**
- * Portal-scoped donor reports. Locks the router to the current donor's
- * account so they only see report shapes matching their own funding scope.
+ * Portal-scoped donor reports: the donor picks whole portfolio, one programme or one
+ * beneficiary; the member's role decides money sections and child-level reports.
  */
 export function DonorReportsTab() {
-  const { donorAccount, isLoading } = useDonorPortal();
+  const { donorAccount, isLoading, access, programmes, activeEnrollments, sponsoredBeneficiaries, currency, org } = useDonorPortal() as any;
+  const byChild = useMemo(() => programmesByChildFrom(activeEnrollments || []), [activeEnrollments]);
+  const people = useMemo(() => toSearchPeople(sponsoredBeneficiaries || [], byChild), [sponsoredBeneficiaries, byChild]);
 
-  if (isLoading) {
-    return (
-      <Card><CardContent className="py-10 text-center text-muted-foreground text-sm">Loading…</CardContent></Card>
-    );
-  }
+  if (isLoading) return <Skeleton className="h-40 w-full rounded-xl" />;
   if (!donorAccount?.id) {
     return (
       <Card>
@@ -25,5 +26,13 @@ export function DonorReportsTab() {
       </Card>
     );
   }
-  return <DonorReportRouter fixedDonorAccountId={donorAccount.id} />;
+  return (
+    <DonorReportRouter
+      fixedDonorAccountId={donorAccount.id}
+      portal={{
+        programmes: programmes || [], people, sponsored: sponsoredBeneficiaries || [], programmesByChild: byChild,
+        canSeeChildren: !!access?.children, canSeeMoney: !!access?.money, currency, organizationName: org?.name,
+      }}
+    />
+  );
 }

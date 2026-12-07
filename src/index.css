@@ -815,39 +815,83 @@ html, body { max-width: 100%; overflow-x: hidden; }
   caret-color: var(--auth-text);
 }
 
-/* Donor sponsored-beneficiary profile: scoped dark theme */
+/* Donor portal theme: light content surfaces, dark top bar. Contrast pairs are checked against WCAG AA. */
 @layer base {
   .donor-theme {
-    --background: 173 39% 5%;
-    --foreground: 162 35% 94%;
-    --card: 171 33% 8%;
-    --card-foreground: 162 35% 94%;
-    --popover: 171 33% 8%;
-    --popover-foreground: 162 35% 94%;
-    --muted: 177 32% 12%;
-    --muted-foreground: 166 13% 62%;
-    --border: 175 30% 17%;
-    --input: 175 30% 17%;
-    --primary: 161 77% 43%;
-    --primary-foreground: 164 79% 7%;
-    --ring: 161 77% 43%;
-    --secondary: 177 32% 12%;
-    --secondary-foreground: 162 35% 94%;
-    --donor-heading: 0 0% 100%;
-    --donor-secondary: 164 17% 76%;
-    --donor-link: 159 70% 63%;
-    --donor-warm: 39 88% 59%;
-    --donor-inset: 177 32% 12%;
+    --background: 90 11% 96%;          /* #F6F7F5 page */
+    --foreground: 162 11% 23%;         /* #33403C body, 10.1:1 on page */
+    --card: 0 0% 100%;                 /* #FFFFFF */
+    --card-foreground: 162 11% 23%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 162 11% 23%;
+    --muted: 90 11% 96%;
+    --muted-foreground: 160 6% 40%;    /* #5F6B67, 5.5:1 on white, 5.2:1 on page */
+    --border: 105 8% 90%;              /* #E4E7E3 */
+    --input: 105 8% 90%;
+    --primary: 162 79% 27%;            /* #0E7A5A, white text 5.3:1 */
+    --primary-foreground: 0 0% 100%;
+    --ring: 221 83% 53%;
+    --secondary: 90 11% 96%;
+    --secondary-foreground: 164 27% 8%;
+    --accent: 90 11% 96%;
+    --accent-foreground: 164 27% 8%;
+    --destructive: 345 83% 41%;
+    --donor-heading: 164 27% 8%;       /* #0F1A17, 17.8:1 on white */
+    --donor-secondary: 162 11% 23%;
+    --donor-link: 221 83% 53%;         /* #2563EB links and info, 5.2:1 */
+    --donor-warm: 26 90% 37%;          /* #B45309 milestones, partly funded, 5.0:1 */
+    --donor-gap: 345 83% 41%;          /* #BE123C gaps, not yet, 6.3:1 */
+    --donor-positive: 162 79% 27%;
+    --donor-inset: 90 11% 96%;         /* same as page so warm/link text stays above 4.5:1 */
+    --donor-shadow: 0 1px 2px hsl(164 27% 8% / 0.05), 0 4px 12px hsl(164 27% 8% / 0.06);
+    /* Programme chip palette: tint background, dark text (all 6.3:1 or more). */
+    --donor-prog-1-bg: 214 95% 93%; --donor-prog-1-fg: 226 71% 40%;
+    --donor-prog-2-bg: 251 91% 95%; --donor-prog-2-fg: 263 69% 42%;
+    --donor-prog-3-bg: 48 96% 89%;  --donor-prog-3-fg: 23 82% 31%;
+    --donor-prog-4-bg: 167 85% 89%; --donor-prog-4-fg: 176 69% 22%;
+    --donor-prog-5-bg: 356 100% 95%; --donor-prog-5-fg: 343 80% 35%;
+    --donor-prog-6-bg: 214 32% 91%; --donor-prog-6-fg: 215 25% 27%;
+    --donor-prog-7-bg: 80 89% 89%;  --donor-prog-7-fg: 86 69% 23%;
+    --donor-prog-8-bg: 185 96% 90%; --donor-prog-8-fg: 194 70% 27%;
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
   }
+  .donor-theme .bg-card { box-shadow: var(--donor-shadow); }
+  /* Dark top bar only. */
+  .donor-theme .donor-topbar {
+    --card: 164 27% 8%;
+    --card-foreground: 0 0% 100%;
+    --foreground: 0 0% 100%;
+    --muted-foreground: 156 10% 69%;   /* #A9B8B2, 8.6:1 on the bar */
+    --border: 164 20% 18%;
+    --accent: 164 20% 18%;
+    --accent-foreground: 0 0% 100%;
+    --input: 164 20% 18%;
+    --background: 164 27% 8%;
+    --primary: 161 60% 45%;
+    --primary-foreground: 164 27% 8%;
+    background-color: hsl(var(--card));
+    color: hsl(var(--foreground));
+  }
+  .donor-theme .donor-topbar .bg-card { box-shadow: none; }
 }
 
+
 @layer components {
-  /* Branded cover for programme cards without an approved photo. */
-  .donor-pattern {
-    background-color: hsl(var(--donor-inset));
-    background-image: radial-gradient(hsl(var(--primary) / 0.35) 1px, transparent 1.5px);
-    background-size: 14px 14px;
-  }
+  .donor-prog-1 { background-color: hsl(var(--donor-prog-1-bg)); color: hsl(var(--donor-prog-1-fg)); border-color: hsl(var(--donor-prog-1-fg) / 0.2); }
+  .donor-prog-band-1 { background-color: hsl(var(--donor-prog-1-fg)); }
+  .donor-prog-2 { background-color: hsl(var(--donor-prog-2-bg)); color: hsl(var(--donor-prog-2-fg)); border-color: hsl(var(--donor-prog-2-fg) / 0.2); }
+  .donor-prog-band-2 { background-color: hsl(var(--donor-prog-2-fg)); }
+  .donor-prog-3 { background-color: hsl(var(--donor-prog-3-bg)); color: hsl(var(--donor-prog-3-fg)); border-color: hsl(var(--donor-prog-3-fg) / 0.2); }
+  .donor-prog-band-3 { background-color: hsl(var(--donor-prog-3-fg)); }
+  .donor-prog-4 { background-color: hsl(var(--donor-prog-4-bg)); color: hsl(var(--donor-prog-4-fg)); border-color: hsl(var(--donor-prog-4-fg) / 0.2); }
+  .donor-prog-band-4 { background-color: hsl(var(--donor-prog-4-fg)); }
+  .donor-prog-5 { background-color: hsl(var(--donor-prog-5-bg)); color: hsl(var(--donor-prog-5-fg)); border-color: hsl(var(--donor-prog-5-fg) / 0.2); }
+  .donor-prog-band-5 { background-color: hsl(var(--donor-prog-5-fg)); }
+  .donor-prog-6 { background-color: hsl(var(--donor-prog-6-bg)); color: hsl(var(--donor-prog-6-fg)); border-color: hsl(var(--donor-prog-6-fg) / 0.2); }
+  .donor-prog-band-6 { background-color: hsl(var(--donor-prog-6-fg)); }
+  .donor-prog-7 { background-color: hsl(var(--donor-prog-7-bg)); color: hsl(var(--donor-prog-7-fg)); border-color: hsl(var(--donor-prog-7-fg) / 0.2); }
+  .donor-prog-band-7 { background-color: hsl(var(--donor-prog-7-fg)); }
+  .donor-prog-8 { background-color: hsl(var(--donor-prog-8-bg)); color: hsl(var(--donor-prog-8-fg)); border-color: hsl(var(--donor-prog-8-fg) / 0.2); }
+  .donor-prog-band-8 { background-color: hsl(var(--donor-prog-8-fg)); }
 }

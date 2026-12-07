@@ -37,6 +37,9 @@ import { DonorPortrait } from '@/components/donor-portal/DonorPortrait';
 import { SponsorBeneficiaryDetail } from '@/components/donor-portal/SponsorBeneficiaryDetail';
 import { UpcomingMilestones } from '@/components/donor-portal/UpcomingMilestones';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { BeneficiarySearchCombobox, type SearchPerson } from '@/components/donor-portal/BeneficiarySearchCombobox';
+import { findMatch, programmeChipClass, programmesByChildFrom, toSearchPeople } from '@/lib/donorPortalDisplay';
+import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { money } from '@/lib/donorMoney';
 import { DonorFinancialSummary } from '@/components/donor-portal/DonorFinancialSummary';
@@ -56,7 +59,7 @@ export default function DonorPortal() {
     fetchBeneficiaryAcademics, fetchBeneficiaryProgression,
     getDocumentDownloadUrl, isLoading, documentsLoading, isDonor,
     donorAllocations, lastUpdatedAt, refetchAll,
-    programmes, enrollments, totals, currency, sharedBeneficiaryDocuments,
+    programmes, enrollments, activeEnrollments, totals, currency, sharedBeneficiaryDocuments,
   } = useDonorPortal();
   const fx = useDonorFx(currency);
 
@@ -69,33 +72,26 @@ export default function DonorPortal() {
   const [programmeFilter, setProgrammeFilter] = useState<string | null>(null);
   const [tab, setTab] = useState('');
   const [page, setPage] = useState(0);
-  const debouncedSearch = useDebouncedValue(search, 200);
+  const debouncedSearch = useDebouncedValue(search, 150);
   const institutional = isInstitutionalDonor((donorAccount as any)?.donor_type);
   // One dark theme for the whole portal, including dialogs and menus rendered outside the page root.
   useEffect(() => { document.body.classList.add('donor-theme'); return () => document.body.classList.remove('donor-theme'); }, []);
   useEffect(() => { setPage(0); }, [debouncedSearch, programmeFilter, sortBy]);
   useEffect(() => { if (donorAccount?.id && access) void logActivity(DONOR_ACTIVITY.SIGN_IN).catch(() => undefined); }, [donorAccount?.id, !!access]);
 
+  const programmesByChild = useMemo(() => programmesByChildFrom(activeEnrollments as any[]), [activeEnrollments]);
+  const searchPeople: SearchPerson[] = useMemo(() => toSearchPeople(sponsoredBeneficiaries || [], programmesByChild), [sponsoredBeneficiaries, programmesByChild]);
+
   const visibleBeneficiaries = useMemo(() => {
     const list = (sponsoredBeneficiaries || []).filter((bd: any) => bd.beneficiary);
-    const term = debouncedSearch.trim().toLowerCase();
     const byProgramme = programmeFilter
-      ? list.filter((bd: any) =>
-          bd.program_ids?.includes(programmeFilter) ||
-          (enrollments || []).some(
-            (e: any) => e.beneficiary_id === bd.beneficiary?.id && e.program_id === programmeFilter,
-          ),
-        )
+      ? list.filter((bd: any) => (programmesByChild.get(bd.beneficiary.id) || []).some((p) => p.id === programmeFilter))
       : list;
+    const term = debouncedSearch.trim();
     const filtered = term
       ? byProgramme.filter((bd: any) => {
           const b = bd.beneficiary;
-          return (
-            (b.display_name || '').toLowerCase().includes(term) ||
-            (b.first_name || '').toLowerCase().includes(term) ||
-            (b.last_name || '').toLowerCase().includes(term) ||
-            (b.beneficiary_code || '').toLowerCase().includes(term)
-          );
+          return !!((b.consent_given && b.first_name && findMatch(b.display_name, term)) || findMatch(b.beneficiary_code, term));
         })
       : byProgramme;
     return [...filtered].sort((a: any, b: any) => {
@@ -104,7 +100,23 @@ export default function DonorPortal() {
       }
       return (a.beneficiary.display_name || '').localeCompare(b.beneficiary.display_name || '');
     });
-  }, [sponsoredBeneficiaries, debouncedSearch, sortBy, programmeFilter, enrollments]);
+  }, [sponsoredBeneficiaries, debouncedSearch, sortBy, programmeFilter, programmesByChild]);
+
+  const [scrollTarget, setScrollTarget] = useState<string | null>(null);
+  const selectFromSearch = (id: string) => {
+    const idx = visibleBeneficiaries.findIndex((bd: any) => bd.beneficiary.id === id);
+    if (idx >= 0) setPage(Math.floor(idx / CHILDREN_PAGE_SIZE));
+    void handleViewBeneficiary(id);
+    setScrollTarget(id);
+  };
+  useEffect(() => {
+    if (!scrollTarget) return;
+    const t = window.setTimeout(() => {
+      document.getElementById(`donor-card-${scrollTarget}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      setScrollTarget(null);
+    }, 60);
+    return () => window.clearTimeout(t);
+  }, [scrollTarget, page]);
 
   const firstChildId = (sponsoredBeneficiaries || []).find((bd: any) => bd.beneficiary)?.beneficiary?.id as string | undefined;
   useEffect(() => {
@@ -219,7 +231,7 @@ export default function DonorPortal() {
   return (
     <div className="donor-theme min-h-screen bg-background">
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-card/95 backdrop-blur border-b border-border">
+      <header className="donor-topbar sticky top-0 z-50 border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 rounded-lg bg-primary flex items-center justify-center">
@@ -255,7 +267,7 @@ export default function DonorPortal() {
                 {(sponsoredBeneficiaries || []).filter((bd: any) => bd.beneficiary).map((bd: any) => (
                   <li key={bd.beneficiary.id}>
                     <Button size="sm" variant={selectedBeneficiary === bd.beneficiary.id ? 'default' : 'outline'} className="min-h-[44px] rounded-xl" onClick={() => handleViewBeneficiary(bd.beneficiary.id)}>
-                      {bd.beneficiary.consent_given ? bd.beneficiary.first_name : 'Sponsored participant'}
+                      {bd.beneficiary.consent_given && bd.beneficiary.first_name ? bd.beneficiary.display_name : 'Sponsored participant'}
                     </Button>
                   </li>
                 ))}
@@ -361,36 +373,17 @@ export default function DonorPortal() {
 
                 {totalSponsored > 0 && (
                   <div className="space-y-2">
-                    <div className="relative">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Search by name or code"
-                        aria-label="Search sponsored beneficiaries"
-                        className="pl-9 pr-10 min-h-[44px]"
-                      />
-                      {search && (
-                        <button
-                          type="button"
-                          onClick={() => setSearch('')}
-                          aria-label="Clear search"
-                          className="absolute right-1 top-1/2 -translate-y-1/2 h-9 w-9 grid place-items-center rounded-md text-muted-foreground hover:text-foreground"
-                        >
-                          <X className="h-4 w-4" />
-                        </button>
-                      )}
-                    </div>
+                    <BeneficiarySearchCombobox people={searchPeople} value={search} onValueChange={setSearch} onSelect={selectFromSearch} />
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs text-muted-foreground">
                         {visibleBeneficiaries.length} of {totalSponsored} shown
                       </span>
-                      {institutional && programmes.length > 0 && (
+                      {programmes.some((p) => p.count > 0) && (
                         <Select value={programmeFilter ?? 'all'} onValueChange={(v) => setProgrammeFilter(v === 'all' ? null : v)}>
-                          <SelectTrigger className="h-9 w-[160px] text-xs" aria-label="Filter by programme"><SelectValue /></SelectTrigger>
+                          <SelectTrigger className="h-9 w-[180px] text-xs" aria-label="Filter by programme"><SelectValue /></SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="all">All programmes</SelectItem>
-                            {programmes.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                            <SelectItem value="all">All programmes ({totalSponsored})</SelectItem>
+                            {programmes.filter((p) => p.count > 0).map((p) => <SelectItem key={p.id} value={p.id}>{p.name} ({p.count})</SelectItem>)}
                           </SelectContent>
                         </Select>
                       )}
@@ -417,22 +410,26 @@ export default function DonorPortal() {
                       const isSelected = selectedBeneficiary === b.id;
                       const consented = !!b.consent_given;
                       const age = b.date_of_birth ? differenceInYears(new Date(), new Date(b.date_of_birth)) : null;
-                      const prog = (enrollments || []).find((e: any) => e.beneficiary_id === b.id)?.program?.name;
+                      const progs = programmesByChild.get(b.id) || [];
                       return (
-                        <li key={b.id}>
+                        <li key={b.id} id={`donor-card-${b.id}`}>
                           <button
                             type="button"
                             onClick={() => handleViewBeneficiary(b.id)}
                             aria-pressed={isSelected}
                             className={`w-full text-left rounded-2xl border bg-card p-2 transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isSelected ? 'ring-2 ring-primary' : 'border-border/50'}`}
                           >
-                            <DonorPortrait photoPath={b.photo_url} consented={consented} name={consented ? b.first_name : null} compact />
+                            <DonorPortrait photoPath={b.photo_url} consented={consented} name={consented ? b.display_name : null} compact />
                             <div className="px-1 pt-2 pb-1 space-y-1">
-                              <p className="font-semibold text-foreground text-sm truncate">
-                                {consented ? b.display_name : 'Sponsored participant'}
+                              <p className="font-semibold text-donor-heading text-sm break-words">
+                                {consented && b.first_name ? b.display_name : 'Sponsored participant'}
                               </p>
                               {age != null && <p className="text-xs text-muted-foreground">{age} years</p>}
-                              {prog && <Badge variant="secondary" className="text-[10px] max-w-full truncate">{prog}</Badge>}
+                              {progs.length > 0 && (
+                                <span className="flex flex-wrap gap-1">
+                                  {progs.map((g) => <span key={g.id} className={cn('rounded-full border px-2 py-0.5 text-[11px] font-medium leading-tight', programmeChipClass(g.id))}>{g.name}</span>)}
+                                </span>
+                              )}
                             </div>
                           </button>
                         </li>
@@ -478,8 +475,8 @@ export default function DonorPortal() {
                 ) : (
                   <Card className="border-border/50 h-[600px] flex items-center justify-center">
                     <div className="text-center text-muted-foreground">
-                      <Eye className="h-12 w-12 mx-auto mb-3 opacity-20" />
-                      <p className="font-medium">Select a beneficiary</p>
+                      <Eye aria-hidden="true" className="h-12 w-12 mx-auto mb-3 text-muted-foreground" />
+                      <p className="font-medium text-donor-heading">Select a beneficiary</p>
                       <p className="text-sm mt-1">Click on a beneficiary to view their profile and progress</p>
                     </div>
                   </Card>

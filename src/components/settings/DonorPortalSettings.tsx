@@ -26,6 +26,9 @@ import {
   Heart, Plus, Trash2, Copy, ExternalLink, UserPlus, Mail, RefreshCw, Eye, EyeOff,
 } from 'lucide-react';
 import { format } from 'date-fns';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ensureWritten } from '@/lib/settingsWrite';
+import { DONOR_NAME_DISPLAY, type DonorNameDisplay } from '@/lib/donorPortalDisplay';
 
 interface DonorAccount {
   id: string;
@@ -81,6 +84,24 @@ export function DonorPortalSettings() {
       return data || [];
     },
     enabled: !!orgId,
+  });
+
+  const { data: nameDisplay } = useQuery({
+    queryKey: ['donor-name-display', orgId],
+    enabled: !!orgId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from('organizations').select('id, donor_name_display').eq('id', orgId).maybeSingle();
+      if (error) { toast.error(error.message); throw error; }
+      return ((data?.donor_name_display as DonorNameDisplay) || DONOR_NAME_DISPLAY.FIRST_NAME);
+    },
+  });
+  const saveNameDisplay = useMutation({
+    mutationFn: async (value: DonorNameDisplay) => {
+      const result = await (supabase as any).from('organizations').update({ donor_name_display: value }).eq('id', orgId).select('id');
+      ensureWritten(result, 'names shown to donors');
+    },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['donor-name-display', orgId] }); toast.success('Saved'); },
+    onError: (e: any) => toast.error(e.message),
   });
 
   const toggleActive = useMutation({
@@ -228,6 +249,23 @@ export function DonorPortalSettings() {
               <ExternalLink className="h-4 w-4" />
             </Button>
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Names shown to donors */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">Names shown to donors</CardTitle>
+          <CardDescription>Applies only to children with a recorded name and photo release. Others stay anonymous.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Select value={nameDisplay ?? DONOR_NAME_DISPLAY.FIRST_NAME} onValueChange={(v) => saveNameDisplay.mutate(v as DonorNameDisplay)} disabled={!nameDisplay || saveNameDisplay.isPending}>
+            <SelectTrigger className="max-w-xs" aria-label="Names shown to donors"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value={DONOR_NAME_DISPLAY.FIRST_NAME}>First name only</SelectItem>
+              <SelectItem value={DONOR_NAME_DISPLAY.FULL_NAME}>Full name</SelectItem>
+            </SelectContent>
+          </Select>
         </CardContent>
       </Card>
 

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { programmeBandClass } from '@/lib/donorPortalDisplay';
 import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -107,7 +108,7 @@ export function InstitutionDashboard({ onNavigate }: { onNavigate: (tab: string,
               return (
                 <button key={p.id} type="button" onClick={() => setOpenProgramme(p)}
                   className="group h-full w-full overflow-hidden rounded-2xl border border-border bg-card text-left transition-transform duration-150 hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  <div aria-hidden="true" className="donor-pattern h-24 w-full" />
+                  <div aria-hidden="true" className={`h-1.5 w-full ${programmeBandClass(p.id)}`} />
                   <div className="space-y-3 p-5">
                     <h3 className="font-display text-lg font-semibold text-donor-heading">{p.name}</h3>
                     <p className="text-3xl font-bold text-donor-heading">

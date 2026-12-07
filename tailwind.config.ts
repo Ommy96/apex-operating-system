@@ -30,6 +30,8 @@ export default {
 					link: 'hsl(var(--donor-link))',
 					warm: 'hsl(var(--donor-warm))',
 					inset: 'hsl(var(--donor-inset))',
+					gap: 'hsl(var(--donor-gap))',
+					positive: 'hsl(var(--donor-positive))',
 				},
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',

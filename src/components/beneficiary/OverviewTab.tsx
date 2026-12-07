@@ -126,11 +126,11 @@ export function OverviewTab({ beneficiaryId, beneficiary, guardians, donors }: O
             {beneficiary.estate_village && (
               <div className="flex justify-between"><span className="text-muted-foreground">Estate/Village</span><span className="font-medium">{beneficiary.estate_village}</span></div>
             )}
-            {beneficiary.hobbies && (
-              <div className="flex justify-between"><span className="text-muted-foreground">Hobbies</span><span className="font-medium">{beneficiary.hobbies}</span></div>
+            {Array.isArray(beneficiary.hobbies_list) && beneficiary.hobbies_list.length > 0 && (
+              <div className="flex justify-between gap-3"><span className="text-muted-foreground">Hobbies</span><span className="font-medium text-right">{beneficiary.hobbies_list.join(', ')}</span></div>
             )}
-            {beneficiary.future_ambition && (
-              <div className="flex justify-between"><span className="text-muted-foreground">Ambition</span><span className="font-medium">{beneficiary.future_ambition}</span></div>
+            {beneficiary.career_ambition && (
+              <div className="flex justify-between gap-3"><span className="text-muted-foreground">Ambition</span><span className="font-medium text-right">{beneficiary.career_ambition}</span></div>
             )}
           </CardContent>
         </Card>

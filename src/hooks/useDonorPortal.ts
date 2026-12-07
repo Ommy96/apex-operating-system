@@ -8,6 +8,7 @@ import { contactBirthdayAllowed, receivedContribution, receivedRows, transaction
 import { sponsoredPeople, anniversaryDate, SPONSOR_STATUS, STORY_STATUS, MILESTONE_KIND } from '@/lib/donorSponsorship';
 import { toast } from 'sonner';
 import { DONOR_ACTIVITY, type DonorAccess } from '@/lib/donorTeam';
+import { activeProgrammeEnrollments } from '@/lib/donorPortalDisplay';
 function portalError(error: { message: string }): never { toast.error(error.message); throw error; }
 async function allRows(makeQuery: () => any) { const rows: any[] = []; for (let offset = 0; ; offset += 500) { const { data, error } = await makeQuery().range(offset, offset + 499); if (error) portalError(error); rows.push(...(data || [])); if ((data || []).length < 500) return rows; } }
 
@@ -72,7 +73,7 @@ export function useDonorPortal(period: string = 'all') {
         !access?.children ? Promise.resolve([]) : allRows(() => sb.from('sponsor_relationships').select(`
           id, beneficiary_id, started_on, start_date_verified, status, ended_on,
           beneficiary:beneficiaries!sponsor_relationships_beneficiary_id_fkey(
-            id, first_name, photo_url, beneficiary_code, beneficiary_type, gender, grade, academic_level,
+            id, photo_url, beneficiary_code, beneficiary_type, gender, grade, academic_level,
             institution_name, status, date_of_birth, county, bio, hobbies_list, interests, career_ambition,
             favourite_subject, personal_strengths, consent_given
           )`).eq('donor_account_id', donorId).eq('organization_id', orgId)
@@ -80,7 +81,17 @@ export function useDonorPortal(period: string = 'all') {
         !access?.money ? Promise.resolve([]) : allRows(() => sb.from('beneficiary_donors').select('id, beneficiary_id, amount_received, currency, fx_snapshot, donation_id, donation_date, program_id')
           .eq('donor_account_id', donorId).eq('organization_id', orgId).order('id')),
       ]);
-      return { people: sponsoredPeople(relationships, receipts), receipts };
+      // Names come only from the server lookup, which returns consented children only and applies the org's display setting.
+      const { data: names, error: namesError } = access?.children
+        ? await sb.rpc('get_donor_beneficiary_names', { _account: donorId })
+        : { data: [], error: null };
+      if (namesError) portalError(namesError);
+      const nameById = new Map<string, string>((names || []).filter((n: any) => n.donor_name).map((n: any) => [n.beneficiary_id, n.donor_name]));
+      const people = sponsoredPeople(relationships, receipts).map((p: any) => {
+        const name = p.beneficiary.consent_given ? nameById.get(p.beneficiary.id) : undefined;
+        return name ? { ...p, beneficiary: { ...p.beneficiary, first_name: name, display_name: name } } : p;
+      });
+      return { people, receipts };
     }, enabled: !!donorId && !!(access?.children || access?.money), ...commonOpts,
   });
   const sponsoredBeneficiaries = sponsorshipData?.people || [];
@@ -105,7 +116,7 @@ export function useDonorPortal(period: string = 'all') {
           .from('beneficiary_services')
           .select(`
             id, beneficiary_id, program_id, project_id, status, enrolled_date, exit_date, project_name,
-            program:programs!beneficiary_services_program_id_fkey(id, name, description),
+            program:programs!beneficiary_services_program_id_fkey(id, name, description, deleted_at),
             project:projects!beneficiary_services_project_id_fkey(id, name)
           `)
           .in('beneficiary_id', chunk);
@@ -243,6 +254,7 @@ export function useDonorPortal(period: string = 'all') {
   /* ------------------------------------------------------------------ */
   /* Programme rollup for this donor                                      */
   /* ------------------------------------------------------------------ */
+  const activeEnrollments = useMemo(() => activeProgrammeEnrollments(enrollments), [enrollments]);
   const programmes: DonorProgramme[] = useMemo(() => {
     const map = new Map<string, DonorProgramme>();
     const add = (id: string, name: string, description: string | null, beneficiaryId?: string | null, amount = 0, currencyCode = 'KES') => {
@@ -259,21 +271,14 @@ export function useDonorPortal(period: string = 'all') {
       map.set(id, existing);
     };
 
-    (enrollments || []).forEach((e: any) => {
-      if (e.program?.id) add(e.program.id, e.program.name, e.program.description ?? null, e.beneficiary_id);
-    });
-    (sponsoredBeneficiaries || []).forEach((bd: any) => {
-      if (bd.program_id) {
-        const existing = map.get(bd.program_id);
-        add(bd.program_id, existing?.name || 'Programme', existing?.description ?? null, bd.beneficiary?.id, 0);
-      }
-    });
+    // Active enrolments are the single source for which programmes a child is in (matches the Overview counts).
+    activeEnrollments.forEach((e: any) => add(e.program.id, e.program.name, e.program.description ?? null, e.beneficiary_id));
     (donorAllocations || []).forEach((a: any) => {
-      if (a.program?.id) add(a.program.id, a.program.name, null, a.beneficiary?.id ?? null);
+      if (a.program?.id && map.has(a.program.id)) add(a.program.id, a.program.name, null, null);
     });
 
     return Array.from(map.values()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-  }, [enrollments, sponsoredBeneficiaries, donorAllocations]);
+  }, [activeEnrollments, donorAllocations]);
 
   /* ------------------------------------------------------------------ */
   /* Upcoming milestones (birthdays, anniversaries)                       */
@@ -330,7 +335,7 @@ export function useDonorPortal(period: string = 'all') {
           items.push({
             kind: MILESTONE_KIND.BIRTHDAY,
             beneficiaryId: b.id,
-            name: b.first_name || b.display_name,
+            name: b.display_name,
             photoUrl: b.consent_given ? b.photo_url : null,
             date: next,
             daysAway: days,
@@ -341,15 +346,15 @@ export function useDonorPortal(period: string = 'all') {
 
       const anniversary = anniversaryDate(bd.started_on, now);
       if (anniversary) {
-        const programme = enrollments.find((e: any) => e.beneficiary_id === b.id)?.program?.name || 'Education';
+        const programme = activeEnrollments.find((e: any) => e.beneficiary_id === b.id)?.program?.name || 'sponsorship';
         items.push({ kind: MILESTONE_KIND.ANNIVERSARY, beneficiaryId: b.id,
-          name: b.consent_given ? b.first_name || b.display_name : `A sponsored child · ${programme} programme`,
+          name: b.consent_given && b.first_name ? b.display_name : `A sponsored child · ${programme} programme`,
           photoUrl: b.consent_given ? b.photo_url : null, ...anniversary });
       }
     });
 
     return items.sort((a, b) => a.daysAway - b.daysAway);
-  }, [sponsoredBeneficiaries, org, contactConsents, enrollments]);
+  }, [sponsoredBeneficiaries, org, contactConsents, activeEnrollments]);
 
   /* ------------------------------------------------------------------ */
   /* Mutations                                                            */
@@ -536,6 +541,7 @@ export function useDonorPortal(period: string = 'all') {
     sponsoredBeneficiaries,
     enrollments,
     programmes,
+    activeEnrollments,
     milestones,
     correspondence,
     donorDocuments,
