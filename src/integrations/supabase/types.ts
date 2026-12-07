@@ -6494,14 +6494,166 @@ export type Database = {
           },
         ]
       }
+      donor_account_audit: {
+        Row: {
+          action: string
+          actor: string
+          created_at: string
+          deleted_at: string | null
+          details: NonNullable<Json>
+          donor_account_id: string
+          id: string
+          object_id: string | null
+          occurred_at: string
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor: string
+          created_at?: string
+          deleted_at?: string | null
+          details?: NonNullable<Json>
+          donor_account_id: string
+          id?: string
+          object_id?: string | null
+          occurred_at?: string
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          action?: string
+          actor?: string
+          created_at?: string
+          deleted_at?: string | null
+          details?: NonNullable<Json>
+          donor_account_id?: string
+          id?: string
+          object_id?: string | null
+          occurred_at?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "donor_account_audit_donor_account_id_fkey"
+            columns: ["donor_account_id"]
+            isOneToOne: false
+            referencedRelation: "donor_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "donor_account_audit_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "donor_account_audit_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations_public_view"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      donor_account_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          created_at: string
+          deleted_at: string | null
+          donor_account_id: string
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string
+          organization_id: string
+          role: string
+          status: string
+          token: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          donor_account_id: string
+          email: string
+          expires_at?: string
+          id?: string
+          invited_by: string
+          organization_id: string
+          role: string
+          status?: string
+          token?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          donor_account_id?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string
+          organization_id?: string
+          role?: string
+          status?: string
+          token?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "donor_account_invitations_donor_account_id_fkey"
+            columns: ["donor_account_id"]
+            isOneToOne: false
+            referencedRelation: "donor_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "donor_account_invitations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "donor_account_invitations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations_public_view"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       donor_account_members: {
         Row: {
           created_at: string
           deleted_at: string | null
           donor_account_id: string
           id: string
+          invited_at: string | null
+          invited_by: string | null
           is_active: boolean
+          joined_at: string | null
           organization_id: string
+          removed_at: string | null
+          removed_by: string | null
+          role: string
+          status: string
           updated_at: string
           updated_by: string | null
           user_id: string
@@ -6512,8 +6664,15 @@ export type Database = {
           deleted_at?: string | null
           donor_account_id: string
           id?: string
+          invited_at?: string | null
+          invited_by?: string | null
           is_active?: boolean
+          joined_at?: string | null
           organization_id: string
+          removed_at?: string | null
+          removed_by?: string | null
+          role?: string
+          status?: string
           updated_at?: string
           updated_by?: string | null
           user_id: string
@@ -6523,8 +6682,15 @@ export type Database = {
           deleted_at?: string | null
           donor_account_id?: string
           id?: string
+          invited_at?: string | null
+          invited_by?: string | null
           is_active?: boolean
+          joined_at?: string | null
           organization_id?: string
+          removed_at?: string | null
+          removed_by?: string | null
+          role?: string
+          status?: string
           updated_at?: string
           updated_by?: string | null
           user_id?: string
@@ -6557,6 +6723,7 @@ export type Database = {
         Row: {
           created_at: string | null
           donor_name: string
+          donor_type: string
           email: string
           id: string
           is_active: boolean | null
@@ -6571,6 +6738,7 @@ export type Database = {
         Insert: {
           created_at?: string | null
           donor_name: string
+          donor_type?: string
           email: string
           id?: string
           is_active?: boolean | null
@@ -6584,6 +6752,7 @@ export type Database = {
         Update: {
           created_at?: string | null
           donor_name?: string
+          donor_type?: string
           email?: string
           id?: string
           is_active?: boolean | null
@@ -19181,6 +19350,7 @@ export type Database = {
     }
     Functions: {
       _org_initials: { Args: { _org_id: string }; Returns: string }
+      accept_donor_invitation: { Args: { _token: string }; Returns: string }
       accept_invitation: { Args: { _token: string }; Returns: Json }
       add_assessment_to_waitlist: {
         Args: { _assessment: string }
@@ -19244,6 +19414,15 @@ export type Database = {
       can_view_vulnerability_map: {
         Args: { _org_id: string }
         Returns: boolean
+      }
+      change_donor_member: {
+        Args: {
+          _account: string
+          _member: string
+          _remove?: boolean
+          _role: string
+        }
+        Returns: string
       }
       check_org_usage_limit: {
         Args: { _limit_type: string; _org_id: string }
@@ -19347,6 +19526,7 @@ export type Database = {
         Args: { _beneficiary: string; _donation: string }
         Returns: string
       }
+      get_donor_access: { Args: { _account: string }; Returns: Json }
       get_donor_funded_needs: {
         Args: { _beneficiary: string }
         Returns: {
@@ -19380,6 +19560,7 @@ export type Database = {
           version: number
         }[]
       }
+      get_donor_team: { Args: { _account: string }; Returns: Json }
       get_invitation_preview: {
         Args: { _token: string }
         Returns: {
@@ -19393,6 +19574,7 @@ export type Database = {
         Returns: {
           created_at: string | null
           donor_name: string
+          donor_type: string
           email: string
           id: string
           is_active: boolean | null
@@ -19490,6 +19672,10 @@ export type Database = {
         Args: { _beneficiary_id: string }
         Returns: boolean
       }
+      invite_donor_member: {
+        Args: { _account: string; _email: string; _role: string }
+        Returns: Json
+      }
       is_donor_of_beneficiary: {
         Args: { _beneficiary_id: string }
         Returns: boolean
@@ -19551,6 +19737,10 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      log_donor_activity: {
+        Args: { _account: string; _action: string; _object?: string }
+        Returns: undefined
       }
       log_donor_document_access: { Args: { _id: string }; Returns: undefined }
       my_scope: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -19706,6 +19896,7 @@ export type Database = {
         Returns: {
           created_at: string | null
           donor_name: string
+          donor_type: string
           email: string
           id: string
           is_active: boolean | null
