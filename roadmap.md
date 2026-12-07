@@ -73,7 +73,8 @@
 - [ ] Replace Google Drive webpage photo links with private stored photos — needs the original image files.
 
 ## Donor teams — current request
-- [ ] Extend membership roles/status, donor types and server-side role/MFA access.
-- [ ] Add email-bound expiring invitations and owner/admin Team management.
-- [ ] Add account audit trail and download/sign-in recording.
-- [ ] Test role matrix, invitations, last-owner protection; disclose unavailable signed-in journeys.
+- [x] Extend membership roles/status, donor types and server-side role/MFA access.
+- [x] Add email-bound expiring invitations and owner/admin Team management.
+- [x] Add account audit trail and download/sign-in recording.
+- [x] Test role matrix and last-owner rules (9 tests).
+- [ ] Signed-in checks a–g (invite email, wrong email/reuse/expiry, viewer, removal, downloads, isolation) — no verification sessions on this backend.
