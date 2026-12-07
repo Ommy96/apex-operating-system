@@ -22,6 +22,7 @@ import { PageHeroHeader } from '@/components/PageHeroHeader';
 import { CampaignsTab } from '@/components/donors/CampaignsTab';
 import { toast } from 'sonner';
 import { DonorTeamPanel } from '@/components/donor-portal/DonorTeamPanel';
+import { ReadyToShareQueue } from '@/components/donors/ReadyToShareQueue';
 
 interface DonorRecord {
   id: string;
@@ -292,7 +293,11 @@ export default function DonorManagement() {
         <TabsList>
           <TabsTrigger value="donors">Donors</TabsTrigger>
           <TabsTrigger value="campaigns">Public Campaigns</TabsTrigger>
+          <TabsTrigger value="share">Ready to share</TabsTrigger>
         </TabsList>
+        <TabsContent value="share">
+          <ReadyToShareQueue />
+        </TabsContent>
         <TabsContent value="campaigns">
           <CampaignsTab />
         </TabsContent>

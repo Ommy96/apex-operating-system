@@ -43,6 +43,10 @@ import { DonorFinancialSummary } from '@/components/donor-portal/DonorFinancialS
 import { DonorTeamPanel } from '@/components/donor-portal/DonorTeamPanel';
 import { DONOR_ACTIVITY } from '@/lib/donorTeam';
 import { useEffect } from 'react';
+import { InstitutionDashboard } from '@/components/donor-portal/InstitutionDashboard';
+import { isInstitutionalDonor, OVERVIEW_TAB } from '@/lib/donorOverview';
+
+const CHILDREN_PAGE_SIZE = 24;
 
 export default function DonorPortal() {
   const { user, loading } = useAuth();
@@ -64,7 +68,12 @@ export default function DonorPortal() {
   const [sortBy, setSortBy] = useState<'name' | 'recent'>('name');
   const [programmeFilter, setProgrammeFilter] = useState<string | null>(null);
   const [tab, setTab] = useState('');
+  const [page, setPage] = useState(0);
   const debouncedSearch = useDebouncedValue(search, 200);
+  const institutional = isInstitutionalDonor((donorAccount as any)?.donor_type);
+  // One dark theme for the whole portal, including dialogs and menus rendered outside the page root.
+  useEffect(() => { document.body.classList.add('donor-theme'); return () => document.body.classList.remove('donor-theme'); }, []);
+  useEffect(() => { setPage(0); }, [debouncedSearch, programmeFilter, sortBy]);
   useEffect(() => { if (donorAccount?.id && access) void logActivity(DONOR_ACTIVITY.SIGN_IN).catch(() => undefined); }, [donorAccount?.id, !!access]);
 
   const visibleBeneficiaries = useMemo(() => {
@@ -97,9 +106,20 @@ export default function DonorPortal() {
     });
   }, [sponsoredBeneficiaries, debouncedSearch, sortBy, programmeFilter, enrollments]);
 
+  const firstChildId = (sponsoredBeneficiaries || []).find((bd: any) => bd.beneficiary)?.beneficiary?.id as string | undefined;
+  useEffect(() => {
+    if (institutional || selectedBeneficiary || !firstChildId) return;
+    setSelectedBeneficiary(firstChildId);
+    setLoadingDetail(true);
+    Promise.all([fetchBeneficiaryAcademics(firstChildId), fetchBeneficiaryProgression(firstChildId)])
+      .then(([acad, prog]) => { setAcademics(acad); setProgression(prog); })
+      .catch(() => toast.error('Failed to load details'))
+      .finally(() => setLoadingDetail(false));
+  }, [institutional, firstChildId]);
+
   if (loading || isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="donor-theme min-h-screen flex items-center justify-center bg-background">
         <Skeleton className="h-32 w-64" />
       </div>
     );
@@ -118,7 +138,7 @@ export default function DonorPortal() {
   // instead of silently bouncing to the login screen.
   if (!isDonor) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 px-4">
+      <div className="donor-theme min-h-screen flex items-center justify-center bg-background px-4">
         <Card className="max-w-md w-full border-border/50 shadow-lg">
           <CardContent className="p-8 text-center space-y-5">
             <div className="h-14 w-14 rounded-2xl bg-warning/10 flex items-center justify-center mx-auto">
@@ -150,7 +170,7 @@ export default function DonorPortal() {
   }
 
   if (access?.mfa_required && !access.mfa_satisfied) {
-    return <div className="min-h-screen grid place-items-center p-4"><Card className="max-w-md w-full"><CardContent className="p-6 space-y-4 text-center">
+    return <div className="donor-theme min-h-screen grid place-items-center p-4"><Card className="max-w-md w-full"><CardContent className="p-6 space-y-4 text-center">
       <ShieldAlert className="h-8 w-8 mx-auto text-warning" />
       <h1 className="text-xl font-bold">Two-factor sign-in required</h1>
       <p className="text-sm text-muted-foreground">Owners and finance officers of institutional donors must use an authenticator app before viewing the portal.</p>
@@ -207,12 +227,12 @@ export default function DonorPortal() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
+    <div className="donor-theme min-h-screen bg-background">
       {/* Header */}
       <header className="sticky top-0 z-50 bg-card/95 backdrop-blur border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center">
+            <div className="h-9 w-9 rounded-lg bg-primary flex items-center justify-center">
               <Heart className="h-5 w-5 text-primary-foreground" />
             </div>
             <div>
@@ -238,35 +258,32 @@ export default function DonorPortal() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Card className="border-border/50">
-            <CardContent className="p-5 flex items-center gap-4">
-              <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                <Users className="h-6 w-6 text-primary" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-foreground">{totalSponsored}</p>
-                <p className="text-sm text-muted-foreground">Sponsored Beneficiaries</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="border-border/50">
-            <CardContent className="p-5 flex items-center gap-4">
-              <div className="h-12 w-12 rounded-xl bg-accent/10 flex items-center justify-center">
-                <FileText className="h-6 w-6 text-accent" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-foreground">{donorDocuments?.length || 0}</p>
-                <p className="text-sm text-muted-foreground">Documents Available</p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+        {!institutional && access?.children && (
+          <section aria-label="Your sponsored children" className="space-y-4">
+            {(sponsoredBeneficiaries || []).filter((bd: any) => bd.beneficiary).length > 1 && (
+              <ul className="flex gap-2 overflow-x-auto no-scrollbar" aria-label="Choose a child">
+                {(sponsoredBeneficiaries || []).filter((bd: any) => bd.beneficiary).map((bd: any) => (
+                  <li key={bd.beneficiary.id}>
+                    <Button size="sm" variant={selectedBeneficiary === bd.beneficiary.id ? 'default' : 'outline'} className="min-h-[44px] rounded-xl" onClick={() => handleViewBeneficiary(bd.beneficiary.id)}>
+                      {bd.beneficiary.consent_given ? bd.beneficiary.first_name : 'Sponsored participant'}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {selectedData ? (
+              <SponsorBeneficiaryDetail data={selectedData} academics={academics} progression={progression} loading={loadingDetail} />
+            ) : totalSponsored === 0 ? (
+              <Card className="rounded-2xl"><CardContent className="p-8 text-center text-donor-secondary">
+                Your child's profile appears here as soon as the organisation links your sponsorship.
+              </CardContent></Card>
+            ) : <Skeleton className="h-96 rounded-2xl" />}
+          </section>
+        )}
 
-        {access?.money_summary && <DonorFinancialSummary totals={totals} />}
+        {!institutional && access?.money_summary && <DonorFinancialSummary totals={totals} />}
 
-        {programmes.length > 0 && (
+        {!institutional && programmes.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-muted-foreground">
               {totalSponsored} sponsored {totalSponsored === 1 ? 'beneficiary' : 'beneficiaries'}:
@@ -295,10 +312,13 @@ export default function DonorPortal() {
 
         <p className="text-[11px] text-muted-foreground">{FX_DISCLOSURE}</p>
 
-        {access?.children && <UpcomingMilestones />}
+        {!institutional && access?.children && <UpcomingMilestones />}
 
-        <Tabs value={tab || (access?.impact ? 'feed' : access?.money ? 'money' : 'reports')} onValueChange={setTab} className="space-y-6">
+        <Tabs value={tab || (institutional ? OVERVIEW_TAB.OVERVIEW : access?.impact ? 'feed' : access?.money ? 'money' : 'reports')} onValueChange={setTab} className="space-y-6">
           <TabsList className="bg-muted/50 flex flex-wrap h-auto justify-start">
+            {institutional && <TabsTrigger value={OVERVIEW_TAB.OVERVIEW} className="gap-2">
+              <TrendingUp className="h-4 w-4" /> Overview
+            </TabsTrigger>}
             {access?.impact && <TabsTrigger value="feed" className="gap-2">
               <Sparkles className="h-4 w-4" /> Impact Feed
             </TabsTrigger>}
@@ -306,7 +326,7 @@ export default function DonorPortal() {
               <Wallet className="h-4 w-4" /> Where my money went
             </TabsTrigger>}
             {access?.children && <TabsTrigger value="beneficiaries" className="gap-2">
-              <Users className="h-4 w-4" /> My Beneficiaries
+              <Users className="h-4 w-4" /> {institutional ? 'Children' : 'My children'}
             </TabsTrigger>}
             <TabsTrigger value="programmes" className="gap-2">
               <Building2 className="h-4 w-4" /> Programmes
@@ -332,10 +352,13 @@ export default function DonorPortal() {
             </TabsTrigger>
           </TabsList>
 
+          {institutional && <TabsContent value={OVERVIEW_TAB.OVERVIEW}>
+            <InstitutionDashboard onNavigate={(next, programmeId) => { if (programmeId !== undefined) setProgrammeFilter(programmeId); setTab(next); }} />
+          </TabsContent>}
           {access?.impact && <TabsContent value="feed"><DonorImpactFeed /></TabsContent>}
           {access?.team && donorAccount?.id && <TabsContent value="team"><DonorTeamPanel donorAccountId={donorAccount.id} /></TabsContent>}
 
-          {access?.money && <TabsContent value="money"><DonorMoneyFlow /></TabsContent>}
+          {access?.money && <TabsContent value="money"><div className="space-y-6">{institutional && access?.money_summary && <DonorFinancialSummary totals={totals} />}<DonorMoneyFlow /></div></TabsContent>}
 
           {/* Beneficiaries Tab */}
           {access?.children && <TabsContent value="beneficiaries">
@@ -372,6 +395,15 @@ export default function DonorPortal() {
                       <span className="text-xs text-muted-foreground">
                         {visibleBeneficiaries.length} of {totalSponsored} shown
                       </span>
+                      {institutional && programmes.length > 0 && (
+                        <Select value={programmeFilter ?? 'all'} onValueChange={(v) => setProgrammeFilter(v === 'all' ? null : v)}>
+                          <SelectTrigger className="h-9 w-[160px] text-xs" aria-label="Filter by programme"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="all">All programmes</SelectItem>
+                            {programmes.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      )}
                       {totalSponsored > 10 && (
                         <Select value={sortBy} onValueChange={(v) => setSortBy(v as any)}>
                           <SelectTrigger className="h-9 w-[150px] text-xs">
@@ -389,7 +421,7 @@ export default function DonorPortal() {
 
                 <ScrollArea className="h-[min(70dvh,720px)]">
                   <ul className="grid grid-cols-2 gap-3 pr-2" aria-label="Sponsored beneficiaries">
-                    {visibleBeneficiaries.map((bd: any) => {
+                    {visibleBeneficiaries.slice(page * CHILDREN_PAGE_SIZE, (page + 1) * CHILDREN_PAGE_SIZE).map((bd: any) => {
                       const b = bd.beneficiary as any;
                       if (!b) return null;
                       const isSelected = selectedBeneficiary === b.id;
@@ -435,6 +467,13 @@ export default function DonorPortal() {
                     )}
                   </ul>
                 </ScrollArea>
+                {visibleBeneficiaries.length > CHILDREN_PAGE_SIZE && (
+                  <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                    <Button size="sm" variant="outline" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</Button>
+                    <span>Page {page + 1} of {Math.ceil(visibleBeneficiaries.length / CHILDREN_PAGE_SIZE)}</span>
+                    <Button size="sm" variant="outline" disabled={(page + 1) * CHILDREN_PAGE_SIZE >= visibleBeneficiaries.length} onClick={() => setPage(page + 1)}>Next</Button>
+                  </div>
+                )}
               </div>
 
               {/* Beneficiary Detail */}
@@ -517,8 +556,8 @@ export default function DonorPortal() {
                 <Card className="border-border/50">
                   <CardContent className="py-16 text-center text-muted-foreground">
                     <FileText className="h-12 w-12 mx-auto mb-3 opacity-20" />
-                    <p className="font-medium">No documents available yet</p>
-                    <p className="text-sm mt-1">Documents shared by the organization will appear here</p>
+                    <p className="font-medium">No documents shared yet</p>
+                    <p className="text-sm mt-1">Progress reports, audited accounts and thank-you letters appear here when the organisation publishes them, usually in the first weeks after each quarter.</p>
                   </CardContent>
                 </Card>
               )}

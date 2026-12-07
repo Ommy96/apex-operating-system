@@ -220,10 +220,16 @@ export function SponsorBeneficiaryDetail({
         <Card className="rounded-2xl">
           <CardContent className="space-y-4 p-5">
             <h3 className="font-display text-lg font-semibold text-donor-heading">About {name || 'this participant'}</h3>
-            {b.bio ? (
-              <p className="whitespace-pre-line text-sm leading-relaxed text-foreground">{b.bio}</p>
-            ) : (
-              <p className="text-sm text-muted-foreground">No profile has been shared yet.</p>
+            {b.bio && <p className="whitespace-pre-line text-sm leading-relaxed text-foreground">{b.bio}</p>}
+            {(b.institution_name || b.academic_level) && (
+              <p className="text-sm text-donor-secondary">
+                {[b.academic_level && String(b.academic_level).replace(/_/g, ' '), b.institution_name].filter(Boolean).join(' · ')}
+              </p>
+            )}
+            {!b.bio && !chips.length && !b.institution_name && !b.academic_level && (
+              <p className="text-sm text-muted-foreground">
+                A short profile with {subject === 'this participant' ? 'their' : `${subject}'s`} interests and hopes appears here after the next home or school visit, when staff record it.
+              </p>
             )}
             {chips.length > 0 && (
               <ul className="flex flex-wrap gap-2" aria-label="Interests">
@@ -287,7 +293,7 @@ export function SponsorBeneficiaryDetail({
             {updatesQ.data.map((u) => <UpdateCard key={u.id} item={u} />)}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">No approved updates have been shared yet.</p>
+          <p className="text-sm text-muted-foreground">Photos, letters and visit notes appear here once staff approve them for you. Most sponsors receive an update after each school term.</p>
         )}
       </section>
 
@@ -309,7 +315,7 @@ export function SponsorBeneficiaryDetail({
                 </li>
               ))}
             </ul>
-          ) : <p className="text-sm text-muted-foreground">No academic records shared yet.</p>}
+          ) : <p className="text-sm text-muted-foreground">Term results appear here once the school report for this term has been recorded.</p>}
         </CardContent>
       </Card>
 
@@ -331,7 +337,7 @@ export function SponsorBeneficiaryDetail({
                 </li>
               ))}
             </ul>
-          ) : <p className="text-sm text-muted-foreground">No documents have been shared for this beneficiary.</p>}
+          ) : <p className="text-sm text-muted-foreground">Report cards and letters appear here when staff share them with you.</p>}
         </CardContent>
       </Card>
 

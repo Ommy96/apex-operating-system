@@ -842,3 +842,12 @@ html, body { max-width: 100%; overflow-x: hidden; }
     color: hsl(var(--foreground));
   }
 }
+
+@layer components {
+  /* Branded cover for programme cards without an approved photo. */
+  .donor-pattern {
+    background-color: hsl(var(--donor-inset));
+    background-image: radial-gradient(hsl(var(--primary) / 0.35) 1px, transparent 1.5px);
+    background-size: 14px 14px;
+  }
+}
