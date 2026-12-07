@@ -4,7 +4,7 @@ import { format } from 'date-fns';
 export interface SponsorProfilePack {
   organization: {
     name: string; logo_url: string | null; primary_color: string | null; description: string | null;
-    place: string | null; footer: string | null; term_months: number | null;
+    place: string | null; term_months: number | null;
   };
   child: {
     id: string; consented: boolean; name: string | null; first_name: string | null; photo_path: string | null;
@@ -21,7 +21,6 @@ export interface SponsorProfilePack {
   currency: string | null;
 }
 
-export const DEFAULT_PROFILE_FOOTER = 'Confidential: shared with sponsors and prospective donors only. Please do not post online.';
 export const TAGLINE_MAX = 80;
 
 export interface JourneyRow { label: string; text: string; bold?: boolean }
@@ -68,9 +67,11 @@ export function supportReceived(pack: SponsorProfilePack): string[] {
   return [...new Set([...pack.needs_met, ...pack.allocated].map(tidy).filter(Boolean))];
 }
 
-export function footerText(pack: SponsorProfilePack): string {
-  const left = [pack.organization.name, pack.organization.place].filter(Boolean).join(' · ');
-  return `${left} | ${tidy(pack.organization.footer) || DEFAULT_PROFILE_FOOTER}`;
+/** "19 years (born 14 April 2007)"; age alone without a date of birth (the pack masks DOB without consent). */
+export function ageWithBirth(age: number | null, dob: string | null | undefined): string {
+  if (age == null) return '';
+  const d = dob ? new Date(`${dob.slice(0, 10)}T00:00:00`) : null;
+  return d && !Number.isNaN(+d) ? `${age} years (born ${format(d, 'd MMMM yyyy')})` : `${age} years`;
 }
 
 export function profileFileName(pack: SponsorProfilePack, now = new Date()): string {

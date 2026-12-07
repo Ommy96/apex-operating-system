@@ -1,7 +1,7 @@
 import jsPDF from 'jspdf';
 import { format } from 'date-fns';
 import {
-  costLine, footerText, journeyRows, profileFileName, supportReceived,
+  ageWithBirth, costLine, journeyRows, profileFileName, supportReceived,
   type JourneyRow, type SponsorProfilePack,
 } from './sponsorProfile';
 
@@ -482,23 +482,20 @@ export async function buildSponsorProfilePdf(pack: SponsorProfilePack, photoUrl:
 
   const doc = new jsPDF('p', 'mm', 'a4');
   const PW = doc.internal.pageSize.getWidth(); const PH = doc.internal.pageSize.getHeight();
-  const M = 18; const CW = PW - 2 * M; const BOTTOM = PH - M - 8; // footer band
+  const M = 18; const CW = PW - 2 * M; const BOTTOM = PH - M;
   let y = M;
   const fits = (h: number) => y + h <= BOTTOM;
   const newPage = () => { doc.addPage(); y = M; };
   const keep = (h: number) => { if (!fits(h)) newPage(); };
   const c = pack.child; const first = c.first_name; const orgName = pack.organization.name;
 
-  // a. Header: logo left, teal band right
-  const logo = pack.organization.logo_url ? await loadImage(pack.organization.logo_url) : null;
-  if (logo) { try { doc.addImage(logo, M, y, 34, 17, undefined, 'FAST'); } catch { /* unreadable logo */ } }
-  const bandX = M + 40; const bandW = CW - 40;
-  doc.setFillColor(...teal); doc.rect(bandX, y, bandW, 17, 'F');
+  // a. Header: full-width teal band
+  doc.setFillColor(...teal); doc.rect(M, y, CW, 14, 'F');
   doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(14);
-  doc.text('Child Sponsorship Profile', bandX + bandW - 5, y + 7.5, { align: 'right' });
+  doc.text('Child Sponsorship Profile', M + 5, y + 9);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
-  doc.text(format(new Date(), 'MMMM yyyy'), bandX + bandW - 5, y + 13, { align: 'right' });
-  y += 25;
+  doc.text(format(new Date(), 'MMMM yyyy'), M + CW - 5, y + 9, { align: 'right' });
+  y += 20;
 
   // b. Identity
   const PWmm = 45; const PHmm = 56;
@@ -516,7 +513,7 @@ export async function buildSponsorProfilePdf(pack: SponsorProfilePack, photoUrl:
   ty += 3;
   const age = calcAge(c.date_of_birth);
   const ident: [string, string][] = ([
-    ['AGE', age != null ? `${age} years` : ''],
+    ['AGE', ageWithBirth(age, c.date_of_birth)],
     ['GENDER', c.gender ? String(c.gender).replace(/^\w/, (s) => s.toUpperCase()) : ''],
     ['PROGRAMME', pack.programmes.join(', ')],
   ] as [string, string][]).filter(([, v]) => v);
@@ -635,15 +632,6 @@ export async function buildSponsorProfilePdf(pack: SponsorProfilePack, photoUrl:
     y += H;
   }
 
-  // h. Footer on every page
-  const foot: string[] = (() => { doc.setFont('helvetica', 'normal'); doc.setFontSize(10); return doc.splitTextToSize(footerText(pack), CW); })();
-  const pages = (doc as any).internal.pages.length - 1;
-  for (let i = 1; i <= pages; i++) {
-    doc.setPage(i);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(...grey);
-    doc.setDrawColor(220, 220, 220); doc.setLineWidth(0.2); doc.line(M, PH - M - 4, PW - M, PH - M - 4);
-    doc.text(foot.slice(0, 2), PW / 2, PH - M + 0.5, { align: 'center' });
-  }
   return doc;
 }
 
