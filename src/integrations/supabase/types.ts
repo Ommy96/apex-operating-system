@@ -2109,8 +2109,12 @@ export type Database = {
           beneficiary_id: string
           created_at: string
           created_by: string | null
+          currency: string
           donation_date: string | null
+          donation_id: string | null
+          donor_account_id: string | null
           donor_name: string
+          fx_snapshot: Json | null
           id: string
           notes: string | null
           organization_id: string
@@ -2124,8 +2128,12 @@ export type Database = {
           beneficiary_id: string
           created_at?: string
           created_by?: string | null
+          currency?: string
           donation_date?: string | null
+          donation_id?: string | null
+          donor_account_id?: string | null
           donor_name: string
+          fx_snapshot?: Json | null
           id?: string
           notes?: string | null
           organization_id: string
@@ -2138,8 +2146,12 @@ export type Database = {
           beneficiary_id?: string
           created_at?: string
           created_by?: string | null
+          currency?: string
           donation_date?: string | null
+          donation_id?: string | null
+          donor_account_id?: string | null
           donor_name?: string
+          fx_snapshot?: Json | null
           id?: string
           notes?: string | null
           organization_id?: string
@@ -2153,6 +2165,20 @@ export type Database = {
             columns: ["beneficiary_id"]
             isOneToOne: false
             referencedRelation: "beneficiaries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "beneficiary_donors_donation_id_fkey"
+            columns: ["donation_id"]
+            isOneToOne: false
+            referencedRelation: "donations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "beneficiary_donors_donor_account_id_fkey"
+            columns: ["donor_account_id"]
+            isOneToOne: false
+            referencedRelation: "donor_accounts"
             referencedColumns: ["id"]
           },
           {
@@ -6246,6 +6272,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           donor_account_id: string
+          fx_snapshot: Json | null
           id: string
           kind: Database["public"]["Enums"]["donation_intent_kind"]
           lock_to_beneficiary: boolean
@@ -6267,6 +6294,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           donor_account_id: string
+          fx_snapshot?: Json | null
           id?: string
           kind: Database["public"]["Enums"]["donation_intent_kind"]
           lock_to_beneficiary?: boolean
@@ -6287,6 +6315,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           donor_account_id?: string
+          fx_snapshot?: Json | null
           id?: string
           kind?: Database["public"]["Enums"]["donation_intent_kind"]
           lock_to_beneficiary?: boolean
@@ -6371,6 +6400,7 @@ export type Database = {
           donor_email: string | null
           donor_name: string
           donor_phone: string | null
+          fx_snapshot: Json | null
           id: string
           is_anonymous: boolean
           message: string | null
@@ -6393,6 +6423,7 @@ export type Database = {
           donor_email?: string | null
           donor_name: string
           donor_phone?: string | null
+          fx_snapshot?: Json | null
           id?: string
           is_anonymous?: boolean
           message?: string | null
@@ -6414,6 +6445,7 @@ export type Database = {
           donor_email?: string | null
           donor_name?: string
           donor_phone?: string | null
+          fx_snapshot?: Json | null
           id?: string
           is_anonymous?: boolean
           message?: string | null
@@ -6455,6 +6487,65 @@ export type Database = {
           },
           {
             foreignKeyName: "donations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations_public_view"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      donor_account_members: {
+        Row: {
+          created_at: string
+          deleted_at: string | null
+          donor_account_id: string
+          id: string
+          is_active: boolean
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deleted_at?: string | null
+          donor_account_id: string
+          id?: string
+          is_active?: boolean
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          deleted_at?: string | null
+          donor_account_id?: string
+          id?: string
+          is_active?: boolean
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "donor_account_members_donor_account_id_fkey"
+            columns: ["donor_account_id"]
+            isOneToOne: false
+            referencedRelation: "donor_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "donor_account_members_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "donor_account_members_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations_public_view"
@@ -16439,6 +16530,7 @@ export type Database = {
           organization_id: string
           package_id: string | null
           relationship_type: string
+          start_date_verified: boolean
           started_on: string
           status: string
           transferred_to_beneficiary_id: string | null
@@ -16459,6 +16551,7 @@ export type Database = {
           organization_id: string
           package_id?: string | null
           relationship_type?: string
+          start_date_verified?: boolean
           started_on?: string
           status?: string
           transferred_to_beneficiary_id?: string | null
@@ -16478,6 +16571,7 @@ export type Database = {
           organization_id?: string
           package_id?: string | null
           relationship_type?: string
+          start_date_verified?: boolean
           started_on?: string
           status?: string
           transferred_to_beneficiary_id?: string | null
@@ -19283,6 +19377,28 @@ export type Database = {
           organization_name: string
           role_display_name: string
         }[]
+      }
+      get_my_donor_account: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string | null
+          donor_name: string
+          email: string
+          id: string
+          is_active: boolean | null
+          last_login_at: string | null
+          organization_id: string
+          phone: string | null
+          preferred_currency: string
+          updated_at: string | null
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "donor_accounts"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       get_org_member_role: {
         Args: { _org_id: string; _user_id: string }
