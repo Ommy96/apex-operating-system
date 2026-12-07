@@ -19558,6 +19558,16 @@ export type Database = {
         Args: { _account: string }
         Returns: Json
       }
+      get_donor_period_report: {
+        Args: {
+          _account: string
+          _end: string
+          _scope: string
+          _start: string
+          _target: string
+        }
+        Returns: Json
+      }
       get_donor_requests: {
         Args: Record<PropertyKey, never>
         Returns: {
