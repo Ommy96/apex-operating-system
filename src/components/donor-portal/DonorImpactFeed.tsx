@@ -16,14 +16,7 @@ export function DonorImpactFeed() {
       return data || [];
     }, staleTime: 30000, refetchOnWindowFocus: true, refetchOnReconnect: true,
   });
-  const received = new Map<string, number>();
-  receivedDonations.forEach((d: any) => received.set(d.currency, (received.get(d.currency) || 0) + Number(d.amount)));
   return <div className="space-y-6">
-    <div className="grid gap-4 sm:grid-cols-3 border-b pb-5">
-      <div><p className="text-sm text-muted-foreground">Recorded sponsorship funding</p><p className="text-xl font-semibold">{money(totals.recorded, 'KES')}</p><p className="text-xs text-muted-foreground">Original currency · no captured allocation rate</p></div>
-      <div><p className="text-sm text-muted-foreground">Received contributions</p><p className="text-xl font-semibold">{[...received].map(([c,v])=>money(v,c)).join(' + ') || 'No received contributions recorded'}</p></div>
-      <div><p className="text-sm text-muted-foreground">Allocated</p><p className="text-xl font-semibold">{allocationTotal(donorAllocations, currency)}</p></div>
-    </div>
     <p className="text-xs text-muted-foreground">{ALLOCATION_FX_DISCLOSURE}</p>
     <section className="space-y-3"><h2 className="font-semibold">Approved reporting results</h2>{approvedResults.isLoading ? <Skeleton className="h-24" /> : approvedResults.error ? <p role="alert" className="text-destructive">Could not load approved results.</p> : !approvedResults.data?.length ? <p className="text-sm text-muted-foreground">No approved shared results for your programmes.</p> : approvedResults.data.map(r => <article key={r.id} className="border-b py-3"><h3 className="font-medium">{r.snapshot.name}</h3><p className="text-lg font-semibold">{r.snapshot.current ?? 'Unavailable'} {r.snapshot.unit}</p><p className="text-xs text-muted-foreground">Reporting period: {r.period_start} – {r.period_end} · approved version {r.version}</p><p className="text-sm">{r.snapshot.definition}</p><p className="text-xs text-muted-foreground">{r.snapshot.limitations}</p></article>)}</section>
     {error && <p role="alert" className="text-destructive">Could not load approved updates: {error.message}</p>}

@@ -39,6 +39,7 @@ import { UpcomingMilestones } from '@/components/donor-portal/UpcomingMilestones
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { Skeleton } from '@/components/ui/skeleton';
 import { money } from '@/lib/donorMoney';
+import { DonorFinancialSummary } from '@/components/donor-portal/DonorFinancialSummary';
 
 export default function DonorPortal() {
   const { user, loading } = useAuth();
@@ -67,7 +68,7 @@ export default function DonorPortal() {
     const term = debouncedSearch.trim().toLowerCase();
     const byProgramme = programmeFilter
       ? list.filter((bd: any) =>
-          bd.program_id === programmeFilter ||
+          bd.program_ids?.includes(programmeFilter) ||
           (enrollments || []).some(
             (e: any) => e.beneficiary_id === bd.beneficiary?.id && e.program_id === programmeFilter,
           ),
@@ -104,7 +105,8 @@ export default function DonorPortal() {
   if (!user) return <Navigate to="/donor/login" replace />;
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
+    if (error) { toast.error(error.message); return; }
     navigate('/donor/login');
   };
 
@@ -223,7 +225,7 @@ export default function DonorPortal() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Card className="border-border/50">
             <CardContent className="p-5 flex items-center gap-4">
               <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -232,26 +234,6 @@ export default function DonorPortal() {
               <div>
                 <p className="text-2xl font-bold text-foreground">{totalSponsored}</p>
                 <p className="text-sm text-muted-foreground">Sponsored Beneficiaries</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="border-border/50">
-            <CardContent className="p-5 flex items-center gap-4">
-              <div className="h-12 w-12 rounded-xl bg-success/10 flex items-center justify-center">
-                <TrendingUp className="h-6 w-6 text-success" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-foreground">
-                  {money(totals.recorded, totals.currency)}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Recorded Sponsorship Funding
-                  {true && (
-                    <span className="block text-[11px]">
-                      Recorded sponsorship funding · original currency; no allocation FX
-                    </span>
-                  )}
-                </p>
               </div>
             </CardContent>
           </Card>
@@ -267,6 +249,8 @@ export default function DonorPortal() {
             </CardContent>
           </Card>
         </div>
+
+        <DonorFinancialSummary totals={totals} />
 
         {programmes.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
@@ -401,7 +385,7 @@ export default function DonorPortal() {
                       const age = b.date_of_birth ? differenceInYears(new Date(), new Date(b.date_of_birth)) : null;
                       const prog = (enrollments || []).find((e: any) => e.beneficiary_id === b.id)?.program?.name;
                       return (
-                        <li key={bd.id}>
+                        <li key={b.id}>
                           <button
                             type="button"
                             onClick={() => handleViewBeneficiary(b.id)}

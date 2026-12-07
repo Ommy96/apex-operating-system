@@ -52,9 +52,9 @@ export function DonorPortrait({ photoPath, consented, name, showReleaseBadge, co
   const showPhoto = consented && !!src;
   return (
     <div ref={ref} className={cn('relative aspect-[4/5] w-full overflow-hidden rounded-[20px]', className)}>
-      {showPhoto ? (
+      {consented && src ? (
         <img
-          src={src!}
+          src={src}
           alt={name || 'Sponsored participant'}
           onError={markFailed}
           className="h-full w-full object-cover"
@@ -67,11 +67,9 @@ export function DonorPortrait({ photoPath, consented, name, showReleaseBadge, co
           ) : (
             <>
               <span className="sr-only">Photo withheld — no release on file</span>
-              {!compact && (
                 <p className="max-w-[16rem] text-sm text-donor-secondary">
                   No photo release is on file, so we are not showing a picture.
                 </p>
-              )}
             </>
           )}
         </div>

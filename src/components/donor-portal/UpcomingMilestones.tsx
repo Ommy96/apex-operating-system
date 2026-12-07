@@ -11,6 +11,8 @@ import {
 import { Cake, PartyPopper } from 'lucide-react';
 import { useDonorPortal } from '@/hooks/useDonorPortal';
 import { toast } from 'sonner';
+import { DonorPortrait } from './DonorPortrait';
+import { MILESTONE_KIND, statusIs } from '@/lib/donorSponsorship';
 
 export function UpcomingMilestones() {
   const { milestones, sendCorrespondence } = useDonorPortal();
@@ -22,7 +24,7 @@ export function UpcomingMilestones() {
   const open = (m: any) => {
     setTarget(m);
     setMessage(
-      m.kind === 'birthday'
+      statusIs(m.kind, MILESTONE_KIND.BIRTHDAY)
         ? `Happy birthday, ${m.name}! Wishing you a wonderful year ahead.`
         : `Thinking of you, ${m.name} — happy sponsorship anniversary!`,
     );
@@ -34,8 +36,8 @@ export function UpcomingMilestones() {
       {
         beneficiaryId: target.beneficiaryId,
         message: message.trim(),
-        kind: target.kind === 'birthday' ? 'birthday_message' : 'anniversary_message',
-        subject: target.kind === 'birthday' ? 'Birthday message' : 'Anniversary message',
+        kind: statusIs(target.kind, MILESTONE_KIND.BIRTHDAY) ? 'birthday_message' : 'anniversary_message',
+        subject: statusIs(target.kind, MILESTONE_KIND.BIRTHDAY) ? 'Birthday message' : 'Anniversary message',
       },
       {
         onSuccess: () => {
@@ -61,19 +63,14 @@ export function UpcomingMilestones() {
             {milestones.map((m) => (
               <div
                 key={`${m.kind}-${m.beneficiaryId}`}
-                className="min-w-[240px] rounded-xl border border-border/50 bg-card p-3 flex items-center gap-3"
+                className="min-w-[300px] max-w-[360px] rounded-xl border border-border/50 bg-card p-3 flex items-center gap-3"
               >
-                <Avatar className="h-10 w-10">
-                  {m.photoUrl ? <AvatarImage src={m.photoUrl} alt="" /> : null}
-                  <AvatarFallback className="bg-primary/10 text-primary text-sm font-semibold">
-                    {m.name?.[0]?.toUpperCase() || '?'}
-                  </AvatarFallback>
-                </Avatar>
+                <div className="w-10 shrink-0">{m.photoUrl && <DonorPortrait photoPath={m.photoUrl} consented name={m.name} compact />}</div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-foreground truncate">{m.name}</p>
+                  <p className="text-sm font-medium text-foreground break-words">{m.name}</p>
                   <p className="text-xs text-muted-foreground flex items-center gap-1">
-                    {m.kind === 'birthday' ? <Cake className="h-3 w-3" /> : <PartyPopper className="h-3 w-3" />}
-                    {m.kind === 'birthday'
+                    {statusIs(m.kind, MILESTONE_KIND.BIRTHDAY) ? <Cake className="h-3 w-3" /> : <PartyPopper className="h-3 w-3" />}
+                    {statusIs(m.kind, MILESTONE_KIND.BIRTHDAY)
                       ? `Turns ${m.turningAge} on ${format(m.date, 'MMM d')}`
                       : `Anniversary ${format(m.date, 'MMM d')}`}
                   </p>

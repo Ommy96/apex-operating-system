@@ -1,5 +1,33 @@
 export const ALLOCATION_FX_DISCLOSURE = 'Converted at the rate on the date of each allocation. Missing historical rates remain in the recorded currency.';
 export const RECEIVED_STATUSES = ['completed', 'succeeded', 'success', 'received'];
+export const EXCLUDED_ALLOCATION_STATUSES = ['cancelled', 'redirected'];
+export const DONOR_MONEY_DEFINITIONS = {
+  committed: 'Pledged by this donor.',
+  received: 'Money that actually arrived: received donations plus recorded sponsorship receipts, without counting linked donations twice.',
+  allocated: 'Money assigned to a programme, project or child through the allocation engine.',
+} as const;
+export interface DonorTransaction { amount: number | string; currency: string; fx_snapshot?: Record<string, number> | null }
+export function transactionValue(row: DonorTransaction, target: string): number | null {
+  if (row.currency.toUpperCase() === target.toUpperCase()) return Number(row.amount);
+  const rate = Number(row.fx_snapshot?.[target.toUpperCase()]);
+  return rate > 0 ? Number(row.amount) * rate : null;
+}
+export function transactionTotal(rows: DonorTransaction[], target: string) {
+  const groups = new Map<string, { amount: number; missing: boolean }>();
+  for (const row of rows) {
+    if (!Number(row.amount)) continue;
+    const converted = transactionValue(row, target);
+    const code = (converted === null ? row.currency : target).toUpperCase();
+    const previous = groups.get(code) || { amount: 0, missing: false };
+    groups.set(code, { amount: previous.amount + (converted ?? Number(row.amount)), missing: previous.missing || converted === null });
+  }
+  return [...groups].map(([code, group]) => `${money(group.amount, code)}${group.missing ? ' · stored FX unavailable' : ''}`).join(' + ') || money(0, target);
+}
+export function receivedRows(donations: any[], receipts: any[]): DonorTransaction[] {
+  const received = donations.filter(receivedContribution);
+  const ids = new Set(received.map(d => d.id));
+  return [...received, ...receipts.filter(r => !r.donation_id || !ids.has(r.donation_id)).map(r => ({ amount: r.amount_received || 0, currency: r.currency, fx_snapshot: r.fx_snapshot }))];
+}
 export interface CapturedAllocation {
   amount_base: number | string; base_currency: string; amount_native: number | string;
   native_currency: string; fx_rate: number | string; fx_at?: string; allocated_at?: string;
@@ -21,12 +49,12 @@ export function allocationMoney(a: CapturedAllocation, target: string) {
 }
 export function allocationTotal(rows: CapturedAllocation[], target: string) {
   const totals = new Map<string, number>();
-  rows.filter(a => !['cancelled', 'redirected'].includes(a.status || '')).forEach(a => {
+  rows.filter(a => !EXCLUDED_ALLOCATION_STATUSES.includes((a.status || '').toLowerCase())).forEach(a => {
     const converted = allocationValue(a, target);
     const code = converted === null ? a.native_currency : target;
     totals.set(code, (totals.get(code) || 0) + (converted ?? Number(a.amount_native)));
   });
-  return [...totals].map(([c, v]) => money(v, c)).join(' + ') || money(0, target);
+  return [...totals].map(([c, v]) => `${money(v, c)}${c.toUpperCase() !== target.toUpperCase() ? ' · stored FX unavailable' : ''}`).join(' + ') || money(0, target);
 }
 export function receivedContribution(d: { amount: number | string; status: string }) {
   return Number(d.amount) > 0 && RECEIVED_STATUSES.includes(d.status.toLowerCase());
