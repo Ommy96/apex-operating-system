@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -24,6 +24,8 @@ type LoginFormData = z.infer<typeof loginSchema>;
 export default function DonorAuth() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const redirect = (params.get('redirect') || '').startsWith('/donor/') ? params.get('redirect')! : '/donor/dashboard';
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,7 +36,7 @@ export default function DonorAuth() {
 
   // If already logged in, check if donor and redirect
   if (user && !loading) {
-    return <Navigate to="/donor/dashboard" replace />;
+    return <Navigate to={redirect} replace />;
   }
 
   const onSubmit = async (data: LoginFormData) => {
@@ -47,25 +49,21 @@ export default function DonorAuth() {
       });
       if (signInError) throw signInError;
 
-      // Verify this user is a donor
-      const { data: donorAccount, error: donorAccountError } = await supabase
-        .from('donor_accounts')
-        .select('id')
-        .eq('email', data.email)
-        .eq('is_active', true)
-        .limit(1)
-        .maybeSingle();
-      if (donorAccountError) throw donorAccountError;
-
-      if (!donorAccount) {
-        await supabase.auth.signOut();
-        setError('No active donor account found for this email. Please contact the organization.');
-        setIsSubmitting(false);
-        return;
+      // Invited colleagues may not have an account membership yet; acceptance links them.
+      if (!redirect.startsWith('/donor/accept')) {
+        const { data: accounts, error: donorAccountError } = await (supabase as any).rpc('get_my_donor_account');
+        if (donorAccountError) throw donorAccountError;
+        if (!accounts?.length) {
+          const { error: outError } = await supabase.auth.signOut();
+          if (outError) toast.error(outError.message);
+          setError('No active donor account membership found for this email. Please contact the organization.');
+          setIsSubmitting(false);
+          return;
+        }
       }
 
       toast.success('Welcome to your Donor Portal!');
-      navigate('/donor/dashboard');
+      navigate(redirect);
     } catch (err: any) {
       setError(err.message || 'Login failed');
     } finally {

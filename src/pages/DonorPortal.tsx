@@ -40,12 +40,15 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { Skeleton } from '@/components/ui/skeleton';
 import { money } from '@/lib/donorMoney';
 import { DonorFinancialSummary } from '@/components/donor-portal/DonorFinancialSummary';
+import { DonorTeamPanel } from '@/components/donor-portal/DonorTeamPanel';
+import { DONOR_ACTIVITY } from '@/lib/donorTeam';
+import { useEffect } from 'react';
 
 export default function DonorPortal() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const {
-    donorAccount, sponsoredBeneficiaries, donorDocuments,
+    donorAccount, access, logActivity, sponsoredBeneficiaries, donorDocuments,
     fetchBeneficiaryAcademics, fetchBeneficiaryProgression,
     getDocumentDownloadUrl, isLoading, documentsLoading, isDonor,
     donorAllocations, lastUpdatedAt, refetchAll,
@@ -60,8 +63,9 @@ export default function DonorPortal() {
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<'name' | 'recent'>('name');
   const [programmeFilter, setProgrammeFilter] = useState<string | null>(null);
-  const [tab, setTab] = useState('feed');
+  const [tab, setTab] = useState('');
   const debouncedSearch = useDebouncedValue(search, 200);
+  useEffect(() => { if (donorAccount?.id && access) void logActivity(DONOR_ACTIVITY.SIGN_IN).catch(() => undefined); }, [donorAccount?.id, !!access]);
 
   const visibleBeneficiaries = useMemo(() => {
     const list = (sponsoredBeneficiaries || []).filter((bd: any) => bd.beneficiary);
@@ -143,6 +147,16 @@ export default function DonorPortal() {
         </Card>
       </div>
     );
+  }
+
+  if (access?.mfa_required && !access.mfa_satisfied) {
+    return <div className="min-h-screen grid place-items-center p-4"><Card className="max-w-md w-full"><CardContent className="p-6 space-y-4 text-center">
+      <ShieldAlert className="h-8 w-8 mx-auto text-warning" />
+      <h1 className="text-xl font-bold">Two-factor sign-in required</h1>
+      <p className="text-sm text-muted-foreground">Owners and finance officers of institutional donors must use an authenticator app before viewing the portal.</p>
+      <Button className="w-full" onClick={() => navigate('/setup-2fa?next=/donor/dashboard')}>Set up or verify two-factor sign-in</Button>
+      <Button variant="ghost" onClick={handleSignOut}>Sign out</Button>
+    </CardContent></Card></div>;
   }
 
   const handleViewBeneficiary = async (beneficiaryId: string) => {
@@ -250,7 +264,7 @@ export default function DonorPortal() {
           </Card>
         </div>
 
-        <DonorFinancialSummary totals={totals} />
+        {access?.money_summary && <DonorFinancialSummary totals={totals} />}
 
         {programmes.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
@@ -281,52 +295,50 @@ export default function DonorPortal() {
 
         <p className="text-[11px] text-muted-foreground">{FX_DISCLOSURE}</p>
 
-        <UpcomingMilestones />
+        {access?.children && <UpcomingMilestones />}
 
-        <Tabs value={tab} onValueChange={setTab} className="space-y-6">
+        <Tabs value={tab || (access?.impact ? 'feed' : access?.money ? 'money' : 'reports')} onValueChange={setTab} className="space-y-6">
           <TabsList className="bg-muted/50 flex flex-wrap h-auto justify-start">
-            <TabsTrigger value="feed" className="gap-2">
+            {access?.impact && <TabsTrigger value="feed" className="gap-2">
               <Sparkles className="h-4 w-4" /> Impact Feed
-            </TabsTrigger>
-            <TabsTrigger value="money" className="gap-2">
+            </TabsTrigger>}
+            {access?.money && <TabsTrigger value="money" className="gap-2">
               <Wallet className="h-4 w-4" /> Where my money went
-            </TabsTrigger>
-            <TabsTrigger value="beneficiaries" className="gap-2">
+            </TabsTrigger>}
+            {access?.children && <TabsTrigger value="beneficiaries" className="gap-2">
               <Users className="h-4 w-4" /> My Beneficiaries
-            </TabsTrigger>
+            </TabsTrigger>}
             <TabsTrigger value="programmes" className="gap-2">
               <Building2 className="h-4 w-4" /> Programmes
             </TabsTrigger>
-            <TabsTrigger value="allocations" className="gap-2">
+            {access?.money && <TabsTrigger value="allocations" className="gap-2">
               <Wallet className="h-4 w-4" /> Allocations
               {donorAllocations && donorAllocations.length > 0 && (
                 <Badge variant="secondary" className="text-[10px] px-1.5 py-0 ml-1">{donorAllocations.length}</Badge>
               )}
-            </TabsTrigger>
+            </TabsTrigger>}
             <TabsTrigger value="impact" className="gap-2">
               <Sparkles className="h-4 w-4" /> Impact Stories
             </TabsTrigger>
             <TabsTrigger value="reports" className="gap-2">
               <FileText className="h-4 w-4" /> Reports
             </TabsTrigger>
-            <TabsTrigger value="visits" className="gap-2">
+            {access?.children && <TabsTrigger value="visits" className="gap-2">
               <Users className="h-4 w-4" /> Visits
-            </TabsTrigger>
+            </TabsTrigger>}
+            {access?.team && <TabsTrigger value="team" className="gap-2"><Users className="h-4 w-4" /> Team</TabsTrigger>}
             <TabsTrigger value="documents" className="gap-2">
               <FileText className="h-4 w-4" /> Documents
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="feed">
-            <DonorImpactFeed />
-          </TabsContent>
+          {access?.impact && <TabsContent value="feed"><DonorImpactFeed /></TabsContent>}
+          {access?.team && donorAccount?.id && <TabsContent value="team"><DonorTeamPanel donorAccountId={donorAccount.id} /></TabsContent>}
 
-          <TabsContent value="money">
-            <DonorMoneyFlow />
-          </TabsContent>
+          {access?.money && <TabsContent value="money"><DonorMoneyFlow /></TabsContent>}
 
           {/* Beneficiaries Tab */}
-          <TabsContent value="beneficiaries">
+          {access?.children && <TabsContent value="beneficiaries">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Beneficiary List */}
               <div className="lg:col-span-1 space-y-3">
@@ -445,7 +457,7 @@ export default function DonorPortal() {
                 )}
               </div>
             </div>
-          </TabsContent>
+          </TabsContent>}
 
           <TabsContent value="programmes">
             <DonorProgrammesTab
@@ -453,9 +465,7 @@ export default function DonorPortal() {
             />
           </TabsContent>
 
-          <TabsContent value="allocations">
-            <DonorAllocationsTab />
-          </TabsContent>
+          {access?.money && <TabsContent value="allocations"><DonorAllocationsTab /></TabsContent>}
 
           <TabsContent value="impact">
             <div className="space-y-6">
@@ -515,11 +525,11 @@ export default function DonorPortal() {
             </div>
           </TabsContent>
 
-          <TabsContent value="visits">
+          {access?.children && <TabsContent value="visits">
             {donorAccount?.id && donorAccount?.organization_id ? (
               <DonorVisitRequestsTab donorAccountId={donorAccount.id} organizationId={donorAccount.organization_id} />
             ) : null}
-          </TabsContent>
+          </TabsContent>}
         </Tabs>
       </main>
     </div>

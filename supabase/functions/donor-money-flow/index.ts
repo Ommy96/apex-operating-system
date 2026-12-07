@@ -30,10 +30,14 @@ Deno.serve(async (req) => {
     const token = authHeader.replace(/^Bearer\s+/i, "");
     const { data: authData, error: authError } = await supabase.auth.getUser(token);
     if (authError || !authData.user) throw new Error("Unauthorized");
-    const { data: account, error: accountError } = await supabase.from("donor_accounts")
-      .select("id, organization_id, donor_name").eq("user_id", authData.user.id).eq("is_active", true).maybeSingle();
+    const callerClient = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: authHeader } } });
+    const { data: accounts, error: accountError } = await callerClient.rpc("get_my_donor_account");
     if (accountError) throw accountError;
-    if (!account || (body.donor_account_id && body.donor_account_id !== account.id)) throw new Error("Forbidden");
+    const account = body.donor_account_id ? (accounts || []).find((a: any) => a.id === body.donor_account_id) : accounts?.[0];
+    if (!account) throw new Error("Forbidden");
+    const { data: access, error: accessError } = await callerClient.rpc("get_donor_access", { _account: account.id });
+    if (accessError) throw accessError;
+    if (!access?.money) throw new Error("Your donor role does not include money statements");
     const donorAccountId = account.id;
     const { data: donor, error: donorError } = await supabase.from("donor_accounts")
       .select("id, donor_name").eq("id", donorAccountId).maybeSingle();

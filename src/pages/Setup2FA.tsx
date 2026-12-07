@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,8 @@ import { toast } from "sonner";
 
 export default function Setup2FA() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const next = (params.get("next") || "").startsWith("/donor/") ? params.get("next")! : "/dashboard";
   const [step, setStep] = useState<"info" | "enroll" | "verify">("info");
   const [qrSvg, setQrSvg] = useState("");
   const [secret, setSecret] = useState("");
@@ -21,6 +23,10 @@ export default function Setup2FA() {
   const handleEnroll = async () => {
     setLoading(true);
     try {
+      const { data: factors, error: listError } = await supabase.auth.mfa.listFactors();
+      if (listError) throw listError;
+      const verified = factors?.totp?.find((f) => f.status === "verified");
+      if (verified) { setFactorId(verified.id); setStep("enroll"); return; }
       const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp" });
       if (error) throw error;
       setQrSvg(data.totp.qr_code);
@@ -43,7 +49,7 @@ export default function Setup2FA() {
       if (verifyErr) throw verifyErr;
       toast.success("2FA enabled successfully!");
       setStep("verify");
-      setTimeout(() => navigate("/dashboard"), 1500);
+      setTimeout(() => navigate(next), 1500);
     } catch (e: any) {
       toast.error(e.message || "Verification failed");
     } finally {
@@ -73,11 +79,11 @@ export default function Setup2FA() {
           {step === "enroll" && (
             <>
               <p className="text-sm text-muted-foreground">Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.):</p>
-              <div className="flex justify-center p-4 bg-white rounded-lg" dangerouslySetInnerHTML={{ __html: qrSvg }} />
-              <div className="text-center">
+              {qrSvg && <div className="flex justify-center p-4 bg-white rounded-lg" dangerouslySetInnerHTML={{ __html: qrSvg }} />}
+              {secret && <div className="text-center">
                 <p className="text-xs text-muted-foreground">Or enter this key manually:</p>
                 <code className="text-xs bg-muted px-2 py-1 rounded select-all">{secret}</code>
-              </div>
+              </div>}
               <div>
                 <Label>Enter 6-digit code from your app</Label>
                 <Input value={code} onChange={e => setCode(e.target.value)} placeholder="000000" maxLength={6} className="text-center text-lg tracking-widest" />

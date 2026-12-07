@@ -66,6 +66,7 @@ const RiskIntelligence = lazy(() => import("./pages/RiskIntelligence"));
 const FieldMode = lazy(() => import("./pages/FieldMode"));
 const DonorAuth = lazy(() => import("./pages/DonorAuth"));
 const DonorPortal = lazy(() => import("./pages/DonorPortal"));
+const DonorAcceptInvite = lazy(() => import("./pages/DonorAcceptInvite"));
 const BoardPortal = lazy(() => import("./pages/BoardPortal"));
 const HouseholdProfile = lazy(() => import("./pages/HouseholdProfile"));
 const Households = lazy(() => import("./pages/Households"));
@@ -562,6 +563,7 @@ const App = () => (
             {/* Donor Portal */}
             <Route path="/donor/login" element={<LazyRoute><DonorAuth /></LazyRoute>} />
             <Route path="/donor/dashboard" element={<LazyRoute><DonorPortal /></LazyRoute>} />
+            <Route path="/donor/accept" element={<LazyRoute><DonorAcceptInvite /></LazyRoute>} />
             {/* Board Portal */}
             <Route path="/board-portal" element={<LazyRoute><BoardPortal /></LazyRoute>} />
             {/* Catch-all */}

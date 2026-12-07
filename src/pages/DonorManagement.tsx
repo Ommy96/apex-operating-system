@@ -21,6 +21,7 @@ import { useNavigate } from 'react-router-dom';
 import { PageHeroHeader } from '@/components/PageHeroHeader';
 import { CampaignsTab } from '@/components/donors/CampaignsTab';
 import { toast } from 'sonner';
+import { DonorTeamPanel } from '@/components/donor-portal/DonorTeamPanel';
 
 interface DonorRecord {
   id: string;
@@ -77,9 +78,9 @@ export default function DonorManagement() {
   });
 
   const donorAccountMap = useMemo(() => {
-    const map = new Map<string, { email: string; isActive: boolean }>();
+    const map = new Map<string, { id: string; email: string; isActive: boolean }>();
     donorAccounts?.forEach(a => {
-      map.set(a.donor_name.trim().toLowerCase(), { email: a.email, isActive: a.is_active });
+      map.set(a.donor_name.trim().toLowerCase(), { id: a.id, email: a.email, isActive: a.is_active });
     });
     return map;
   }, [donorAccounts]);
@@ -486,12 +487,14 @@ export default function DonorManagement() {
                 const acct = donorAccountMap.get(selectedDonor.name.trim().toLowerCase());
                 if (acct) {
                   return (
-                    <div className="flex items-center gap-2 p-3 bg-[var(--status-success-bg)] rounded-lg border border-[var(--status-success)]/20">
-                      <CheckCircle2 className="h-4 w-4 text-[var(--status-success)] shrink-0" />
-                      <div className="text-sm">
-                        <span className="font-medium">Portal Account Active</span>
-                        <span className="text-muted-foreground ml-2">({acct.email})</span>
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2 p-3 bg-[var(--status-success-bg)] rounded-lg border border-[var(--status-success)]/20">
+                        <CheckCircle2 className="h-4 w-4 text-[var(--status-success)] shrink-0" />
+                        <span className="text-sm font-medium">Portal Account Active</span>
+                        <span className="text-sm text-muted-foreground">({acct.email})</span>
                       </div>
+                      <h4 className="text-sm font-semibold">Donor team and activity</h4>
+                      <DonorTeamPanel donorAccountId={acct.id} />
                     </div>
                   );
                 }

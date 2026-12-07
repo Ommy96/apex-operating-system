@@ -7,6 +7,7 @@ import { useRealtimeSubscription } from '@/hooks/useRealtimeSubscription';
 import { contactBirthdayAllowed, receivedContribution, receivedRows, transactionTotal, allocationTotal, EXCLUDED_ALLOCATION_STATUSES } from '@/lib/donorMoney';
 import { sponsoredPeople, anniversaryDate, SPONSOR_STATUS, STORY_STATUS, MILESTONE_KIND } from '@/lib/donorSponsorship';
 import { toast } from 'sonner';
+import { DONOR_ACTIVITY, type DonorAccess } from '@/lib/donorTeam';
 function portalError(error: { message: string }): never { toast.error(error.message); throw error; }
 async function allRows(makeQuery: () => any) { const rows: any[] = []; for (let offset = 0; ; offset += 500) { const { data, error } = await makeQuery().range(offset, offset + 499); if (error) portalError(error); rows.push(...(data || [])); if ((data || []).length < 500) return rows; } }
 
@@ -46,14 +47,29 @@ export function useDonorPortal(period: string = 'all') {
 
   const donorId = donorAccount?.id;
   const orgId = donorAccount?.organization_id;
+  const { data: access, isLoading: accessLoading } = useQuery({
+    queryKey: ['donor-access', donorId, user?.id],
+    enabled: !!donorId,
+    queryFn: async () => {
+      const { data, error } = await sb.rpc('get_donor_access', { _account: donorId });
+      if (error) portalError(error);
+      return (data ?? null) as DonorAccess | null;
+    },
+    ...commonOpts,
+  });
+  const logActivity = async (action: string, object?: string) => {
+    if (!donorId) return;
+    const { error } = await sb.rpc('log_donor_activity', { _account: donorId, _action: action, _object: object ?? null });
+    if (error) portalError(error);
+  };
   const currency = (donorAccount as any)?.preferred_currency || 'USD';
 
   const { data: sponsorshipData, isLoading: beneficiariesLoading, dataUpdatedAt: beneficiariesUpdatedAt } = useQuery({
-    queryKey: ['donor-beneficiaries', donorId, period],
+    queryKey: ['donor-beneficiaries', donorId, period, access?.role],
     queryFn: async () => {
       if (!donorId || !orgId) return { people: [], receipts: [] };
       const [relationships, receipts] = await Promise.all([
-        allRows(() => sb.from('sponsor_relationships').select(`
+        !access?.children ? Promise.resolve([]) : allRows(() => sb.from('sponsor_relationships').select(`
           id, beneficiary_id, started_on, start_date_verified, status, ended_on,
           beneficiary:beneficiaries!sponsor_relationships_beneficiary_id_fkey(
             id, first_name, photo_url, beneficiary_code, beneficiary_type, gender, grade, academic_level,
@@ -61,11 +77,11 @@ export function useDonorPortal(period: string = 'all') {
             favourite_subject, personal_strengths, consent_given
           )`).eq('donor_account_id', donorId).eq('organization_id', orgId)
           .eq('status', SPONSOR_STATUS.ACTIVE).is('ended_on', null).order('id')),
-        allRows(() => sb.from('beneficiary_donors').select('id, beneficiary_id, amount_received, currency, fx_snapshot, donation_id, donation_date, program_id')
+        !access?.money ? Promise.resolve([]) : allRows(() => sb.from('beneficiary_donors').select('id, beneficiary_id, amount_received, currency, fx_snapshot, donation_id, donation_date, program_id')
           .eq('donor_account_id', donorId).eq('organization_id', orgId).order('id')),
       ]);
       return { people: sponsoredPeople(relationships, receipts), receipts };
-    }, enabled: !!donorId, ...commonOpts,
+    }, enabled: !!donorId && !!(access?.children || access?.money), ...commonOpts,
   });
   const sponsoredBeneficiaries = sponsorshipData?.people || [];
   const sponsorshipReceipts = sponsorshipData?.receipts || [];
@@ -124,7 +140,7 @@ export function useDonorPortal(period: string = 'all') {
       if (error) portalError(error);
       return data || [];
     },
-    enabled: !!donorId,
+    enabled: !!donorId && !!access?.money,
     ...commonOpts,
   });
 
@@ -141,7 +157,7 @@ export function useDonorPortal(period: string = 'all') {
       if (error) portalError(error);
       return data || [];
     },
-    enabled: !!donorId,
+    enabled: !!donorId && !!access?.money,
     ...commonOpts,
   });
 
@@ -405,7 +421,7 @@ export function useDonorPortal(period: string = 'all') {
   /* ------------------------------------------------------------------ */
   const invalidateDonorKeys = () => {
     [
-      'donor-account', 'donor-beneficiaries', 'donor-enrollments', 'donor-documents',
+      'donor-account', 'donor-access', 'donor-beneficiaries', 'donor-enrollments', 'donor-documents',
       'donor-shared-beneficiary-documents', 'donor-allocations', 'donor-intents',
       'donor-pools', 'donor-impact-stories', 'donor-correspondence', 'donor-portal',
     ].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
@@ -418,7 +434,7 @@ export function useDonorPortal(period: string = 'all') {
   /* the live fallback so real funding never reads as zero.               */
   /* ------------------------------------------------------------------ */
   const { data: receivedDonations = [], dataUpdatedAt: receivedUpdatedAt } = useQuery({
-    queryKey: ['donor-portal', 'received', donorId, currency, period], enabled: !!donorId,
+    queryKey: ['donor-portal', 'received', donorId, currency, period], enabled: !!donorId && !!access?.money,
     queryFn: async () => {
       const { data, error } = await sb.from('donations').select('id, amount, currency, status, fx_snapshot, completed_at, created_at').eq('donor_account_id', donorId).eq('organization_id', orgId);
       if (error) portalError(error);
@@ -494,6 +510,7 @@ export function useDonorPortal(period: string = 'all') {
       .from('managed-documents')
       .createSignedUrl(path, 300);
     if (error) portalError(error);
+    await logActivity(DONOR_ACTIVITY.DOCUMENT_DOWNLOAD, path);
     return data?.signedUrl || null;
   };
 
@@ -505,12 +522,15 @@ export function useDonorPortal(period: string = 'all') {
       .createSignedUrl(path, 300);
     if (error) portalError(error);
     const { error: auditError } = await sb.rpc('log_donor_document_access', { _id: doc.id });
-    if (auditError) throw auditError;
+    if (auditError) portalError(auditError);
+    await logActivity(DONOR_ACTIVITY.DOCUMENT_DOWNLOAD, doc.id);
     return data?.signedUrl || null;
   };
 
   return {
     donorAccount,
+    access,
+    logActivity,
     currency,
     org,
     sponsoredBeneficiaries,
@@ -536,7 +556,7 @@ export function useDonorPortal(period: string = 'all') {
     fetchSharedUploads,
     getDocumentDownloadUrl,
     getSharedDocumentUrl,
-    isLoading: accountLoading || beneficiariesLoading,
+    isLoading: accountLoading || accessLoading || (!!(access?.children || access?.money) && beneficiariesLoading),
     documentsLoading,
     allocationsLoading,
     storiesLoading,
