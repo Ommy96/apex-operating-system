@@ -16,7 +16,7 @@ import { SponsorBeneficiaryReport } from "./SponsorBeneficiaryReport";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BeneficiarySearchCombobox, type SearchPerson } from "@/components/donor-portal/BeneficiarySearchCombobox";
-import { DonorChildReport } from "@/components/donor-portal/DonorChildReport";
+import { DonorPeriodReport } from "@/components/donor-portal/DonorPeriodReport";
 
 const sb = supabase as any;
 
@@ -33,9 +33,10 @@ interface Props {
     sponsored: any[];
     programmesByChild: Map<string, { id: string; name: string }[]>;
     canSeeChildren: boolean;
+    /** Owner, programme and finance members can open a single child's report (finance sees money only). */
+    canOpenChildReports: boolean;
     canSeeMoney: boolean;
     currency: string;
-    organizationName?: string;
   };
 }
 
@@ -105,7 +106,7 @@ export function DonorReportRouter({
   const [portalChild, setPortalChild] = useState<string>(saved?.child ?? '');
   const [childSearch, setChildSearch] = useState('');
   const [generated, setGenerated] = useState<{ scope: PortalScope; programme: string; child: string } | null>(null);
-  const effectiveScope: PortalScope = portalScope === SCOPE.BENEFICIARY && !portal?.canSeeChildren ? SCOPE.PORTFOLIO : portalScope;
+  const effectiveScope: PortalScope = portalScope === SCOPE.BENEFICIARY && !portal?.canOpenChildReports ? SCOPE.PORTFOLIO : portalScope;
   const remember = (next: { scope: PortalScope; programme: string; child: string }) => {
     try { sessionStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* storage unavailable */ }
   };
@@ -116,7 +117,6 @@ export function DonorReportRouter({
   };
 
   if (portal && fixedDonorAccountId) {
-    const childPerson = generated?.scope === SCOPE.BENEFICIARY ? portal.sponsored.find((p: any) => p.beneficiary?.id === generated.child) : null;
     const portfolioProgrammes = portal.programmes.filter((p) => p.count > 0);
     const childName = portal.people.find((p) => p.id === portalChild)?.name;
     return (
@@ -132,7 +132,7 @@ export function DonorReportRouter({
                   <SelectContent>
                     <SelectItem value={SCOPE.PORTFOLIO}>Whole portfolio</SelectItem>
                     <SelectItem value={SCOPE.PROGRAMME}>A programme</SelectItem>
-                    {portal.canSeeChildren && <SelectItem value={SCOPE.BENEFICIARY}>A beneficiary</SelectItem>}
+                    {portal.canOpenChildReports && <SelectItem value={SCOPE.BENEFICIARY}>A beneficiary</SelectItem>}
                   </SelectContent>
                 </Select>
               </div>
@@ -168,27 +168,11 @@ export function DonorReportRouter({
           </CardContent>
         </Card>
 
-        {generated?.scope === SCOPE.PORTFOLIO && (
-          portfolioProgrammes.length === 0 && scopes.length === 0
-            ? <p className="text-sm text-muted-foreground">No programmes or funding are recorded for your account yet.</p>
-            : <>
-                {portfolioProgrammes.map((p) => (
-                  <ProgramRollupDonorReport key={`pg-${p.id}`} programId={p.id} donorAccountId={fixedDonorAccountId}
-                    organizationName={portal.organizationName} periodStart={periodStart} periodEnd={periodEnd} showMoney={portal.canSeeMoney} />
-                ))}
-                {portal.canSeeMoney && scopes.filter((s) => s.kind === "unrestricted").map(() => (
-                  <UnrestrictedDonorReport key="u" donorAccountId={fixedDonorAccountId} organizationName={portal.organizationName} periodStart={periodStart} periodEnd={periodEnd} />
-                ))}
-              </>
-        )}
-        {generated?.scope === SCOPE.PROGRAMME && generated.programme && (
-          <ProgramRollupDonorReport key={`pg-${generated.programme}`} programId={generated.programme} donorAccountId={fixedDonorAccountId}
-            organizationName={portal.organizationName} periodStart={periodStart} periodEnd={periodEnd} showMoney={portal.canSeeMoney} />
-        )}
-        {childPerson && portal.canSeeChildren && (
-          <DonorChildReport person={childPerson} programmes={portal.programmesByChild.get(generated!.child) || []}
-            organizationName={portal.organizationName} periodStart={periodStart} periodEnd={periodEnd}
-            showMoney={portal.canSeeMoney} currency={portal.currency} />
+        {generated && (generated.scope === SCOPE.PORTFOLIO || generated.programme || generated.child) && (
+          <DonorPeriodReport key={`${generated.scope}:${generated.programme}:${generated.child}`} donorAccountId={fixedDonorAccountId}
+            scope={generated.scope} targetId={generated.scope === SCOPE.PROGRAMME ? generated.programme : generated.scope === SCOPE.BENEFICIARY ? generated.child : null}
+            periodStart={periodStart} periodEnd={periodEnd} currency={portal.currency}
+            programmeName={portal.programmes.find((p) => p.id === generated.programme)?.name} />
         )}
       </div>
     );

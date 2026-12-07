@@ -1,10 +1,14 @@
 export const ALLOCATION_FX_DISCLOSURE = 'Converted at the rate on the date of each allocation. Missing historical rates remain in the recorded currency.';
 export const RECEIVED_STATUSES = ['completed', 'succeeded', 'success', 'received'];
+/** financial_transactions types counted as spending. beneficiary_support mirrors sponsorship receipts (money in), so it is never spending. */
+export const SPENDING_TRANSACTION_TYPES = ['expense'];
 export const EXCLUDED_ALLOCATION_STATUSES = ['cancelled', 'redirected'];
 export const DONOR_MONEY_DEFINITIONS = {
   committed: 'Pledged by this donor.',
   received: 'Money that actually arrived: received donations plus recorded sponsorship receipts, without counting linked donations twice.',
   allocated: 'Money assigned to a programme, project or child through the allocation engine.',
+  spent: 'Money and goods actually paid out or handed over: recorded expenses and activity deliveries for that child, programme or project.',
+  balance: 'Allocated minus spent.',
 } as const;
 export interface DonorTransaction { amount: number | string; currency: string; fx_snapshot?: Record<string, number> | null }
 export function transactionValue(row: DonorTransaction, target: string): number | null {
