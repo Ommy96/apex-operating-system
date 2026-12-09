@@ -6653,7 +6653,9 @@ export type Database = {
           is_active: boolean
           joined_at: string | null
           last_seen_at: string | null
+          last_seen_session_id: string | null
           organization_id: string
+          previous_seen_at: string | null
           removed_at: string | null
           removed_by: string | null
           role: string
@@ -6673,7 +6675,9 @@ export type Database = {
           is_active?: boolean
           joined_at?: string | null
           last_seen_at?: string | null
+          last_seen_session_id?: string | null
           organization_id: string
+          previous_seen_at?: string | null
           removed_at?: string | null
           removed_by?: string | null
           role?: string
@@ -6692,7 +6696,9 @@ export type Database = {
           is_active?: boolean
           joined_at?: string | null
           last_seen_at?: string | null
+          last_seen_session_id?: string | null
           organization_id?: string
+          previous_seen_at?: string | null
           removed_at?: string | null
           removed_by?: string | null
           role?: string
@@ -19572,6 +19578,10 @@ export type Database = {
       }
       get_donor_institution_overview: {
         Args: { _account: string }
+        Returns: Json
+      }
+      get_donor_landing_overview: {
+        Args: { _account: string; _end: string; _start: string }
         Returns: Json
       }
       get_donor_period_report: {
