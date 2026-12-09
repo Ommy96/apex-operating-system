@@ -19580,6 +19580,7 @@ export type Database = {
         Args: { _account: string }
         Returns: Json
       }
+      get_donor_landing_activity: { Args: { _account: string }; Returns: Json }
       get_donor_landing_overview: {
         Args: { _account: string; _end: string; _start: string }
         Returns: Json

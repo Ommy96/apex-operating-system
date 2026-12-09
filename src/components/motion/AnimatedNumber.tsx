@@ -47,7 +47,7 @@ export function AnimatedNumber({
     };
     // Intentionally only depend on mount — see docstring.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [value, reduced, duration]);
 
   return <span className={className} style={{ fontVariantNumeric: "tabular-nums" }}>{format(display)}</span>;
 }

@@ -14,7 +14,7 @@ import { programmesByChildFrom, toSearchPeople } from "@/lib/donorPortalDisplay"
  * Portal-scoped donor reports: the donor picks whole portfolio, one programme or one
  * beneficiary; the member's role decides money sections and child-level reports.
  */
-export function DonorReportsTab() {
+export function DonorReportsTab({ periodStart, periodEnd }: { periodStart?: string; periodEnd?: string } = {}) {
   const { donorAccount, isLoading, access, programmes, activeEnrollments, sponsoredBeneficiaries, currency } = useDonorPortal() as any;
   const byChild = useMemo(() => programmesByChildFrom(activeEnrollments || []), [activeEnrollments]);
   const isFinance = sameValue(access?.role, 'finance');
@@ -45,6 +45,9 @@ export function DonorReportsTab() {
   }
   return (
     <DonorReportRouter
+      key={`${periodStart}:${periodEnd}`}
+      initialPeriodStart={periodStart}
+      initialPeriodEnd={periodEnd}
       fixedDonorAccountId={donorAccount.id}
       portal={{
         programmes: programmes || [], people, sponsored: sponsoredBeneficiaries || [], programmesByChild: byChild,

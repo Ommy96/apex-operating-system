@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { DonorContactSettings } from './DonorContactSettings';
 import { ensureWritten } from '@/lib/settingsWrite';
 import { DONOR_NAME_DISPLAY, type DonorNameDisplay } from '@/lib/donorPortalDisplay';
 
@@ -292,6 +293,8 @@ export function DonorPortalSettings() {
           </Select>
         </CardContent>
       </Card>
+
+      <DonorContactSettings key={orgId} orgId={orgId} />
 
       {/* Sponsor profile PDF */}
       <Card>

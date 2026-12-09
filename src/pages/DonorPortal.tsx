@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useDonorPortal } from '@/hooks/useDonorPortal';
 import { format, differenceInYears } from 'date-fns';
@@ -8,7 +8,7 @@ import {
   Heart, Users, FileText, Download, GraduationCap, MapPin,
   Calendar, LogOut, User, ChevronRight, School, Building2,
   BookOpen, TrendingUp, Eye, ArrowLeft, ShieldAlert, Wallet, Sparkles,
-  Search, X,
+  Search, X, RefreshCw,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,30 +24,29 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
 import { CurrencySelector } from '@/components/donor-portal/CurrencySelector';
 import { DonorAllocationsTab } from '@/components/donor-portal/DonorAllocationsTab';
-import { DonorImpactStoriesTab } from '@/components/donor-portal/DonorImpactStoriesTab';
-import { DonorNeedsBreakdown } from '@/components/donor-portal/DonorNeedsBreakdown';
-import { DonorImpactFeed } from '@/components/donor-portal/DonorImpactFeed';
 import { DonorMoneyFlow } from '@/components/donor-portal/DonorMoneyFlow';
 import { DonorReportsTab } from '@/components/donor-portal/DonorReportsTab';
-import { DonorVisitRequestsTab } from '@/components/donor-portal/DonorVisitRequestsTab';
 import { useDonorFx } from '@/hooks/useDonorFx';
 import { FxAmount } from '@/components/donor-portal/FxAmount';
 import { DonorProgrammesTab } from '@/components/donor-portal/DonorProgrammesTab';
 import { DonorPortrait } from '@/components/donor-portal/DonorPortrait';
 import { SponsorBeneficiaryDetail } from '@/components/donor-portal/SponsorBeneficiaryDetail';
-import { UpcomingMilestones } from '@/components/donor-portal/UpcomingMilestones';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { BeneficiarySearchCombobox, type SearchPerson } from '@/components/donor-portal/BeneficiarySearchCombobox';
 import { findMatch, programmeChipClass, programmesByChildFrom, toSearchPeople } from '@/lib/donorPortalDisplay';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { money } from '@/lib/donorMoney';
-import { DonorFinancialSummary } from '@/components/donor-portal/DonorFinancialSummary';
 import { DonorTeamPanel } from '@/components/donor-portal/DonorTeamPanel';
 import { DONOR_ACTIVITY } from '@/lib/donorTeam';
 import { useEffect } from 'react';
 import { InstitutionDashboard } from '@/components/donor-portal/InstitutionDashboard';
 import { isInstitutionalDonor, OVERVIEW_TAB } from '@/lib/donorOverview';
+import { canonicalDonorTab, LANDING_PERIOD, LANDING_TAB, STORY_FILTER, type LandingPeriod } from '@/lib/donorLanding';
+import { useDonorLanding } from '@/hooks/useDonorLanding';
+import { DonorLandingMoney } from '@/components/donor-portal/DonorLandingMoney';
+import { DonorStoriesTab } from '@/components/donor-portal/DonorStoriesTab';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuLabel } from '@/components/ui/dropdown-menu';
 
 const CHILDREN_PAGE_SIZE = 24;
 
@@ -58,7 +57,7 @@ export default function DonorPortal() {
     donorAccount, access, logActivity, sponsoredBeneficiaries, donorDocuments,
     fetchBeneficiaryAcademics, fetchBeneficiaryProgression,
     getDocumentDownloadUrl, isLoading, documentsLoading, isDonor,
-    donorAllocations, lastUpdatedAt, refetchAll,
+    donorAllocations, refetchAll,
     programmes, enrollments, activeEnrollments, totals, currency, sharedBeneficiaryDocuments,
   } = useDonorPortal();
   const fx = useDonorFx(currency);
@@ -70,7 +69,17 @@ export default function DonorPortal() {
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<'name' | 'recent'>('name');
   const [programmeFilter, setProgrammeFilter] = useState<string | null>(null);
-  const [tab, setTab] = useState('');
+  const [params, setParams] = useSearchParams();
+  const tab = canonicalDonorTab(params.get('tab') || 'overview');
+  const periodParam = params.get('period') || LANDING_PERIOD.YEAR;
+  const period = (Object.values(LANDING_PERIOD) as string[]).includes(periodParam) ? periodParam as LandingPeriod : LANDING_PERIOD.YEAR;
+  const landing = useDonorLanding(period);
+  const setTab = (next: string) => setParams(prev => { const p=new URLSearchParams(prev); p.set('tab',canonicalDonorTab(next)); p.delete('programme'); p.delete('since'); p.delete('focus'); p.delete('filter'); return p; });
+  useEffect(() => {
+    const old = params.get('tab');
+    if (old && old !== tab) setParams(prev => { const p=new URLSearchParams(prev); p.set('tab',tab); if (old==='visits') p.set('filter',STORY_FILTER.VISITS); else if (old==='impact') p.set('filter',STORY_FILTER.STORIES); else if (old==='feed') p.set('filter',STORY_FILTER.UPDATES); return p; },{replace:true});
+  },[params,tab]);
+  useEffect(() => { if (!access) return; if ((tab===LANDING_TAB.MONEY && !access.money) || (tab===LANDING_TAB.CHILDREN && !access.children) || (tab===LANDING_TAB.TEAM && !access.team) || (tab===LANDING_TAB.STORIES && !access.impact && !access.children)) setTab(LANDING_TAB.OVERVIEW); },[tab,access]);
   const [page, setPage] = useState(0);
   const debouncedSearch = useDebouncedValue(search, 150);
   const institutional = isInstitutionalDonor((donorAccount as any)?.donor_type);
@@ -243,122 +252,27 @@ export default function DonorPortal() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {lastUpdatedAt ? (
-              <span className="hidden sm:inline text-[11px] text-muted-foreground">
-                Last updated · {new Date(lastUpdatedAt).toLocaleTimeString()}
-              </span>
-            ) : null}
-            <Button variant="ghost" size="sm" onClick={() => refetchAll?.()} title="Refresh">
-              Refresh
-            </Button>
-            <CurrencySelector />
-            <Button variant="ghost" size="sm" onClick={handleSignOut}>
-              <LogOut className="h-4 w-4 mr-2" /> Sign Out
-            </Button>
+            <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" className="gap-2" aria-label="Account menu"><Avatar className="h-8 w-8"><AvatarFallback>{(donorAccount?.name || donorAccount?.donor_name || 'D').slice(0,1)}</AvatarFallback></Avatar><span className="hidden max-w-48 truncate sm:inline">{donorAccount?.name || donorAccount?.donor_name || 'Your account'}</span></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="donor-theme w-64"><DropdownMenuLabel className="break-words">{donorAccount?.name || donorAccount?.donor_name}</DropdownMenuLabel><div className="px-2 py-2"><CurrencySelector /></div><DropdownMenuSeparator />{access?.team && <DropdownMenuItem onSelect={() => setTab(LANDING_TAB.TEAM)}><Users className="mr-2 h-4 w-4" />Team</DropdownMenuItem>}<DropdownMenuItem onSelect={() => refetchAll?.()}><RefreshCw className="mr-2 h-4 w-4" />Refresh</DropdownMenuItem><DropdownMenuItem onSelect={handleSignOut}><LogOut className="mr-2 h-4 w-4" />Sign out</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
           </div>
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {!institutional && access?.children && (
-          <section aria-label="Your sponsored children" className="space-y-4">
-            {(sponsoredBeneficiaries || []).filter((bd: any) => bd.beneficiary).length > 1 && (
-              <ul className="flex gap-2 overflow-x-auto no-scrollbar" aria-label="Choose a child">
-                {(sponsoredBeneficiaries || []).filter((bd: any) => bd.beneficiary).map((bd: any) => (
-                  <li key={bd.beneficiary.id}>
-                    <Button size="sm" variant={selectedBeneficiary === bd.beneficiary.id ? 'default' : 'outline'} className="min-h-[44px] rounded-xl" onClick={() => handleViewBeneficiary(bd.beneficiary.id)}>
-                      {bd.beneficiary.consent_given && bd.beneficiary.first_name ? bd.beneficiary.display_name : 'Sponsored participant'}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {selectedData ? (
-              <SponsorBeneficiaryDetail data={selectedData} academics={academics} progression={progression} loading={loadingDetail} />
-            ) : totalSponsored === 0 ? (
-              <Card className="rounded-2xl"><CardContent className="p-8 text-center text-donor-secondary">
-                Your child's profile appears here as soon as the organisation links your sponsorship.
-              </CardContent></Card>
-            ) : <Skeleton className="h-96 rounded-2xl" />}
-          </section>
-        )}
-
-        {!institutional && access?.money_summary && <DonorFinancialSummary totals={totals} />}
-
-        {!institutional && programmes.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-muted-foreground">
-              {totalSponsored} sponsored {totalSponsored === 1 ? 'beneficiary' : 'beneficiaries'}:
-            </span>
-            {programmes.map((p) => (
-              <Button
-                key={p.id}
-                size="sm"
-                variant={programmeFilter === p.id ? 'default' : 'outline'}
-                className="h-7 text-xs"
-                onClick={() => {
-                  setProgrammeFilter(programmeFilter === p.id ? null : p.id);
-                  setTab('beneficiaries');
-                }}
-              >
-                {p.count} {p.name}
-              </Button>
-            ))}
-            {programmeFilter && (
-              <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setProgrammeFilter(null)}>
-                Clear filter
-              </Button>
-            )}
-          </div>
-        )}
-
-        {!institutional && access?.children && <UpcomingMilestones />}
-
-        <Tabs value={tab || (institutional ? OVERVIEW_TAB.OVERVIEW : access?.impact ? 'feed' : access?.money ? 'money' : 'reports')} onValueChange={setTab} className="space-y-6">
-          <TabsList className="bg-muted/50 flex flex-wrap h-auto justify-start">
-            {institutional && <TabsTrigger value={OVERVIEW_TAB.OVERVIEW} className="gap-2">
-              <TrendingUp className="h-4 w-4" /> Overview
-            </TabsTrigger>}
-            {access?.impact && <TabsTrigger value="feed" className="gap-2">
-              <Sparkles className="h-4 w-4" /> Impact Feed
-            </TabsTrigger>}
-            {access?.money && <TabsTrigger value="money" className="gap-2">
-              <Wallet className="h-4 w-4" /> Where my money went
-            </TabsTrigger>}
-            {access?.children && <TabsTrigger value="beneficiaries" className="gap-2">
-              <Users className="h-4 w-4" /> {institutional ? 'Children' : 'My children'}
-            </TabsTrigger>}
-            <TabsTrigger value="programmes" className="gap-2">
-              <Building2 className="h-4 w-4" /> Programmes
-            </TabsTrigger>
-            {access?.money && <TabsTrigger value="allocations" className="gap-2">
-              <Wallet className="h-4 w-4" /> Allocations
-              {donorAllocations && donorAllocations.length > 0 && (
-                <Badge variant="secondary" className="text-[10px] px-1.5 py-0 ml-1">{donorAllocations.length}</Badge>
-              )}
-            </TabsTrigger>}
-            <TabsTrigger value="impact" className="gap-2">
-              <Sparkles className="h-4 w-4" /> Impact Stories
-            </TabsTrigger>
-            <TabsTrigger value="reports" className="gap-2">
-              <FileText className="h-4 w-4" /> Reports
-            </TabsTrigger>
-            {access?.children && <TabsTrigger value="visits" className="gap-2">
-              <Users className="h-4 w-4" /> Visits
-            </TabsTrigger>}
-            {access?.team && <TabsTrigger value="team" className="gap-2"><Users className="h-4 w-4" /> Team</TabsTrigger>}
-            <TabsTrigger value="documents" className="gap-2">
-              <FileText className="h-4 w-4" /> Documents
-            </TabsTrigger>
-          </TabsList>
-
-          {institutional && <TabsContent value={OVERVIEW_TAB.OVERVIEW}>
-            <InstitutionDashboard onNavigate={(next, programmeId) => { if (programmeId !== undefined) setProgrammeFilter(programmeId); setTab(next); }} />
-          </TabsContent>}
-          {access?.impact && <TabsContent value="feed"><DonorImpactFeed /></TabsContent>}
+        <Tabs value={tab} onValueChange={setTab} className="space-y-6">
+          <div className="overflow-x-auto no-scrollbar"><TabsList className="flex h-auto w-max min-w-full flex-nowrap justify-start gap-1 bg-muted/50">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            {access?.children && <TabsTrigger value="beneficiaries">Children</TabsTrigger>}
+            <TabsTrigger value="programmes">Programmes</TabsTrigger>
+            {access?.money && <TabsTrigger value="money">Money</TabsTrigger>}
+            {(access?.impact || access?.children) && <TabsTrigger value="stories">Stories &amp; updates</TabsTrigger>}
+            <TabsTrigger value="reports">Reports</TabsTrigger>
+            <TabsTrigger value="documents">Documents</TabsTrigger>
+          </TabsList></div>
+          <div className="flex flex-wrap items-center gap-2" aria-label="Reporting period">{Object.entries({[LANDING_PERIOD.YEAR]:'This year',[LANDING_PERIOD.TERM]:'This term',[LANDING_PERIOD.ALL]:'All time'}).map(([key,label]) => <Button key={key} size="sm" variant={period===key ? 'default':'outline'} disabled={key===LANDING_PERIOD.TERM && !landing.dates.termAvailable} onClick={() => setParams(prev => { const p=new URLSearchParams(prev); p.set('period',key); return p; })}>{label}</Button>)}</div>
+          <TabsContent value="overview"><InstitutionDashboard period={period} onSelectChild={id => { setTab(LANDING_TAB.CHILDREN); void handleViewBeneficiary(id); }} onNavigate={(next,programmeId,options) => { if (programmeId) setProgrammeFilter(programmeId); setParams(prev => { const p=new URLSearchParams(prev); p.set('tab',canonicalDonorTab(next)); p.delete('programme'); p.delete('since'); p.delete('focus'); p.delete('filter'); if (programmeId && canonicalDonorTab(next)===LANDING_TAB.PROGRAMMES) p.set('programme',programmeId); if(options?.filter) p.set('filter',options.filter); if(options?.since) p.set('since',options.since); if(options?.focus) p.set('focus',options.focus); return p; }); }} /></TabsContent>
           {access?.team && donorAccount?.id && <TabsContent value="team"><DonorTeamPanel donorAccountId={donorAccount.id} /></TabsContent>}
-
-          {access?.money && <TabsContent value="money"><div className="space-y-6">{institutional && access?.money_summary && <DonorFinancialSummary totals={totals} />}<DonorMoneyFlow /></div></TabsContent>}
+          {(access?.impact || access?.children) && <TabsContent value="stories"><DonorStoriesTab period={period} filter={params.get('filter') || STORY_FILTER.ALL} since={params.get('since')} focus={params.get('focus')} onFilter={filter => setParams(prev => { const p=new URLSearchParams(prev); p.set('filter',filter); p.delete('focus'); return p; })} onClearNew={() => setParams(prev => { const p=new URLSearchParams(prev); p.delete('since'); return p; })} /></TabsContent>}
+          {access?.money && <TabsContent value="money"><div className="space-y-6"><DonorLandingMoney report={landing.report.data} loading={landing.report.isLoading} currency={currency} period={landing.dates} /><DonorMoneyFlow periodStart={landing.dates.start} periodEnd={landing.dates.end} /><DonorAllocationsTab periodStart={landing.dates.start} periodEnd={landing.dates.end} /></div></TabsContent>}
 
           {/* Beneficiaries Tab */}
           {access?.children && <TabsContent value="beneficiaries">
@@ -485,21 +399,16 @@ export default function DonorPortal() {
 
           <TabsContent value="programmes">
             <DonorProgrammesTab
-              onSelectProgramme={(id) => { setProgrammeFilter(id); setTab('beneficiaries'); }}
+              period={period}
+              selectedProgramme={params.get('programme')}
+              onBack={() => setParams(prev => { const p=new URLSearchParams(prev); p.delete('programme'); return p; })}
+              onSelectProgramme={id => setParams(prev => { const p=new URLSearchParams(prev); p.set('programme',id); return p; })}
+              onOpenChildren={id => { setProgrammeFilter(id); setTab(LANDING_TAB.CHILDREN); }}
             />
           </TabsContent>
 
-          {access?.money && <TabsContent value="allocations"><DonorAllocationsTab /></TabsContent>}
-
-          <TabsContent value="impact">
-            <div className="space-y-6">
-              <DonorNeedsBreakdown />
-              <DonorImpactStoriesTab />
-            </div>
-          </TabsContent>
-
           <TabsContent value="reports">
-            <DonorReportsTab />
+            <DonorReportsTab periodStart={landing.dates.start} periodEnd={landing.dates.end} />
           </TabsContent>
 
           {/* Documents Tab */}
@@ -549,11 +458,6 @@ export default function DonorPortal() {
             </div>
           </TabsContent>
 
-          {access?.children && <TabsContent value="visits">
-            {donorAccount?.id && donorAccount?.organization_id ? (
-              <DonorVisitRequestsTab donorAccountId={donorAccount.id} organizationId={donorAccount.organization_id} />
-            ) : null}
-          </TabsContent>}
         </Tabs>
       </main>
     </div>

@@ -5,8 +5,11 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useDonorPortal } from '@/hooks/useDonorPortal';
 import { useDonorFx } from '@/hooks/useDonorFx';
 import { format as fmtDate } from 'date-fns';
-import { allocationTotal, ALLOCATION_FX_DISCLOSURE } from '@/lib/donorMoney';
+import { EXCLUDED_ALLOCATION_STATUSES, allocationTotal, ALLOCATION_FX_DISCLOSURE } from '@/lib/donorMoney';
 import { AllocationAmount } from './AllocationAmount';
+import { sameValue } from '@/lib/donorTeam';
+import { inPeriod } from '@/lib/donorPeriodReport';
+import { DonorPortrait } from './DonorPortrait';
 import { Wallet, Layers, Building2, Users, ArrowRight } from 'lucide-react';
 
 const SCOPE_META: Record<string, { label: string; icon: any; color: string }> = {
@@ -22,12 +25,13 @@ const STATUS_VARIANT: Record<string, 'default' | 'secondary' | 'destructive' | '
   reversed: 'destructive',
 };
 
-export function DonorAllocationsTab() {
-  const { donorAccount, donorAllocations, donorPools, allocationsLoading } = useDonorPortal();
+export function DonorAllocationsTab({ periodStart, periodEnd }: { periodStart?: string; periodEnd?: string } = {}) {
+  const { donorAccount, donorAllocations: allAllocations, donorPools, allocationsLoading } = useDonorPortal();
   const fx = useDonorFx((donorAccount as any)?.preferred_currency);
 
+  const donorAllocations = (allAllocations || []).filter((a: any) => (!periodStart || inPeriod(a.allocated_at,periodStart,periodEnd || '9999-12-31')) && !EXCLUDED_ALLOCATION_STATUSES.includes((a.status || '').toLowerCase()));
   const totalAllocated = allocationTotal(donorAllocations || [], fx.target);
-  const byScope = Object.fromEntries(['direct_beneficiary', 'project_pool', 'program_unrestricted'].map(scope => [scope, allocationTotal((donorAllocations || []).filter((a: any) => a.scope === scope), fx.target)]));
+  const byScope = Object.fromEntries(['direct_beneficiary', 'project_pool', 'program_unrestricted'].map(scope => [scope, allocationTotal((donorAllocations || []).filter((a: any) => sameValue(a.scope,scope)), fx.target)]));
   const unallocated = 0; // Pool balances have no allocation-time snapshot; never restate them as allocated funds.
   return (
     <div className="space-y-6">
@@ -99,10 +103,7 @@ export function DonorAllocationsTab() {
                     className="flex items-center gap-3 p-3 rounded-lg border border-border/50 hover:bg-muted/40 transition-colors"
                   >
                     {a.beneficiary?.photo_url ? (
-                      <Avatar className="h-9 w-9">
-                        <AvatarImage src={a.beneficiary.photo_url} />
-                        <AvatarFallback>{(a.beneficiary.display_name || '?')[0]}</AvatarFallback>
-                      </Avatar>
+                      <div className="w-9 shrink-0"><DonorPortrait photoPath={a.beneficiary.photo_url} consented={a.beneficiary.consent_given === true} name={a.beneficiary.display_name} compact /></div>
                     ) : (
                       <div className={`h-9 w-9 rounded-lg bg-muted flex items-center justify-center`}>
                         <Icon className={`h-4 w-4 ${meta.color}`} />

@@ -78,3 +78,14 @@
 - [x] Add account audit trail and download/sign-in recording.
 - [x] Test role matrix and last-owner rules (9 tests).
 - [ ] Signed-in checks a–g (invite email, wrong email/reuse/expiry, viewer, removal, downloads, isolation) — no verification sessions on this backend.
+
+## Donor Overview upgrade — December 2026
+- [x] Consolidate navigation, retain old tab URLs, move account actions into the menu.
+- [x] Personal donor hero, period control, consent-signed photos, honest ordered programme cards.
+- [x] Session-idempotent last visit and new update/story/request chips.
+- [x] Shared period money summary, coming up, requests, organisation contact settings.
+- [ ] Published-report change count — existing report packs have no publication timestamp.
+- [ ] Full signed-in acceptance checks a–g, Umazi and non-admin — external Supabase cannot mint verification sessions.
+- [x] Run 266 regression tests plus count-up test, verify fixture desktop/mobile journeys and commit current work.
+- [ ] Visit-report photos and completed-request document links — approved request projection contains response text, not file references.
+- [ ] All-time/current child-count distinction — Overview labels current sponsorships; historical exited sponsorship reach is not reconstructed.
