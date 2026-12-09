@@ -8,6 +8,7 @@ import { useDonorPortal } from '@/hooks/useDonorPortal';
 import { useDonorResults } from '@/hooks/useResultsFramework';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AnimatedNumber } from '@/components/motion/AnimatedNumber';
@@ -15,7 +16,7 @@ import { StaggerGrid } from '@/components/motion/StaggerGrid';
 import { DonorMoneyFlow } from './DonorMoneyFlow';
 import { DonorImpactFeed } from './DonorImpactFeed';
 import { DUR, EASE_OUT } from '@/lib/motion';
-import { ShieldCheck, CalendarClock, MapPin, FileText, Building2 } from 'lucide-react';
+import { ShieldCheck, CalendarClock, MapPin, FileText, Building2, HeartHandshake, ArrowRight, BookOpen } from 'lucide-react';
 import {
   heroClauses, moneyParts, programmeChildrenLabel, reachShade, REPORT_PACK_STATUS,
   type DonorOverview, type OverviewProgramme,
@@ -75,11 +76,30 @@ export function InstitutionDashboard({ onNavigate }: { onNavigate: (tab: string,
       {/* Hero */}
       <motion.section
         initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: DUR.entrance, ease: EASE_OUT }}
-        className="rounded-3xl border border-border bg-card p-6 sm:p-10"
+        className="border-l-4 border-primary py-2 pl-5 sm:pl-8"
       >
-        <p className="text-xs font-semibold tracking-[0.18em] text-donor-link">TOGETHER IN {o.year}</p>
+        <div className="mb-3 flex items-center gap-2 text-sm font-medium text-primary">
+          <HeartHandshake className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span>So glad you're here</span>
+        </div>
+        <h1 className="break-words font-display text-3xl font-bold leading-tight text-donor-heading sm:text-4xl">
+          {donorAccount?.name?.trim() ? `Welcome back, ${donorAccount.name.trim()}.` : 'Welcome back.'}
+        </h1>
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-donor-secondary">
+          Thank you for being part of our community and standing alongside the children and families we serve. We're glad to share this journey with you.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button variant="outline" className="gap-2 border-border bg-card text-donor-heading" onClick={() => onNavigate('impact')}>
+            <BookOpen className="h-4 w-4" aria-hidden="true" /> Read their stories
+          </Button>
+          <Button variant="ghost" className="gap-2 text-donor-link" onClick={() => onNavigate('reports')}>
+            Your latest reports <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        </div>
+        <div className="mt-6 border-t border-border pt-5">
+        <p className="text-xs font-semibold text-donor-link">TOGETHER IN {o.year}</p>
         {clauses.length ? (
-          <h1 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight text-donor-heading sm:text-5xl">
+          <h2 className="mt-2 font-display text-xl font-semibold leading-snug text-donor-heading sm:text-2xl">
             {clauses.map((c, i) => (
               <span key={c.key}>
                 {i > 0 && <span className="text-donor-secondary"> · </span>}
@@ -88,13 +108,14 @@ export function InstitutionDashboard({ onNavigate }: { onNavigate: (tab: string,
                 </button>
               </span>
             ))}
-          </h1>
+          </h2>
         ) : (
-          <h1 className="mt-3 font-display text-3xl font-bold text-donor-heading">Your partnership with the organisation</h1>
+          <h2 className="mt-2 font-display text-xl font-semibold text-donor-heading">Your partnership with the organisation</h2>
         )}
-        <p className="mt-4 max-w-2xl text-sm text-donor-secondary">
-          Figures come from the organisation's live records. Visits and school attendance appear here once field staff record them for the children you support.
+        <p className="mt-3 max-w-2xl text-xs leading-relaxed text-donor-secondary">
+          From the organisation's live records · Updated as visits and school attendance are recorded.
         </p>
+        </div>
       </motion.section>
 
       {/* Programme cards */}
