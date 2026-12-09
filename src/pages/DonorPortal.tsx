@@ -30,7 +30,7 @@ import { DonorImpactFeed } from '@/components/donor-portal/DonorImpactFeed';
 import { DonorMoneyFlow } from '@/components/donor-portal/DonorMoneyFlow';
 import { DonorReportsTab } from '@/components/donor-portal/DonorReportsTab';
 import { DonorVisitRequestsTab } from '@/components/donor-portal/DonorVisitRequestsTab';
-import { useDonorFx, FX_DISCLOSURE } from '@/hooks/useDonorFx';
+import { useDonorFx } from '@/hooks/useDonorFx';
 import { FxAmount } from '@/components/donor-portal/FxAmount';
 import { DonorProgrammesTab } from '@/components/donor-portal/DonorProgrammesTab';
 import { DonorPortrait } from '@/components/donor-portal/DonorPortrait';
@@ -311,8 +311,6 @@ export default function DonorPortal() {
             )}
           </div>
         )}
-
-        <p className="text-[11px] text-muted-foreground">{FX_DISCLOSURE}</p>
 
         {!institutional && access?.children && <UpcomingMilestones />}
 
