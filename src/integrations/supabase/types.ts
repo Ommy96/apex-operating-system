@@ -6652,6 +6652,7 @@ export type Database = {
           invited_by: string | null
           is_active: boolean
           joined_at: string | null
+          last_seen_at: string | null
           organization_id: string
           removed_at: string | null
           removed_by: string | null
@@ -6671,6 +6672,7 @@ export type Database = {
           invited_by?: string | null
           is_active?: boolean
           joined_at?: string | null
+          last_seen_at?: string | null
           organization_id: string
           removed_at?: string | null
           removed_by?: string | null
@@ -6689,6 +6691,7 @@ export type Database = {
           invited_by?: string | null
           is_active?: boolean
           joined_at?: string | null
+          last_seen_at?: string | null
           organization_id?: string
           removed_at?: string | null
           removed_by?: string | null
@@ -12081,6 +12084,10 @@ export type Database = {
           default_new_staff_role: string | null
           description: string | null
           donor_birthday_alerts_enabled: boolean
+          donor_contact_email: string | null
+          donor_contact_name: string | null
+          donor_contact_phone: string | null
+          donor_contact_role: string | null
           donor_name_display: string
           donor_profile_footer: string | null
           donor_profile_term_months: number | null
@@ -12182,6 +12189,10 @@ export type Database = {
           default_new_staff_role?: string | null
           description?: string | null
           donor_birthday_alerts_enabled?: boolean
+          donor_contact_email?: string | null
+          donor_contact_name?: string | null
+          donor_contact_phone?: string | null
+          donor_contact_role?: string | null
           donor_name_display?: string
           donor_profile_footer?: string | null
           donor_profile_term_months?: number | null
@@ -12282,6 +12293,10 @@ export type Database = {
           default_new_staff_role?: string | null
           description?: string | null
           donor_birthday_alerts_enabled?: boolean
+          donor_contact_email?: string | null
+          donor_contact_name?: string | null
+          donor_contact_phone?: string | null
+          donor_contact_role?: string | null
           donor_name_display?: string
           donor_profile_footer?: string | null
           donor_profile_term_months?: number | null
@@ -19546,6 +19561,7 @@ export type Database = {
           donor_name: string
         }[]
       }
+      get_donor_contact: { Args: { _account: string }; Returns: Json }
       get_donor_funded_needs: {
         Args: { _beneficiary: string }
         Returns: {
@@ -19966,6 +19982,7 @@ export type Database = {
         Returns: boolean
       }
       text_soundex: { Args: { "": string }; Returns: string }
+      touch_donor_last_seen: { Args: { _account: string }; Returns: Json }
       unarchive_beneficiary: {
         Args: { _beneficiary_id: string }
         Returns: Json
