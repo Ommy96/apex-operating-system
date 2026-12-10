@@ -49,4 +49,4 @@
 - FoldSection and NavigationGroup use best-effort per-user preferences; validation, unread items and active navigation override closed preferences so important state remains visible.
 - Overlay glass and layer roles are global semantic tokens with solid mobile/contrast/transparency fallbacks; supporting page surfaces stay solid to preserve capture performance and legibility.
 - confirmSuccess wraps the existing toast and belongs only in confirmed-success branches; loading controls preserve labels and disable repeat submissions without changing operations.
-- Dashboard counts share paginated active-status facts; funding/activity reuse donorMoney with programme attribution; one permission-gated attention list prevents false all-clears.
+- Dashboard counts share paginated active-status facts; funding/activity reuse donorMoney; one permission-gated attention list prevents false all-clears.
