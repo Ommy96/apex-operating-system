@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { summariseDemographics, ageFromDob } from "../ManagementPulse";
+import { summariseDemographics, ageFromDob } from "@/lib/demographics";
 
 const today = new Date("2026-11-10");
 describe("overview demographics", () => {
@@ -15,7 +15,7 @@ describe("overview demographics", () => {
     ], today);
     expect(s.gender).toEqual({ female: 1, male: 1, other: 1 });
     expect(s.unknownAge).toBe(1);
-    expect(s.bands.find(b => b.label === "6–12")!.count).toBe(1);
-    expect(s.bands.find(b => b.label === "25+")!.count).toBe(1);
+    expect(s.bands.find(b => b.label === "6–12")?.count).toBe(1);
+    expect(s.bands.find(b => b.label === "25+")?.count).toBe(1);
   });
 });

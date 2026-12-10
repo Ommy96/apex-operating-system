@@ -96,3 +96,9 @@
 - [~] Persisted grouped navigation, rail flyouts and donor icons done; inline nesting/Help/global icon audit incomplete.
 - [x] Priority reference folds, browser fixture interactions, 274 tests and successful preview build.
 - [ ] Live Umazi/non-admin/donation checks blocked by external authentication; Android/PDF/print and complete AA checks not run.
+
+## Admin dashboard redesign
+- [x] Unify active-status beneficiary facts, demographics/counties and received funding; old count/false-activity causes verified, historical zero not reproducible.
+- [x] Replace duplicate/empty panels with Needs you, at most four health tiles, programme table, demographics, folded upcoming/activity and setup checklist.
+- [x] 288 tests pass; desktop/mobile/dark shared-section fixtures pass; acceptance a–i recorded in dashboard verification report.
+- [ ] Real H2HO/Umazi/non-admin checks and live publishing — external backend cannot mint a verification session; no publish requested.
