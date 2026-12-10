@@ -89,3 +89,10 @@
 - [x] Run 266 regression tests plus count-up test, verify fixture desktop/mobile journeys and commit current work.
 - [ ] Visit-report photos and completed-request document links — approved request projection contains response text, not file references.
 - [ ] All-time/current child-count distinction — Overview labels current sponsorships; historical exited sponsorship reach is not reconstructed.
+
+## Design system elevation v2
+- [~] Shared hierarchy shell/folds/helper implemented; full page adoption and success integrations remain incomplete.
+- [x] Overlay-only glass, layer tokens, solid phone/transparency fallback and reduced-motion checks.
+- [~] Persisted grouped navigation, rail flyouts and donor icons done; inline nesting/Help/global icon audit incomplete.
+- [x] Priority reference folds, browser fixture interactions, 274 tests and successful preview build.
+- [ ] Live Umazi/non-admin/donation checks blocked by external authentication; Android/PDF/print and complete AA checks not run.

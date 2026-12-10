@@ -1,3 +1,4 @@
+import { FoldSection } from "@/components/FoldSection";
 import { CARE_ARRANGEMENT, CARE_ARRANGEMENT_LABELS, type CareArrangement, normaliseCareArrangement, isInstitutionalCare } from '@/lib/careArrangement';
 import { logger } from "@/lib/logger";
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -911,13 +912,13 @@ export default function BeneficiaryProfile() {
               {/* TAB: Life & Notes — what happened TO them, plus staff commentary */}
               <TabsContent value="life-notes" className="mt-0 p-6 space-y-5">
                 <LifeEventsSection beneficiaryId={beneficiary.id} />
-                <BeneficiaryNotesSection beneficiaryId={beneficiary.id} />
+                <FoldSection id="life-notes" title="Notes" icon={MessageSquare} summary="Staff commentary"><BeneficiaryNotesSection beneficiaryId={beneficiary.id} /></FoldSection>
                 <ProgramObservations beneficiaryId={beneficiary.id} />
               </TabsContent>
 
               {/* TAB: Documents — files and consent, together */}
               <TabsContent value="documents" className="mt-0 p-6 space-y-5">
-                <BeneficiaryUploadsTab beneficiaryId={beneficiary.id} />
+                <FoldSection id="documents" title="Attachments" icon={FileText} summary="Shared files"><BeneficiaryUploadsTab beneficiaryId={beneficiary.id} /></FoldSection>
                 <ConsentVaultSection beneficiaryId={beneficiary.id} householdId={(beneficiary as any).household_id || undefined} />
               </TabsContent>
 
@@ -1001,10 +1002,12 @@ export default function BeneficiaryProfile() {
         </div>
 
         {/* Audit footer */}
-        <div className="text-[10px] text-center pt-4 pb-2" style={{ color: '#A8A29E' }}>
+        <FoldSection id="record-metadata" title="Record details" icon={Clock} summary="Created and updated dates">
+        <div className="text-xs text-muted-foreground pt-4 pb-2">
           Record created {formatDisplayDate(beneficiary.created_at)}
           {beneficiary.updated_at ? ` · Last updated ${formatDisplayDate(beneficiary.updated_at)}` : ''}
         </div>
+        </FoldSection>
       </div>
 
 

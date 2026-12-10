@@ -1,3 +1,4 @@
+import { PageHeroHeader } from "@/components/PageHeroHeader";
 import { useState, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useResolvedRecordId } from "@/hooks/useResolvedRecordId";
@@ -198,41 +199,10 @@ const ProgramDashboard = () => {
   return (
     <div className="space-y-6">
       {isProgramScoped && <ProgramAggregateBanner programId={programId} />}
-      {/* ─── Hero Header ─── */}
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-primary/[0.06] via-accent/[0.04] to-transparent p-6 md:p-8">
-        {/* Decorative blobs */}
-        <div className="absolute -top-20 -right-20 h-56 w-56 rounded-full bg-primary/[0.06] blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-16 -left-16 h-40 w-40 rounded-full bg-accent/[0.05] blur-2xl pointer-events-none" />
-
-        <div className="relative flex flex-col md:flex-row md:items-start gap-4">
-          {/* Back + title */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate('/programs-management')}
-            className="shrink-0 rounded-xl bg-background/60 backdrop-blur border border-border/50 hover:bg-background"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-
-          <div className="flex-1 min-w-0 space-y-3">
-            <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
-                {program.name}
-              </h1>
-              <Badge className={`${status.bg} ${status.color} border-0 gap-1.5 px-3 py-1 text-xs font-semibold`}>
-                <span className={`inline-block h-2 w-2 rounded-full ${status.dot}`} />
-                {status.label}
-              </Badge>
-              {programId && <GenerateWithAIButton programId={programId} />}
-            </div>
-
-            {program.description && (
-              <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl line-clamp-2">
-                {program.description}
-              </p>
-            )}
-
+      <PageHeroHeader title={program.name} description={program.description || undefined}
+        breadcrumb={<Button variant="ghost" onClick={() => navigate('/programs-management')}><ArrowLeft className="h-4 w-4" />Programmes</Button>}
+        primaryAction={programId ? <GenerateWithAIButton programId={programId} /> : undefined}>
+        <Badge className={`${status.bg} ${status.color} border-0 gap-1.5 px-3 py-1 text-xs font-semibold`}><span className={`inline-block h-2 w-2 rounded-full ${status.dot}`} />{status.label}</Badge>
             {/* Timeline bar */}
             {timeline && (
               <div className="max-w-md space-y-1.5">
@@ -270,9 +240,7 @@ const ProgramDashboard = () => {
                 ))}
               </div>
             )}
-          </div>
-        </div>
-      </div>
+      </PageHeroHeader>
 
       {/* ─── Stat Cards ─── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

@@ -1,3 +1,5 @@
+import { FoldSection } from "@/components/FoldSection";
+import { confirmSuccess } from "@/lib/confirmSuccess";
 import { softWrite } from "@/lib/checkedWrite";
 import { logger } from '@/lib/logger';
 import { DEFAULT_NEED_PRIORITY } from "@/lib/needPriority";
@@ -1002,10 +1004,7 @@ export function BeneficiaryForm({
         queryClient.invalidateQueries({ queryKey: ['beneficiary-relationships', beneficiaryId] });
         queryClient.invalidateQueries({ queryKey: ['beneficiary', beneficiaryId] });
       }
-      toast({
-        title: beneficiary ? `${term} updated` : `${term} registered`,
-        description: uniqueId ? `ID: ${uniqueId}` : undefined,
-      });
+      confirmSuccess({ title: beneficiary ? 'Saved' : 'Added', detail: beneficiary ? `${form.display_name || form.first_name}'s profile is up to date` : `${form.display_name || form.first_name} is now registered` });
 
       if (onSuccess) onSuccess(beneficiaryId);
     } catch (error: any) {
@@ -1163,7 +1162,7 @@ export function BeneficiaryForm({
             tags={allVulnTags}
           />
         )}
-        {step === 6 && <Step7Notes form={form} update={update} />}
+        {step === 6 && <FoldSection id="beneficiary-notes" title="More details (optional)" summary="Notes and supporting details"><Step7Notes form={form} update={update} /></FoldSection>}
         {step === 7 && (
           <SectorFieldsStep
             fields={(config?.custom_fields as any[]) || []}
@@ -1254,8 +1253,8 @@ export function BeneficiaryForm({
               Next <ChevronRight className="h-4 w-4 ml-1" />
             </Button>
           ) : (
-            <Button onClick={submit} disabled={isLoading}>
-              {isLoading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+            <Button onClick={submit} loading={isLoading} disabled={isLoading}>
+              <Save className="h-4 w-4" />
               {beneficiary ? `Update ${term.toLowerCase()}` : `Register ${term.toLowerCase()}`}
             </Button>
           )}

@@ -1,8 +1,8 @@
+@import "./styles/motion.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@import "./styles/motion.css";
 
 /* Skip to content link - visible on focus only */
 .skip-to-content {
@@ -36,7 +36,7 @@
     /* Brand colours */
     --brand-ink: #0A0F1E;
     --brand-ink-2: #3D4558;
-    --brand-ink-3: #8891A8;
+    --brand-ink-3: #626D83;
     --brand-canvas: #F6F7FB;
     --brand-surface: #FFFFFF;
     --brand-surface-2: #F0F2F8;
@@ -47,9 +47,9 @@
     --sidebar-bg: #0A0F1E;
     --sidebar-active-bg: rgba(29, 158, 138, 0.16);
     --sidebar-active-border: rgba(29, 158, 138, 0.28);
-    --sidebar-text: rgba(255, 255, 255, 0.55);
+    --sidebar-text: rgba(255, 255, 255, 0.78);
     --sidebar-text-active: #ffffff;
-    --sidebar-label: rgba(255, 255, 255, 0.28);
+    --sidebar-label: rgba(255, 255, 255, 0.68);
     --sidebar-divider: rgba(255, 255, 255, 0.07);
 
     /* Accent (teal — primary action) */
@@ -74,10 +74,14 @@
     --elevated-shadow: 0 1px 2px rgba(10, 15, 30, 0.04), 0 8px 24px -12px rgba(10, 15, 30, 0.08);
 
     /* Glass panel (used on side rails / overlays only). */
-    --glass-bg: rgba(255, 255, 255, 0.72);
-    --glass-border: rgba(10, 15, 30, 0.08);
+    --glass-bg: 0 0% 100% / 0.78;
+    --glass-border: 0 0% 100% / 0.6;
     --glass-inner: rgba(255, 255, 255, 0.9);
-    --glass-blur: 14px;
+    --glass-blur: 12px;
+    --glass-highlight: inset 0 1px 0 hsl(0 0% 100% / 0.45);
+    --glass-shadow: 0 8px 32px hsl(224 40% 10% / 0.12);
+    --scrim: 0 0% 0%;
+    --z-base: 0; --z-sticky: 20; --z-sidebar: 30; --z-overlay: 40; --z-modal: 50; --z-dropdown: 60; --z-toast: 70;
 
     /* Tile accent tokens — used by SparklineTile gradient wash. */
     --tile-teal: 29, 158, 138;
@@ -144,9 +148,9 @@
     --muted-foreground: 224 12% 45%;
 
     /* Status */
-    --success: 170 69% 37%;
+    --success: 170 69% 27%;
     --success-foreground: 0 0% 100%;
-    --warning: 33 76% 44%;
+    --warning: 33 76% 32%;
     --warning-foreground: 0 0% 100%;
     --info: 216 74% 42%;
     --info-foreground: 0 0% 100%;
@@ -222,7 +226,7 @@
     --sidebar-accent-foreground: 0 0% 100%;
     --sidebar-border: 224 40% 14%;
     --sidebar-ring: 170 69% 37%;
-    --sidebar-muted: 224 30% 30%;
+    --sidebar-muted: 224 12% 70%;
   }
 
   .dark {
@@ -232,7 +236,7 @@
     --map-need-border: #0a0f1e;
     --brand-ink: #F0F2F8;
     --brand-ink-2: #A8B0C2;
-    --brand-ink-3: #606980;
+    --brand-ink-3: #A8B0C2;
     --brand-canvas: #0A0F1E;
     --brand-surface: #101828;
     --brand-surface-2: #16202F;
@@ -254,8 +258,8 @@
     --elevated-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 20px 40px -20px rgba(0, 0, 0, 0.6);
 
     /* Glass panel — translucent over navy. */
-    --glass-bg: rgba(22, 32, 47, 0.55);
-    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-bg: 224 30% 12% / 0.75;
+    --glass-border: 0 0% 100% / 0.08;
     --glass-inner: rgba(255, 255, 255, 0.06);
 
     /* Gold on dark: slightly warmer. */
@@ -274,7 +278,7 @@
     --popover: 224 26% 12%;
     --popover-foreground: 36 18% 94%;
     --primary: 170 65% 45%;
-    --primary-foreground: 0 0% 100%;
+    --primary-foreground: 224 50% 8%;
     --primary-light: 170 65% 55%;
     --primary-dark: 170 69% 27%;
     --secondary: 224 24% 16%;
@@ -282,19 +286,19 @@
     --secondary-light: 224 24% 20%;
     --secondary-dark: 224 26% 12%;
     --accent: 170 65% 45%;
-    --accent-foreground: 0 0% 100%;
+    --accent-foreground: 224 50% 8%;
     --accent-light: 170 65% 55%;
     --accent-dark: 170 69% 27%;
     --muted: 224 24% 17%;
     --muted-foreground: 224 10% 65%;
     --success: 170 60% 52%;
-    --success-foreground: 0 0% 100%;
+    --success-foreground: 224 50% 8%;
     --warning: 33 66% 57%;
-    --warning-foreground: 0 0% 100%;
+    --warning-foreground: 224 50% 8%;
     --info: 216 64% 57%;
     --info-foreground: 0 0% 100%;
     --destructive: 340 50% 60%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive-foreground: 224 50% 8%;
     --border: 224 22% 20%;
     --input: 224 22% 20%;
     --ring: 170 65% 45%;
@@ -306,7 +310,7 @@
     --sidebar-accent-foreground: 228 17% 95%;
     --sidebar-border: 224 40% 12%;
     --sidebar-ring: 170 69% 37%;
-    --sidebar-muted: 224 30% 22%;
+    --sidebar-muted: 224 12% 70%;
   }
 }
 
@@ -339,13 +343,15 @@
 
   /* Typography Hierarchy — Refined Clarity */
   h1 {
-    font-size: 20px;
+    font-size: 26px;
     font-weight: 600;
-    letter-spacing: -0.5px;
+    letter-spacing: 0;
+    text-wrap: balance;
     color: var(--brand-ink);
   }
   h2 {
-    font-size: 15px;
+    font-size: 18px;
+    text-wrap: balance;
     font-weight: 600;
     color: var(--brand-ink);
   }
@@ -360,7 +366,7 @@
     color: var(--brand-ink);
   }
   p {
-    font-size: 13px;
+    font-size: 14px;
     color: var(--brand-ink-2);
     line-height: 1.6;
   }
@@ -401,17 +407,8 @@
     overflow: hidden;
   }
 
-  /* Glass panel — reserved for right-rail intelligence + overlays. */
-  .glass-panel {
-    background: var(--glass-bg);
-    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-    border: 1px solid var(--glass-border);
-    border-radius: 16px;
-    box-shadow:
-      inset 0 1px 0 0 var(--glass-inner),
-      0 20px 40px -20px rgba(0, 0, 0, 0.35);
-  }
+  /* Supporting page surfaces stay solid; frost is reserved for overlays. */
+  .glass-panel { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 8px; box-shadow: var(--shadow-sm); }
 
   /* Diagonal tinted wash for stat tiles — behind content, low opacity. */
   .tile-wash {
@@ -818,6 +815,8 @@ html, body { max-width: 100%; overflow-x: hidden; }
 /* Donor portal theme: light content surfaces, dark top bar. Contrast pairs are checked against WCAG AA. */
 @layer base {
   .donor-theme {
+    --glass-bg: 0 0% 100% / 0.78;
+    --glass-border: 0 0% 100% / 0.6;
     --background: 90 11% 96%;          /* #F6F7F5 page */
     --foreground: 162 11% 23%;         /* #33403C body, 10.1:1 on page */
     --card: 0 0% 100%;                 /* #FFFFFF */
@@ -895,3 +894,38 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .donor-prog-8 { background-color: hsl(var(--donor-prog-8-bg)); color: hsl(var(--donor-prog-8-fg)); border-color: hsl(var(--donor-prog-8-fg) / 0.2); }
   .donor-prog-band-8 { background-color: hsl(var(--donor-prog-8-fg)); }
 }
+
+/* Shared layered surfaces — kept out of print and capture surfaces. */
+@media screen {
+  .glass { background: hsl(var(--glass-bg)); border: 1px solid hsl(var(--glass-border)); box-shadow: var(--glass-highlight), var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)) saturate(140%); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%); }
+  .glass .glass { background: hsl(var(--popover)); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .fold-section [data-state="closed"].fold-content, .fold-section [data-state="closed"] > .fold-content { display: none; }
+  .fold-section [data-state="closed"][role="region"] { display: none; }
+  .page-shell h1 { text-wrap: balance; letter-spacing: 0; }
+}
+@media screen and (max-width: 1023px), screen and (prefers-reduced-transparency: reduce), screen and (prefers-contrast: more) {
+  .glass { background: hsl(var(--popover)) !important; border-color: hsl(var(--border)); backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .backdrop-blur-sm { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .glass { background: hsl(var(--popover)); border-color: hsl(var(--border)); }
+}
+@media print {
+  .glass { background: white !important; color: black !important; backdrop-filter: none !important; box-shadow: none !important; }
+  .fold-section [role="region"] { display: block !important; height: auto !important; }
+  .fold-section [role="region"] > div { display: block !important; }
+}
+
+@media screen {
+  .nav-item-active { background: transparent; color: hsl(var(--sidebar-foreground)); box-shadow: none; }
+  [data-sonner-toaster] { z-index: var(--z-toast) !important; }
+  [data-sonner-toast][data-type="success"] [data-icon] svg path { stroke-dasharray: 24; animation: check-draw 300ms ease-out both; }
+  [data-sidebar="sidebar"][data-mobile="true"] { background: hsl(var(--sidebar-background)) !important; backdrop-filter: none !important; color: hsl(var(--sidebar-foreground)); }
+}
+@media print {
+  h1 { font-size: 20px; letter-spacing: -0.5px; }
+  h2 { font-size: 15px; }
+  p { font-size: 13px; }
+}
+
+.navigation-flyout { --sidebar-foreground: var(--popover-foreground); --sidebar-muted: var(--muted-foreground); --sidebar-primary: var(--primary); --sidebar-accent: var(--muted); }

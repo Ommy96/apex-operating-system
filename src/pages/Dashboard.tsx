@@ -1,3 +1,6 @@
+import { Button } from "@/components/ui/button";
+import { PageHeroHeader } from "@/components/PageHeroHeader";
+import { FoldSection } from "@/components/FoldSection";
 import { achievementPercentage, classifyAchievement } from '@/lib/resultsFramework';
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState, useMemo } from "react";
@@ -461,41 +464,11 @@ const Dashboard = () => {
 
   return (
     <div style={{ background: 'var(--brand-canvas)', minHeight: '100vh' }} className="p-5 md:p-6">
-      {/* SECTION 1: GREETING ROW */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-        <div>
-          <h1 style={{ fontSize: 22, fontWeight: 600, color: 'var(--brand-ink)', letterSpacing: '-0.4px' }}>
-            {greeting}, {firstName}
-          </h1>
-          {scoped && (
-            <p className="text-xs text-muted-foreground mt-1">
-              {myScope!.scope === 'none'
-                ? 'You have no active role, so no records are shown.'
-                : `Showing your ${myScope!.scope === 'program' ? 'programmes' : 'projects'}: ${myScope!.names.length ? myScope!.names.join(', ') : 'none assigned yet'}`}
-            </p>
-          )}
-          <p style={{ fontSize: 12, color: 'var(--brand-ink-3)', marginTop: 3 }}>
-            {formattedDate}{currentOrganization?.organization_id ? ` · ${currentOrganization?.organization_id && (currentOrganization as any)?.organizations?.name ? (currentOrganization as any).organizations.name : ''}` : ''}
-          </p>
-        </div>
-        <div className="flex items-center gap-[7px]">
-          <button
-            onClick={() => navigate('/analytics')}
-            style={{ background: 'var(--brand-surface)', border: '1px solid #CDD2DF', color: 'var(--brand-ink-2)', borderRadius: 8, padding: '7px 13px', fontSize: 12, cursor: 'pointer' }}
-            className="hover:opacity-90 transition-opacity"
-          >
-            Export report
-          </button>
-          <button
-            onClick={() => navigate('/programs-management')}
-            style={{ background: 'var(--accent-mid)', color: 'var(--brand-surface)', borderRadius: 8, padding: '7px 15px', fontSize: 12, fontWeight: 500, border: 'none', cursor: 'pointer' }}
-            className="hover:opacity-90 transition-opacity flex items-center gap-[5px]"
-          >
-            <Plus size={12} />
-            New activity
-          </button>
-        </div>
-      </div>
+      <PageHeroHeader title={`${greeting}, ${firstName}`} description={formattedDate}
+        primaryAction={<Button onClick={() => navigate('/programs-management')}><Plus className="h-4 w-4" />New activity</Button>}
+        actions={<Button variant="outline" onClick={() => navigate('/analytics')}>Export report</Button>}>
+        {scoped && <p className="text-xs text-muted-foreground">{myScope?.scope === 'none' ? 'You have no active role, so no records are shown.' : `Showing your ${myScope?.scope === 'program' ? 'programmes' : 'projects'}: ${myScope?.names.length ? myScope.names.join(', ') : 'none assigned yet'}`}</p>}
+      </PageHeroHeader>
 
       {/* Compliance Alerts */}
       {can.manageSettings && <div className="mb-4"><ComplianceAlertBanner /></div>}
@@ -678,9 +651,7 @@ const Dashboard = () => {
       {/* SECTION 4: BOTTOM TWO-COLUMN GRID */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         {/* CARD E: Recent Activity */}
-        <DashCard title="Recent activity" subtitle="Latest events">
-          <ActivityFeed />
-        </DashCard>
+        <FoldSection id="recent-activity" title="Recent activity" summary="Latest events"><ActivityFeed /></FoldSection>
 
         {/* CARD G: Upcoming Milestones */}
         <DashCard title="Upcoming milestones" subtitle="Next 30 days">

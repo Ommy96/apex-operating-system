@@ -1,3 +1,5 @@
+import { FoldSection } from "@/components/FoldSection";
+import { confirmSuccess } from "@/lib/confirmSuccess";
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { format, differenceInYears } from 'date-fns';
 import { useQuery } from '@tanstack/react-query';
@@ -138,7 +140,7 @@ export function SponsorBeneficiaryDetail({
         });
         if (error) throw error;
         if (!id) throw new Error('Request was not saved');
-        toast.success('Request submitted for review');
+        confirmSuccess({ title: 'Request sent', detail: 'The field team will reply here' });
       }
       setMessage(''); setAction(null);
     } catch (e: any) {
@@ -153,7 +155,7 @@ export function SponsorBeneficiaryDetail({
     try {
       await generateSponsorProfile(b.id);
       await logActivity(DONOR_ACTIVITY.PROFILE_DOWNLOAD, b.id);
-      toast.success('Profile downloaded');
+      confirmSuccess({ title: 'Ready', detail: `${name || 'Sponsor'} profile downloaded` });
     } catch (e: any) {
       toast.error(`Could not download the profile: ${e?.message || 'unknown error'}`);
     } finally {
@@ -274,7 +276,7 @@ export function SponsorBeneficiaryDetail({
       <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <Card className="rounded-2xl">
           <CardContent className="space-y-4 p-5">
-            <h3 className="font-display text-lg font-semibold text-donor-heading">About {name || 'this participant'}</h3>
+            <FoldSection id={`about-${b.id}`} title={`About ${name || 'this participant'}`} icon={Sparkles} summary={`${aboutRows.length} details`} defaultOpen={aboutRows.length <= 4}>
             {aboutRows.length > 0 ? (
               <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
                 {aboutRows.map(([k, v]) => (
@@ -289,6 +291,7 @@ export function SponsorBeneficiaryDetail({
                 A short profile with {subject === 'this participant' ? 'their' : `${subject}'s`} interests and hopes appears here after the next home or school visit, when staff record it.
               </p>
             )}
+            </FoldSection>
             {quote && (
               <blockquote className="border-l-2 border-primary pl-4">
                 <p className="text-sm italic text-foreground">“{quote.message}”</p>
@@ -360,9 +363,7 @@ export function SponsorBeneficiaryDetail({
       {/* Progress */}
       <Card className="rounded-2xl">
         <CardContent className="space-y-3 p-5">
-          <h3 className="flex items-center gap-2 font-semibold text-donor-heading">
-            <GraduationCap aria-hidden="true" className="h-4 w-4 text-donor-link" /> School progress
-          </h3>
+          <FoldSection id={`school-history-${b.id}`} title="School progress" icon={GraduationCap} summary={`${academics.length} records`}>
           {loading ? <Skeleton className="h-20" /> : academics.length ? (
             <ul className="space-y-2">
               {academics.slice(0, 5).map((a) => (
@@ -376,15 +377,14 @@ export function SponsorBeneficiaryDetail({
               ))}
             </ul>
           ) : <p className="text-sm text-muted-foreground">Term results appear here once the school report for this term has been recorded.</p>}
+          </FoldSection>
         </CardContent>
       </Card>
 
       {/* Shared documents */}
       <Card className="rounded-2xl">
         <CardContent className="space-y-3 p-5">
-          <h3 className="flex items-center gap-2 font-semibold text-donor-heading">
-            <FileText aria-hidden="true" className="h-4 w-4 text-donor-link" /> Documents shared with you
-          </h3>
+          <FoldSection id={`documents-${b.id}`} title="Documents shared with you" icon={FileText} summary={`${myDocs.length} files`}>
           {myDocs.length ? (
             <ul className="space-y-2">
               {myDocs.map((d: any) => (
@@ -398,6 +398,7 @@ export function SponsorBeneficiaryDetail({
               ))}
             </ul>
           ) : <p className="text-sm text-muted-foreground">Report cards and letters appear here when staff share them with you.</p>}
+          </FoldSection>
         </CardContent>
       </Card>
 
@@ -417,8 +418,8 @@ export function SponsorBeneficiaryDetail({
           </div>
           <DialogFooter>
             <Button variant="ghost" className="min-h-[44px]" onClick={() => setAction(null)}>Cancel</Button>
-            <Button className="min-h-[44px]" disabled={!message.trim() || submitting} onClick={submitAction}>
-              {submitting ? 'Sending…' : 'Send'}
+            <Button className="min-h-[44px]" loading={submitting} disabled={!message.trim() || submitting} onClick={submitAction}>
+              Send
             </Button>
           </DialogFooter>
         </DialogContent>

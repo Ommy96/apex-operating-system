@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { NavLink, useLocation } from "react-router-dom";
 import { LayoutDashboard, Users, Target, BrainCircuit, Menu } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
@@ -18,7 +19,7 @@ export function MobileBottomNav() {
     <nav
       role="navigation"
       aria-label="Mobile navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 pb-[env(safe-area-inset-bottom)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-sticky border-t bg-background pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="grid grid-cols-5">
         {items.map((it) => {
@@ -32,22 +33,23 @@ export function MobileBottomNav() {
                   active ? "text-primary" : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                <it.icon className="h-5 w-5" />
+                <it.icon className="h-5 w-5" strokeWidth={1.75} />
                 <span>{it.title}</span>
               </NavLink>
             </li>
           );
         })}
         <li>
-          <button
+          <Button
+            variant="ghost"
             type="button"
             onClick={() => setOpenMobile(true)}
             className="w-full flex flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium text-muted-foreground hover:text-foreground"
             aria-label="Open full menu"
           >
-            <Menu className="h-5 w-5" />
+            <Menu className="h-5 w-5" strokeWidth={1.75} />
             <span>More</span>
-          </button>
+          </Button>
         </li>
       </ul>
     </nav>

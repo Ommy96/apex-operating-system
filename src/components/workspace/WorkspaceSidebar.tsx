@@ -1,3 +1,6 @@
+import { NavigationGroup } from "@/components/NavigationGroup";
+import { navigationKeyboard } from "@/lib/navigationKeyboard";
+import { motion, useReducedMotion } from "framer-motion";
 import { NavLink, useLocation } from "react-router-dom";
 import { useEffect, useState, useMemo } from "react";
 import { ChevronDown } from "lucide-react";
@@ -51,6 +54,7 @@ interface MenuItemProps {
 
 function MenuItem({ item, isCollapsed, isActive, onClick }: MenuItemProps) {
   const active = isActive(item.url);
+  const reduced = useReducedMotion();
   
   const content = (
     <NavLink
@@ -58,14 +62,15 @@ function MenuItem({ item, isCollapsed, isActive, onClick }: MenuItemProps) {
       end
       onClick={onClick}
       className={cn(
-        "nav-item group",
+        "nav-item group relative isolate rounded-lg",
         active ? "nav-item-active" : "nav-item-inactive"
       )}
     >
+      {active && <motion.span layoutId="workspace-navigation-active" transition={reduced ? { duration: 0 } : { duration: 0.18 }} className="pointer-events-none absolute inset-0 -z-10 rounded-lg border-l-2 border-sidebar-primary bg-sidebar-primary/10" />}
       <item.icon className={cn(
         "h-[18px] w-[18px] shrink-0 transition-colors",
-        active ? "text-sidebar-primary-foreground" : "text-sidebar-foreground/60 group-hover:text-sidebar-foreground"
-      )} />
+        active ? "text-sidebar-primary" : "text-sidebar-foreground/60 group-hover:text-sidebar-foreground"
+      )} strokeWidth={1.75} />
       {!isCollapsed && (
         <span className="truncate">{item.title}</span>
       )}
@@ -150,12 +155,12 @@ export function WorkspaceSidebar() {
         { title: T.programPlural, url: "/programs-management", icon: Target, show: can.viewPrograms },
         { title: T.projectPlural, url: "/projects", icon: FolderKanban, show: can.viewPrograms },
         { title: T.activityPlural, url: "/activities", icon: Activity, show: can.viewPrograms },
-        { title: "M&E", url: "/me", icon: Activity, show: can.viewME },
+        { title: "M&E", url: "/me", icon: ClipboardList, show: can.viewME },
         { title: "Logframe & ToC", url: "/me?tab=logframe", icon: GitBranch, show: can.viewME },
       ],
     },
     {
-      label: "Intelligence",
+      label: "Insight & impact",
       items: [
         { title: "AI Assistant", url: "/ai-insights", icon: BrainCircuit, show: can.viewAI },
         { title: "Grant Discovery", url: "/ai/grants", icon: Target, show: can.viewAI },
@@ -166,7 +171,7 @@ export function WorkspaceSidebar() {
       ],
     },
     {
-      label: "Funding",
+      label: "Funding & sponsorship",
       items: [
         { title: "Donors", url: "/donors", icon: HandCoins, show: can.viewDonors },
         { title: "Funding Intelligence", url: "/funding/intelligence", icon: TrendingUp, show: can.viewFinancials },
@@ -184,7 +189,7 @@ export function WorkspaceSidebar() {
       ],
     },
     {
-      label: "Engagement",
+      label: "Communications",
       items: [
         { title: "Communications", url: "/communications", icon: MessageCircle, show: can.viewCommunications },
         { title: "Automation", url: "/automation", icon: Zap, show: can.viewAutomation },
@@ -200,7 +205,7 @@ export function WorkspaceSidebar() {
       ],
     },
     {
-      label: "Admin",
+      label: "Staff & access",
       items: [
         { title: "Roles & Access", url: "/role-management", icon: Lock, show: can.manageRoles || can.manageCustomRoles },
         { title: "Organization Settings", url: "/organization-settings", icon: Settings, show: can.manageSettings || superAdmin },
@@ -236,61 +241,6 @@ export function WorkspaceSidebar() {
   ];
   const menuGroups: MenuGroup[] = staffScope && !staffScope.orgReach ? scopedMenuGroups : orgMenuGroups;
 
-  // ── Collapsible groups state ──
-  const storageKey = useMemo(
-    () => `ws-sidebar-groups:${user?.id ?? 'anon'}`,
-    [user?.id],
-  );
-
-  const groupContainsActive = (group: MenuGroup) =>
-    group.items.some(i => i.show && isActive(i.url));
-
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => ({}));
-  const [hydrated, setHydrated] = useState(false);
-
-  // Hydrate from localStorage once (per user); else default to closed + auto-open active group
-  useEffect(() => {
-    try {
-      const raw = typeof window !== 'undefined' ? window.localStorage.getItem(storageKey) : null;
-      if (raw) {
-        setOpenGroups(JSON.parse(raw));
-      } else {
-        const next: Record<string, boolean> = {};
-        menuGroups.forEach(g => {
-          if (groupContainsActive(g)) next[g.label] = true;
-        });
-        setOpenGroups(next);
-      }
-    } catch {
-      /* ignore */
-    }
-    setHydrated(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storageKey]);
-
-  // Also ensure active route's group is open after navigation
-  useEffect(() => {
-    if (!hydrated) return;
-    setOpenGroups(prev => {
-      const next = { ...prev };
-      let changed = false;
-      menuGroups.forEach(g => {
-        if (groupContainsActive(g) && !next[g.label]) { next[g.label] = true; changed = true; }
-      });
-      return changed ? next : prev;
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPath, hydrated]);
-
-  // Persist
-  useEffect(() => {
-    if (!hydrated) return;
-    try { window.localStorage.setItem(storageKey, JSON.stringify(openGroups)); } catch { /* ignore */ }
-  }, [openGroups, storageKey, hydrated]);
-
-  const toggleGroup = (label: string) =>
-    setOpenGroups(s => ({ ...s, [label]: !s[label] }));
-
   return (
     <TooltipProvider>
       <Sidebar 
@@ -322,54 +272,14 @@ export function WorkspaceSidebar() {
           <OrganizationSwitcher collapsed={isCollapsed} />
         </SidebarHeader>
 
-        <SidebarContent className="px-2 pb-4 workspace-scroll">
-          {menuGroups.map((group) => {
-            const visibleItems = group.items.filter(i => i.show);
-            if (visibleItems.length === 0) return null;
-            const isFlat = group.label === "Home" || visibleItems.length === 1;
-            const isOpen = isCollapsed || isFlat || !!openGroups[group.label];
-
-            return (
-              <SidebarGroup key={group.label} className="mt-1 first:mt-0">
-                {!isCollapsed && !isFlat && (
-                  <button
-                    type="button"
-                    onClick={() => toggleGroup(group.label)}
-                    aria-expanded={isOpen}
-                    className="w-full flex items-center justify-between px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-sidebar-muted hover:text-sidebar-foreground transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-sidebar-ring rounded-sm"
-                  >
-                    <span>{group.label}</span>
-                    <ChevronDown
-                      className={cn(
-                        "h-3 w-3 transition-transform",
-                        isOpen ? "rotate-180" : "",
-                      )}
-                    />
-                  </button>
-                )}
-                {!isCollapsed && isFlat && (
-                  <SidebarGroupLabel className="px-3 text-[10px] font-semibold uppercase tracking-wider text-sidebar-muted mb-1">
-                    {group.label}
-                  </SidebarGroupLabel>
-                )}
-                <SidebarGroupContent>
-                  {isOpen && (
-                    <SidebarMenu className="space-y-0.5 mt-0.5">
-                      {visibleItems.map((item) => (
-                        <SidebarMenuItem key={item.title}>
-                          <MenuItem 
-                            item={item} 
-                            isCollapsed={isCollapsed} 
-                            isActive={isActive} 
-                            onClick={handleNavClick} 
-                          />
-                        </SidebarMenuItem>
-                      ))}
-                    </SidebarMenu>
-                  )}
-                </SidebarGroupContent>
-              </SidebarGroup>
-            );
+        <SidebarContent className="px-2 pb-4 workspace-scroll" onKeyDown={navigationKeyboard}>
+          {menuGroups.map(group => {
+            const visible = group.items.filter(item => item.show);
+            const Icon = visible[0]?.icon;
+            if (!Icon) return null;
+            const renderItems = (rail: boolean) => <SidebarMenu className="space-y-0.5">{visible.filter(item => item.url !== '/organization-settings').map(item => <SidebarMenuItem key={item.title}><MenuItem item={item} isCollapsed={rail} isActive={isActive} onClick={handleNavClick} /></SidebarMenuItem>)}</SidebarMenu>;
+            if (visible.every(item => item.url === '/organization-settings')) return null;
+            return <NavigationGroup key={group.label} label={group.label} icon={Icon} userId={user?.id} active={visible.some(item => isActive(item.url))} collapsed={isCollapsed} single={visible.length === 1} railContent={renderItems(false)}>{renderItems(isCollapsed)}</NavigationGroup>;
           })}
 
           {/* Dynamic Programs */}
@@ -424,6 +334,7 @@ export function WorkspaceSidebar() {
 
         {/* Footer */}
         <SidebarFooter className="p-2 mt-auto border-t border-sidebar-border/30">
+          {menuGroups.flatMap(group => group.items).filter(item => item.show && item.url === '/organization-settings').map(item => <MenuItem key={item.title} item={item} isCollapsed={isCollapsed} isActive={isActive} onClick={handleNavClick} />)}
           {isCollapsed ? (
             <Tooltip delayDuration={0}>
               <TooltipTrigger asChild>

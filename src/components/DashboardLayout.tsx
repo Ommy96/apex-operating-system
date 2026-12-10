@@ -1,3 +1,4 @@
+import { PageHeroHeader } from "@/components/PageHeroHeader";
 import { mustWrite } from "@/lib/checkedWrite";
 import { ReactNode, useEffect, useState } from "react";
 import { WorkspaceLayout } from "@/components/workspace";
@@ -12,6 +13,14 @@ import { useAuth } from "@/hooks/useAuth";
 
 interface DashboardLayoutProps {
   children: ReactNode;
+  title?: string;
+  description?: string;
+  breadcrumb?: ReactNode;
+  primaryAction?: ReactNode;
+  actions?: ReactNode;
+  attention?: ReactNode;
+  summary?: ReactNode[];
+  reference?: ReactNode;
 }
 
 const ANNOUNCEMENT_STYLES: Record<string, { borderColor: string; bg: string; icon: any; iconColor: string }> = {
@@ -21,7 +30,7 @@ const ANNOUNCEMENT_STYLES: Record<string, { borderColor: string; bg: string; ico
   info: { borderColor: 'var(--brand-border)', bg: 'var(--status-neutral-bg)', icon: Info, iconColor: 'var(--status-neutral)' },
 };
 
-export function DashboardLayout({ children }: DashboardLayoutProps) {
+export function DashboardLayout({ children, title, description, breadcrumb, primaryAction, actions, attention, summary, reference }: DashboardLayoutProps) {
   useBranding();
   const navigate = useNavigate();
   const location = useLocation();
@@ -130,7 +139,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         );
       })}
 
-      {children}
+      {title ? <PageHeroHeader title={title} description={description} breadcrumb={breadcrumb} primaryAction={primaryAction} actions={actions} attention={attention} summary={summary} reference={reference}>{children}</PageHeroHeader> : children}
     </WorkspaceLayout>
     </SetupGate>
   );

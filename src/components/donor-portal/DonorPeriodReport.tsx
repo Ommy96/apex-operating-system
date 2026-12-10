@@ -1,3 +1,4 @@
+import { confirmSuccess } from "@/lib/confirmSuccess";
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import * as XLSX from 'xlsx';
@@ -44,12 +45,14 @@ export function DonorPeriodReport({ donorAccountId, scope, targetId, periodStart
     try {
       reportPdf(model, orgName).save(reportFileName(fileBase, periodStart, periodEnd));
       await logActivity?.(DONOR_ACTIVITY.REPORT_DOWNLOAD, `${scope}:${targetId ?? 'all'}`);
+      confirmSuccess({ title: 'Ready', detail: `${reportFileName(fileBase, periodStart, periodEnd)} downloaded` });
     } catch (e: any) { toast.error(`Could not export: ${e?.message || 'unknown error'}`); } finally { setBusy(false); }
   };
   const exportExcel = async () => {
     try {
       XLSX.writeFile(reportWorkbook(model), reportFileName(fileBase, periodStart, periodEnd).replace(/\.pdf$/, '.xlsx'));
       await logActivity?.(DONOR_ACTIVITY.REPORT_DOWNLOAD, `${scope}:${targetId ?? 'all'}:xlsx`);
+      confirmSuccess({ title: 'Ready', detail: `${reportFileName(fileBase, periodStart, periodEnd).replace(/\.pdf$/, '.xlsx')} downloaded` });
     } catch (e: any) { toast.error(`Could not export: ${e?.message || 'unknown error'}`); }
   };
   const openProfile = async () => {
@@ -68,7 +71,7 @@ export function DonorPeriodReport({ donorAccountId, scope, targetId, periodStart
             <p className="text-sm text-donor-secondary">{model.subtitle}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" onClick={exportPdf} disabled={busy}><FileDown className="mr-1.5 h-4 w-4" />Export PDF</Button>
+            <Button size="sm" variant="outline" onClick={exportPdf} loading={busy} disabled={busy}><FileDown className="mr-1.5 h-4 w-4" />Export PDF</Button>
             {isFinance && r.sections.money && <Button size="sm" variant="outline" onClick={exportExcel}><FileSpreadsheet className="mr-1.5 h-4 w-4" />Export Excel</Button>}
           </div>
         </header>

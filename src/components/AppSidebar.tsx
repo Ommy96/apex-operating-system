@@ -1,3 +1,6 @@
+import { NavigationGroup } from "@/components/NavigationGroup";
+import { navigationKeyboard } from "@/lib/navigationKeyboard";
+import { motion, useReducedMotion } from "framer-motion";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Sidebar,
@@ -25,7 +28,7 @@ import {
   MessageSquare, ShieldCheck, AlertTriangle, Banknote, ReceiptText,
   BookOpen, BookHeart, CalendarCheck, Map, ShoppingCart, CheckSquare, ClipboardList,
   Layers, FolderKanban, GanttChart as GanttIcon,
-  TrendingUp, Home, MapPin, Network, LayoutGrid, Package,
+  Coins, Inbox, CopyCheck, FileLock2, Fingerprint, TrendingUp, Home, MapPin, Network, LayoutGrid, Package,
 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useOrgPlanData } from "@/hooks/useFeatureFlag";
@@ -63,6 +66,7 @@ interface MenuItemProps {
 
 function MenuItem({ item, isCollapsed, isActive, onClick, isLocked }: MenuItemProps) {
   const active = !isLocked && isActive(item.url);
+  const reduced = useReducedMotion();
 
   if (isLocked) {
     const lockedContent = (
@@ -70,11 +74,11 @@ function MenuItem({ item, isCollapsed, isActive, onClick, isLocked }: MenuItemPr
         className="flex items-center gap-[10px] px-[10px] py-2 rounded-[10px] text-[13px] opacity-40 cursor-not-allowed"
         style={{ color: 'var(--sidebar-text)' }}
       >
-        <item.icon className="h-4 w-4 flex-shrink-0" strokeWidth={1.5} />
+        <item.icon className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} />
         {!isCollapsed && (
           <>
             <span className="truncate flex-1">{item.title}</span>
-            <Lock className="h-3.5 w-3.5 flex-shrink-0" style={{ color: 'rgba(255,255,255,0.25)' }} strokeWidth={1.5} />
+            <Lock className="h-3.5 w-3.5 flex-shrink-0" style={{ color: 'rgba(255,255,255,0.25)' }} strokeWidth={1.75} />
           </>
         )}
       </div>
@@ -98,28 +102,17 @@ function MenuItem({ item, isCollapsed, isActive, onClick, isLocked }: MenuItemPr
       end
       onClick={onClick}
       className={cn(
-        "flex items-center gap-[10px] px-[10px] py-2 rounded-[10px] text-[13px] transition-colors duration-150",
+        "relative isolate flex items-center gap-[10px] px-[10px] py-2 rounded-lg text-[13px] text-sidebar-foreground hover:bg-sidebar-accent transition-colors duration-150",
         active
           ? "font-medium"
           : "font-normal"
       )}
-      style={{
-        background: active ? 'var(--sidebar-active-gradient)' : undefined,
-        border: '1px solid transparent',
-        color: active ? '#fff' : 'var(--sidebar-text)',
-        boxShadow: active ? 'inset 0 1px 0 0 rgba(255,255,255,0.06)' : undefined,
-      }}
-      onMouseEnter={(e) => {
-        if (!active) e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
-      }}
-      onMouseLeave={(e) => {
-        if (!active) e.currentTarget.style.background = 'transparent';
-      }}
     >
+      {active && <motion.span layoutId="app-navigation-active" transition={reduced ? { duration: 0 } : { duration: 0.18 }} className="pointer-events-none absolute inset-0 -z-10 rounded-lg border-l-2 border-sidebar-primary bg-sidebar-primary/10" />}
       <item.icon 
         className="h-4 w-4 flex-shrink-0" 
-        strokeWidth={1.5}
-        style={{ color: active ? 'var(--accent-mid)' : undefined, opacity: active ? 1 : 0.4 }}
+        strokeWidth={1.75}
+        style={{ color: active ? "var(--accent-mid)" : undefined }}
       />
       {!isCollapsed && (
         <>
@@ -325,7 +318,7 @@ export function AppSidebar() {
   // Every item is permission-gated; groups with no visible items are hidden.
   const fullMenuGroups: MenuGroup[] = [
     {
-      label: "Overview",
+      label: "Home",
       items: [
         { title: "Overview", url: "/dashboard", icon: LayoutDashboard, show: true },
                 { title: "My Workspace", url: "/workspace", icon: LayoutGrid, show: isProjectLead || isProgramManager },
@@ -341,7 +334,7 @@ export function AppSidebar() {
       ],
     },
     {
-      label: "Programs",
+      label: "Programmes & projects",
       items: [
         { title: "Programs", url: "/programs-management", icon: Target, show: can.viewPrograms, badgeCount: overdueMilestones },
         { title: "Projects", url: "/projects", icon: FolderKanban, show: can.viewPrograms },
@@ -350,7 +343,7 @@ export function AppSidebar() {
       ],
     },
     {
-      label: "Tasks & Cases",
+      label: "Work",
       items: [
         { title: "Tasks", url: "/tasks", icon: CheckSquare, show: can.viewTasks },
         { title: "Cases", url: "/cases", icon: ClipboardList, show: can.viewCases },
@@ -364,7 +357,7 @@ export function AppSidebar() {
         { title: "Impact & Outcomes", url: "/me", icon: TrendingUp, show: can.viewME, badgeCount: overdueCollections },
         { title: "Logframe & ToC", url: "/me?tab=logframe", icon: Network, show: can.viewME },
         { title: "Data Quality", url: "/me/data-quality", icon: ShieldCheck, show: can.viewME },
-        { title: "Duplicates", url: "/deduplication", icon: Layers, show: can.viewBeneficiaries },
+        { title: "Duplicates", url: "/deduplication", icon: CopyCheck, show: can.viewBeneficiaries },
         { title: "Reports", url: "/me/reports", icon: FileText, show: can.viewME },
         { title: "Map view", url: "/map", icon: MapPin, show: can.viewPrograms || can.viewBeneficiaries },
         { title: "AI Assistant", url: "/ai-insights", icon: BrainCircuit, show: can.viewAI, featureFlag: 'ai_insights' },
@@ -377,8 +370,8 @@ export function AppSidebar() {
       items: [
         { title: "Donors", url: "/donors", icon: HandCoins, show: can.viewDonors },
         { title: "Sponsorship packages", url: "/sponsorship-packages", icon: Package, show: can.viewBeneficiaries },
-        { title: "Allocation Engine", url: "/funding/allocation-engine", icon: Layers, show: can.viewFinancials },
-        { title: "Donations Inbox", url: "/funding/donations-inbox", icon: HandCoins, show: can.viewFinancials },
+        { title: "Allocation Engine", url: "/funding/allocation-engine", icon: Coins, show: can.viewFinancials },
+        { title: "Donations Inbox", url: "/funding/donations-inbox", icon: Inbox, show: can.viewFinancials },
         { title: "Funding Intelligence", url: "/funding/intelligence", icon: TrendingUp, show: can.viewFinancials },
         { title: "Grant Discovery", url: "/ai/grants", icon: Sparkles, show: true },
         { title: "Financial", url: "/financial", icon: Wallet, show: can.viewFinancials },
@@ -398,11 +391,11 @@ export function AppSidebar() {
       label: "Governance",
       items: [
         { title: "Complaints", url: "/complaints", icon: MessageSquare, show: can.viewAccountability },
-        { title: "Safeguarding", url: "/safeguarding", icon: ShieldCheck, show: can.viewSafeguarding },
+        { title: "Safeguarding", url: "/safeguarding", icon: Fingerprint, show: can.viewSafeguarding },
         { title: "Whistleblower", url: "/whistleblower", icon: AlertTriangle, show: superAdmin || can.viewAccountability },
         { title: "Documents", url: "/document-management", icon: FileText, show: can.viewDocuments },
         { title: "Compliance", url: "/compliance", icon: ClipboardCheck, show: can.viewCompliance },
-        { title: "Consent Vault", url: "/governance/consent", icon: ShieldCheck, show: can.viewCompliance || can.viewBeneficiaries },
+        { title: "Consent Vault", url: "/governance/consent", icon: FileLock2, show: can.viewCompliance || can.viewBeneficiaries },
         { title: "Board Portal", url: "/board-reporting", icon: Presentation, show: can.viewBoard },
         { title: "Learning Log", url: "/lessons-learned", icon: BookOpen, show: can.viewPrograms },
       ],
@@ -461,44 +454,14 @@ export function AppSidebar() {
           </div>
         </SidebarHeader>
 
-        <SidebarContent className="px-2 pb-4 overflow-y-auto workspace-scroll">
-          {menuGroups.map((group) => {
-            const visibleItems = group.items.filter(i => i.show !== false || i.featureFlag);
-            const actualVisible = group.items.filter(i => i.show !== false);
-            if (actualVisible.length === 0 && visibleItems.length === 0) return null;
-
-            return (
-              <SidebarGroup key={group.label} className="mt-4 first:mt-2">
-                {!isCollapsed && (
-                  <SidebarGroupLabel 
-                    className="px-[10px] mb-1.5 text-[10px] font-medium uppercase"
-                    style={{ color: 'var(--sidebar-label)', letterSpacing: '0.8px' }}
-                  >
-                    {group.label}
-                  </SidebarGroupLabel>
-                )}
-                <SidebarGroupContent>
-                  <SidebarMenu className="space-y-0.5">
-                    {group.items.filter(i => i.show !== false).map((item) => {
-                      const locked = item.featureFlag ? !isFeatureEnabled(item.featureFlag) : false;
-                      return (
-                        <SidebarMenuItem key={item.title}>
-                          <MenuItem 
-                            item={item} 
-                            isCollapsed={isCollapsed} 
-                            isActive={isActive} 
-                            onClick={handleNavClick}
-                            isLocked={locked}
-                          />
-                        </SidebarMenuItem>
-                      );
-                    })}
-                  </SidebarMenu>
-                </SidebarGroupContent>
-              </SidebarGroup>
-            );
+        <SidebarContent className="px-2 pb-4 overflow-y-auto workspace-scroll" onKeyDown={navigationKeyboard}>
+          {menuGroups.map(group => {
+            const visible = group.items.filter(item => item.show !== false && item.url !== '/organization-settings');
+            const Icon = visible[0]?.icon;
+            if (!Icon) return null;
+            const renderItems = (rail: boolean) => <SidebarMenu className="space-y-0.5">{visible.map(item => <SidebarMenuItem key={item.title}><MenuItem item={item} isCollapsed={rail} isActive={isActive} onClick={handleNavClick} isLocked={item.featureFlag ? !isFeatureEnabled(item.featureFlag) : false} /></SidebarMenuItem>)}</SidebarMenu>;
+            return <NavigationGroup key={group.label} label={group.label} icon={Icon} userId={user?.id} active={visible.some(item => isActive(item.url))} collapsed={isCollapsed} single={visible.length === 1} railContent={renderItems(false)}>{renderItems(isCollapsed)}</NavigationGroup>;
           })}
-
           {/* Context-sensitive secondary nav */}
           {!isCollapsed && (contextProgram || contextProject) && (
             <SidebarGroup className="mt-4">
@@ -608,6 +571,7 @@ export function AppSidebar() {
 
         {/* User Footer */}
         <SidebarFooter className="p-3 mt-auto" style={{ borderTop: '1px solid var(--sidebar-divider)' }}>
+          {menuGroups.flatMap(group => group.items).filter(item => item.show !== false && item.url === '/organization-settings').map(item => <MenuItem key={item.title} item={item} isCollapsed={isCollapsed} isActive={isActive} onClick={handleNavClick} />)}
           {isCollapsed ? (
             <Tooltip delayDuration={0}>
               <TooltipTrigger asChild>
@@ -619,7 +583,7 @@ export function AppSidebar() {
                   onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                   aria-label="Logout"
                 >
-                  <LogOut className="h-4 w-4" strokeWidth={1.5} />
+                  <LogOut className="h-4 w-4" strokeWidth={1.75} />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="right" className="text-[12px]">
@@ -675,7 +639,7 @@ export function AppSidebar() {
                 onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; e.currentTarget.style.color = '#E05C8A'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--sidebar-text)'; }}
               >
-                <LogOut className="h-4 w-4" strokeWidth={1.5} />
+                <LogOut className="h-4 w-4" strokeWidth={1.75} />
                 <span>Logout</span>
               </button>
             </div>

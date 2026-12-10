@@ -182,11 +182,8 @@ export function WorkspaceHeader({ onCommandOpen }: WorkspaceHeaderProps) {
     <header 
       role="banner" 
       aria-label="Application header" 
-      className="h-14 flex items-center justify-between px-3 md:px-6 gap-2 md:gap-4 sticky top-0 z-40"
-      style={{ 
-        background: 'var(--brand-surface)', 
-        borderBottom: '1px solid var(--brand-border)' 
-      }}
+      className="h-14 flex items-center justify-between px-3 md:px-6 gap-2 md:gap-4 glass sticky top-0 z-sticky"
+
     >
       {/* Left Section */}
       <div className="flex items-center gap-3 min-w-0 flex-1">

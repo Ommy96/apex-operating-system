@@ -1,6 +1,6 @@
 import * as React from "react"
 import * as TabsPrimitive from "@radix-ui/react-tabs"
-import { LayoutGroup, motion } from "framer-motion"
+import { LayoutGroup, motion, useReducedMotion } from "framer-motion"
 
 import { cn } from "@/lib/utils"
 import { EASE_SPRING } from "@/lib/motion"
@@ -92,6 +92,7 @@ const TabsTrigger = React.forwardRef<
 >(({ className, children, value, ...props }, ref) => {
   const ctx = React.useContext(TabsContext)
   const active = ctx?.value !== undefined && ctx.value === value
+  const reduced = useReducedMotion()
   const innerRef = React.useRef<HTMLButtonElement | null>(null)
   const setRefs = React.useCallback(
     (node: HTMLButtonElement | null) => {
@@ -118,7 +119,7 @@ const TabsTrigger = React.forwardRef<
       ref={setRefs}
       value={value}
       className={cn(
-        "relative isolate inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-[color,background-color,box-shadow,opacity] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-foreground",
+        "relative isolate inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-[color,background-color,box-shadow,opacity] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-primary",
         className
       )}
       {...props}
@@ -126,9 +127,9 @@ const TabsTrigger = React.forwardRef<
       {active && ctx && (
         <motion.span
           aria-hidden="true"
-          layoutId={`tab-indicator-${ctx.id}`}
-          transition={EASE_SPRING}
-          className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-background shadow-sm"
+          layoutId={reduced ? undefined : `tab-indicator-${ctx.id}`}
+          transition={reduced ? { duration: 0 } : EASE_SPRING}
+          className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] border-l-2 border-primary bg-primary/10"
         />
       )}
       {children}

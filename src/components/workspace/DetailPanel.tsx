@@ -36,14 +36,14 @@ export function DetailPanel({
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 animate-fade-in"
+        className="fixed inset-0 bg-scrim/30 backdrop-blur-sm z-overlay animate-fade-in"
         onClick={onClose}
       />
 
       {/* Panel */}
       <div
         className={cn(
-          "fixed inset-y-0 right-0 w-full bg-card border-l border-border/50 shadow-xl z-50 flex flex-col animate-slide-in-right",
+          "fixed inset-y-0 right-0 w-full glass bg-popover text-popover-foreground border-l border-border/50 shadow-xl z-modal flex flex-col animate-slide-in-right",
           widthClasses[width]
         )}
       >
@@ -62,6 +62,7 @@ export function DetailPanel({
           <Button
             variant="ghost"
             size="icon"
+            aria-label="Close details"
             onClick={onClose}
             className="h-8 w-8 rounded-lg shrink-0 ml-4"
           >

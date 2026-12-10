@@ -18,6 +18,7 @@ export default {
 			}
 		},
 		extend: {
+			zIndex: { base: "var(--z-base)", sticky: "var(--z-sticky)", sidebar: "var(--z-sidebar)", dropdown: "var(--z-dropdown)", overlay: "var(--z-overlay)", modal: "var(--z-modal)", toast: "var(--z-toast)" },
 			fontFamily: {
 				sans: ['DM Sans', 'system-ui', 'sans-serif'],
 				mono: ['DM Mono', 'monospace'],
@@ -33,6 +34,7 @@ export default {
 					gap: 'hsl(var(--donor-gap))',
 					positive: 'hsl(var(--donor-positive))',
 				},
+				scrim: 'hsl(var(--scrim) / <alpha-value>)',
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',

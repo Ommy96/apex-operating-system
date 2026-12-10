@@ -4,7 +4,7 @@ import { useResolvedRecordId } from "@/hooks/useResolvedRecordId";
 import { RecordNotFound } from "@/components/RecordNotFound";
 import {
   ArrowLeft, Users, MapPin, DollarSign, Calendar, Target,
-  TrendingUp, BarChart3, Eye, Loader2, Star, UserPlus, X, FileText, Plus, Settings, Flag, CalendarClock
+  TrendingUp, BarChart3, Eye, Loader2, Star, UserPlus, X, FileText, Plus, Settings, Flag, CalendarClock, Activity, FolderKanban, ClipboardList, GanttChart
 } from "lucide-react";
 import { NarrativeReportsTab } from "@/components/projects/NarrativeReportsTab";
 import { NewActivitySheet } from "@/components/activities/NewActivitySheet";
@@ -488,14 +488,14 @@ const ProjectDashboard = () => {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
           <TabsList className="inline-flex w-max md:w-auto bg-muted/50 p-1">
-            <TabsTrigger value="overview" className="text-xs sm:text-sm">Overview</TabsTrigger>
-            <TabsTrigger value="beneficiaries" className="text-xs sm:text-sm">Beneficiaries</TabsTrigger>
-            <TabsTrigger value="activities" className="text-xs sm:text-sm">Activities</TabsTrigger>
-            <TabsTrigger value="funding" className="text-xs sm:text-sm">Funding</TabsTrigger>
-            <TabsTrigger value="me" className="text-xs sm:text-sm">M&E</TabsTrigger>
-            <TabsTrigger value="team_partners" className="text-xs sm:text-sm">Team &amp; Partners</TabsTrigger>
-            <TabsTrigger value="workplan" className="text-xs sm:text-sm">Workplan</TabsTrigger>
-            <TabsTrigger value="reports" className="text-xs sm:text-sm">Reports</TabsTrigger>
+            <TabsTrigger value="overview" className="gap-2 text-xs sm:text-sm"><BarChart3 className="h-4 w-4" strokeWidth={1.75} />Overview</TabsTrigger>
+            <TabsTrigger value="beneficiaries" className="gap-2 text-xs sm:text-sm"><Users className="h-4 w-4" strokeWidth={1.75} />Beneficiaries</TabsTrigger>
+            <TabsTrigger value="activities" className="gap-2 text-xs sm:text-sm"><Activity className="h-4 w-4" strokeWidth={1.75} />Activities</TabsTrigger>
+            <TabsTrigger value="funding" className="gap-2 text-xs sm:text-sm"><DollarSign className="h-4 w-4" strokeWidth={1.75} />Funding</TabsTrigger>
+            <TabsTrigger value="me" className="gap-2 text-xs sm:text-sm"><Target className="h-4 w-4" strokeWidth={1.75} />M&E</TabsTrigger>
+            <TabsTrigger value="team_partners" className="gap-2 text-xs sm:text-sm"><FolderKanban className="h-4 w-4" strokeWidth={1.75} />Team &amp; Partners</TabsTrigger>
+            <TabsTrigger value="workplan" className="gap-2 text-xs sm:text-sm"><GanttChart className="h-4 w-4" strokeWidth={1.75} />Workplan</TabsTrigger>
+            <TabsTrigger value="reports" className="gap-2 text-xs sm:text-sm"><FileText className="h-4 w-4" strokeWidth={1.75} />Reports</TabsTrigger>
           </TabsList>
         </div>
 

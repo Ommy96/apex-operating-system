@@ -8,7 +8,7 @@ import {
   Heart, Users, FileText, Download, GraduationCap, MapPin,
   Calendar, LogOut, User, ChevronRight, School, Building2,
   BookOpen, TrendingUp, Eye, ArrowLeft, ShieldAlert, Wallet, Sparkles,
-  Search, X, RefreshCw,
+  Search, X, RefreshCw, LayoutDashboard, FolderHeart, BookHeart, FolderOpen,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -240,7 +240,7 @@ export default function DonorPortal() {
   return (
     <div className="donor-theme min-h-screen bg-background">
       {/* Header */}
-      <header className="donor-topbar sticky top-0 z-50 border-b border-border">
+      <header className="donor-topbar sticky top-0 z-sticky border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 rounded-lg bg-primary flex items-center justify-center">
@@ -260,13 +260,13 @@ export default function DonorPortal() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         <Tabs value={tab} onValueChange={setTab} className="space-y-6">
           <div className="overflow-x-auto no-scrollbar"><TabsList className="flex h-auto w-max min-w-full flex-nowrap justify-start gap-1 bg-muted/50">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            {access?.children && <TabsTrigger value="beneficiaries">Children</TabsTrigger>}
-            <TabsTrigger value="programmes">Programmes</TabsTrigger>
-            {access?.money && <TabsTrigger value="money">Money</TabsTrigger>}
-            {(access?.impact || access?.children) && <TabsTrigger value="stories">Stories &amp; updates</TabsTrigger>}
-            <TabsTrigger value="reports">Reports</TabsTrigger>
-            <TabsTrigger value="documents">Documents</TabsTrigger>
+            <TabsTrigger value="overview"><LayoutDashboard className="mr-2 h-4 w-4 shrink-0" strokeWidth={1.75} />Overview</TabsTrigger>
+            {access?.children && <TabsTrigger value="beneficiaries"><Users className="mr-2 h-4 w-4 shrink-0" strokeWidth={1.75} />Children</TabsTrigger>}
+            <TabsTrigger value="programmes"><FolderHeart className="mr-2 h-4 w-4 shrink-0" strokeWidth={1.75} />Programmes</TabsTrigger>
+            {access?.money && <TabsTrigger value="money"><Wallet className="mr-2 h-4 w-4 shrink-0" strokeWidth={1.75} />Money</TabsTrigger>}
+            {(access?.impact || access?.children) && <TabsTrigger value="stories"><BookHeart className="mr-2 h-4 w-4 shrink-0" strokeWidth={1.75} />Stories &amp; updates</TabsTrigger>}
+            <TabsTrigger value="reports"><FileText className="mr-2 h-4 w-4 shrink-0" strokeWidth={1.75} />Reports</TabsTrigger>
+            <TabsTrigger value="documents"><FolderOpen className="mr-2 h-4 w-4 shrink-0" strokeWidth={1.75} />Documents</TabsTrigger>
           </TabsList></div>
           <div className="flex flex-wrap items-center gap-2" aria-label="Reporting period">{Object.entries({[LANDING_PERIOD.YEAR]:'This year',[LANDING_PERIOD.TERM]:'This term',[LANDING_PERIOD.ALL]:'All time'}).map(([key,label]) => <Button key={key} size="sm" variant={period===key ? 'default':'outline'} disabled={key===LANDING_PERIOD.TERM && !landing.dates.termAvailable} onClick={() => setParams(prev => { const p=new URLSearchParams(prev); p.set('period',key); return p; })}>{label}</Button>)}</div>
           <TabsContent value="overview"><InstitutionDashboard period={period} onSelectChild={id => { setTab(LANDING_TAB.CHILDREN); void handleViewBeneficiary(id); }} onNavigate={(next,programmeId,options) => { if (programmeId) setProgrammeFilter(programmeId); setParams(prev => { const p=new URLSearchParams(prev); p.set('tab',canonicalDonorTab(next)); p.delete('programme'); p.delete('since'); p.delete('focus'); p.delete('filter'); if (programmeId && canonicalDonorTab(next)===LANDING_TAB.PROGRAMMES) p.set('programme',programmeId); if(options?.filter) p.set('filter',options.filter); if(options?.since) p.set('since',options.since); if(options?.focus) p.set('focus',options.focus); return p; }); }} /></TabsContent>

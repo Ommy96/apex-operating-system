@@ -1,3 +1,5 @@
+import { PageHeroHeader } from "@/components/PageHeroHeader";
+import { FoldSection } from "@/components/FoldSection";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -178,25 +180,7 @@ export default function StaffWorkspace() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-7xl mx-auto">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm text-muted-foreground">Staff portal</p>
-          <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">
-            My Workspace
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Your assigned {beneficiaries.length === 1 ? "person" : "people"} and today's work
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={() => navigate("/field-mode")}>
-            Field Mode
-          </Button>
-          <Button onClick={() => setVisitOpen(true)} disabled={beneficiaries.length === 0}>
-            <MapPin className="h-4 w-4 mr-2" /> Record visit
-          </Button>
-        </div>
-      </header>
+      <PageHeroHeader title="My workspace" description={`Your assigned ${beneficiaries.length === 1 ? 'person' : 'people'} and today's work`} primaryAction={<Button onClick={() => setVisitOpen(true)} disabled={beneficiaries.length === 0}><MapPin className="h-4 w-4" />Record visit</Button>} actions={<Button variant="outline" onClick={() => navigate('/field-mode')}>Field mode</Button>} />
 
       <ScopedWorkspaceOverview onRecordVisit={() => setVisitOpen(true)} />
 
@@ -282,14 +266,7 @@ export default function StaffWorkspace() {
             </CardContent>
           </Card>
 
-          {/* Recent field logs */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                <ClipboardList className="h-4 w-4" /> My recent field logs
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
+          <FoldSection id="recent-field-logs" title="My recent field logs" icon={ClipboardList} summary={`${fieldLogs.length} records`}>
               {logsLoading ? (
                 <Skeleton className="h-5 w-2/3" />
               ) : fieldLogs.length === 0 ? (
@@ -306,8 +283,7 @@ export default function StaffWorkspace() {
                   ))}
                 </ul>
               )}
-            </CardContent>
-          </Card>
+          </FoldSection>
         </div>
       </div>
 

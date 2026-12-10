@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
@@ -6,7 +7,7 @@ import {
   TrendingUp, CreditCard, Plug, Brain, Search, ChevronRight,
   Shield, Lock, Bell, Globe, GitBranch, Target, ClipboardList,
   DollarSign, Settings, FileCheck, UserCheck, LayoutDashboard,
-  Key, Webhook, GraduationCap, Heart, Palette, UserCog,
+  Key, Webhook, FolderOpen, BadgeCheck, GraduationCap, Heart, Palette, UserCog,
 } from 'lucide-react';
 import { usePermissions } from '@/hooks/usePermissions';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -43,8 +44,8 @@ const settingsSections: SettingsSection[] = [
   // Compliance
   { id: 'comp-data', label: 'Data Protection', icon: FileCheck, description: 'Consent, retention, GDPR', category: 'Compliance' },
   { id: 'comp-audit', label: 'Audit Settings', icon: FileText, description: 'Log retention, export permissions', category: 'Compliance' },
-  { id: 'comp-docs', label: 'Document Management', icon: FileText, description: 'Folder rules, version control', category: 'Compliance' },
-  { id: 'comp-certs', label: 'Compliance Documents', icon: FileCheck, description: 'KRA, NGO Board, PBO certificates', category: 'Compliance' },
+  { id: 'comp-docs', label: 'Document Management', icon: FolderOpen, description: 'Folder rules, version control', category: 'Compliance' },
+  { id: 'comp-certs', label: 'Compliance Documents', icon: BadgeCheck, description: 'KRA, NGO Board, PBO certificates', category: 'Compliance' },
   // Partners & Volunteers
   { id: 'partner-access', label: 'Partner Access', icon: Handshake, description: 'Data sharing scope, visibility', category: 'Partners & Volunteers' },
   { id: 'volunteer-settings', label: 'Volunteer Settings', icon: UserCheck, description: 'Onboarding, roles, tracking', category: 'Partners & Volunteers' },
@@ -121,37 +122,38 @@ export function SettingsSidebar({ activeSection, onSectionChange }: SettingsSide
             const items = filteredSections.filter(s => s.category === category);
             return (
               <div key={category}>
-                <div className="flex items-center gap-2 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <div className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-muted-foreground">
                   <CategoryIcon className="h-3.5 w-3.5" />
                   {category}
                 </div>
                 <div className="space-y-0.5">
                   {items.map(item => (
-                    <button
+                    <Button
+                      variant="ghost"
                       key={item.id}
                       onClick={() => onSectionChange(item.id)}
                       className={cn(
-                        "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-150 group text-left",
+                        "h-auto w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-150 group text-left",
                         activeSection === item.id
-                          ? "bg-primary text-primary-foreground shadow-sm"
+                          ? "border-l-2 border-primary bg-primary/10 text-primary"
                           : "text-foreground/80 hover:bg-muted/60"
                       )}
                     >
                       <item.icon className={cn(
                         "h-4 w-4 shrink-0",
-                        activeSection === item.id ? "text-primary-foreground" : "text-muted-foreground group-hover:text-foreground"
-                      )} />
+                        activeSection === item.id ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                      )} strokeWidth={1.75} />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-medium text-[13px]">{item.label}</p>
+                        <p className="truncate font-medium text-[13px] text-inherit">{item.label}</p>
                         {activeSection !== item.id && (
                           <p className="truncate text-[11px] text-muted-foreground">{item.description}</p>
                         )}
                       </div>
                       <ChevronRight className={cn(
                         "h-3.5 w-3.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity",
-                        activeSection === item.id && "opacity-100 text-primary-foreground"
+                        activeSection === item.id && "opacity-100 text-primary"
                       )} />
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>

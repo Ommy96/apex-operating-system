@@ -1,3 +1,4 @@
+import { confirmSuccess } from "@/lib/confirmSuccess";
 import { useState, useEffect } from 'react';
 import { Plus, FolderKanban, X, Check, Heart, DollarSign, Trash2, ChevronsUpDown, Pencil, ChevronDown, ChevronUp, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -314,7 +315,7 @@ export const BeneficiaryEnrollmentForm = ({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['beneficiary-donors'] });
       queryClient.invalidateQueries({ queryKey: ['existing-donor-names'] });
-      toast.success('Donation recorded');
+      confirmSuccess({ title: 'Recorded', detail: `${donationAmount || 'Contribution'} recorded for this beneficiary` });
       resetDonationForm();
     },
     onError: (error) => toast.error('Failed: ' + error.message),
@@ -1002,8 +1003,8 @@ export const BeneficiaryEnrollmentForm = ({
               </Button>
               <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={resetDonationForm}>Cancel</Button>
-              <Button type="submit" disabled={!donorName.trim() || addDonationMutation.isPending}>
-                {addDonationMutation.isPending ? 'Saving...' : 'Record Donation'}
+              <Button type="submit" loading={addDonationMutation.isPending} disabled={!donorName.trim() || addDonationMutation.isPending}>
+                <DollarSign className="h-4 w-4" />Record donation
               </Button>
               </div>
             </div>
