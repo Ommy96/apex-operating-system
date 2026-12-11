@@ -102,3 +102,11 @@
 - [x] Replace duplicate/empty panels with Needs you, at most four health tiles, programme table, demographics, folded upcoming/activity and setup checklist.
 - [x] 288 tests pass; desktop/mobile/dark shared-section fixtures pass; acceptance a–i recorded in dashboard verification report.
 - [ ] Real H2HO/Umazi/non-admin checks and live publishing — external backend cannot mint a verification session; no publish requested.
+
+## Login redirect, deploy recovery, logo and polish fixes
+- [~] Resolve organisation data for the authenticated user, preserve membership fallback, and add safe error/retry routing; server functions now use auth.uid().
+- [ ] Add guarded lazy-route recovery, build version detection and unsaved-work protection.
+- [ ] Apply the official double-chevron branding, correct PWA icons and unify authentication screens.
+- [~] Polish dashboard attention counts, tiles, funding bars and role badge; consent sources and sponsorship change diagnosed without changing records.
+- [ ] Replace sample white-label tenants with real organisations and balance landing headings.
+- [ ] Run regression/browser checks and record acceptance a–i; live owner/staff/new-user/Google/Umazi checks depend on unavailable test sessions.

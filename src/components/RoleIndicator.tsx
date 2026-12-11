@@ -24,7 +24,7 @@ export function RoleIndicator() {
   };
 
   const getRoleVariant = () => {
-    if (isAdmin) return 'destructive';
+    if (isAdmin) return 'secondary';
     if (isManagement) return 'default';
     return 'secondary';
   };

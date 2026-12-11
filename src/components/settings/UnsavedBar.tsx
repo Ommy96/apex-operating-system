@@ -1,5 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
+import { useEffect } from 'react';
+import { setUnsavedChanges } from '@/lib/unsavedChanges';
 
 interface Props {
   isDirty: boolean;
@@ -14,6 +16,10 @@ interface Props {
  * indicator + Save / Discard buttons.
  */
 export function UnsavedBar({ isDirty, isSaving, onSave, onReset, disabled }: Props) {
+  useEffect(() => {
+    setUnsavedChanges('settings-form', isDirty);
+    return () => setUnsavedChanges('settings-form', false);
+  }, [isDirty]);
   return (
     <div className="flex items-center justify-end gap-3">
       {isDirty && (

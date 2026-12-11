@@ -4,6 +4,8 @@ import type { User } from '@supabase/supabase-js';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { completePendingAuth } from '@/lib/completePendingAuth';
+import { useOrganization } from '@/hooks/useOrganization';
+import { AuthShell } from '@/components/auth/AuthShell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -13,6 +15,7 @@ type State = 'working' | 'confirmed' | 'error' | 'slug';
 
 export default function AuthConfirm() {
   const [params] = useSearchParams();
+  const { refreshOrganization } = useOrganization();
   const [state, setState] = useState<State>('working');
   const [message, setMessage] = useState('');
   const [slug, setSlug] = useState('');
@@ -45,6 +48,7 @@ export default function AuthConfirm() {
       sessionUser.current = user;
       setSlug(user.user_metadata.pending_organization?.slug || '');
       await completePendingAuth(user, params.get('invite'));
+      await refreshOrganization();
       if (!cancelled) setState('confirmed');
     }).catch(error => {
       if (cancelled) return;
@@ -54,7 +58,7 @@ export default function AuthConfirm() {
       setState(text.includes('slug_taken') ? 'slug' : 'error');
     });
     return () => { cancelled = true; };
-  }, [params]);
+  }, [params, refreshOrganization]);
 
   const chooseSlug = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -62,6 +66,7 @@ export default function AuthConfirm() {
     setState('working');
     try {
       await completePendingAuth(sessionUser.current, params.get('invite'), slug);
+      await refreshOrganization();
       setState('confirmed');
     } catch (error) {
       const text = (error as Error).message;
@@ -72,27 +77,27 @@ export default function AuthConfirm() {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-background px-4">
-      <div className="w-full max-w-md border rounded-lg bg-card p-8 text-center shadow-sm">
+    <AuthShell showAccent={false} accent={{ key: 'confirm', headline: '', body: '' }}>
+      <div className="mx-auto w-full max-w-md text-center text-[var(--auth-text)]">
         {state === 'working' && <><Skeleton className="mx-auto h-10 w-10 rounded-full" />
           <h1 className="mt-4 text-xl font-semibold">Completing your account…</h1></>}
-        {state === 'confirmed' && <><CheckCircle2 className="mx-auto h-10 w-10 text-primary" />
+        {state === 'confirmed' && <><CheckCircle2 className="mx-auto h-10 w-10 text-[var(--auth-teal-lt)]" />
           <h1 className="mt-4 text-xl font-semibold">Account ready</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Your email is verified and any pending registration or invitation is complete.</p>
+          <p className="mt-2 text-sm text-[var(--auth-muted)]">Your email is verified and any pending registration or invitation is complete.</p>
           <Button asChild className="mt-6 w-full"><Link to="/dashboard">Open workspace</Link></Button></>}
         {state === 'slug' && <form onSubmit={chooseSlug} className="space-y-4 text-left">
           <h1 className="text-xl font-semibold">Choose another organisation URL</h1>
-          <p className="text-sm text-muted-foreground">That URL is already taken. Your other details are saved.</p>
+          <p className="text-sm text-[var(--auth-muted)]">That URL is already taken. Your other details are saved.</p>
           <label htmlFor="new-org-slug" className="block text-sm font-medium">Organisation URL</label>
           <Input id="new-org-slug" value={slug} onChange={event => setSlug(event.target.value.toLowerCase())}
             pattern="[a-z0-9-]{3,}" required minLength={3} />
           <Button type="submit" className="w-full">Finish registration</Button>
         </form>}
-        {state === 'error' && <><AlertCircle className="mx-auto h-10 w-10 text-destructive" />
+        {state === 'error' && <><AlertCircle className="mx-auto h-10 w-10 text-[var(--auth-danger)]" />
           <h1 className="mt-4 text-xl font-semibold">Account completion failed</h1>
-          <p className="mt-2 text-sm text-muted-foreground">{message}</p>
+          <p className="mt-2 text-sm text-[var(--auth-muted)]">{message}</p>
           <Button asChild variant="outline" className="mt-6 w-full"><Link to="/auth">Back to sign in</Link></Button></>}
       </div>
-    </main>
+    </AuthShell>
   );
 }

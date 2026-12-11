@@ -1,5 +1,5 @@
 import { logger } from "@/lib/logger";
-import { useState, useEffect, useCallback, createContext, useContext, ReactNode } from 'react';
+import { useState, useEffect, useCallback, createContext, useContext, ReactNode, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 import { toast } from 'sonner';
@@ -26,140 +26,123 @@ export const OrganizationProvider = ({ children }: { children: ReactNode }) => {
   const { user, loading: authLoading } = useAuth();
   const [currentOrganization, setCurrentOrganization] = useState<Organization | null>(null);
   const [userOrganizations, setUserOrganizations] = useState<Organization[]>([]);
-  // Start as loading only if auth is still loading OR user exists (will fetch org data)
-  const [isLoading, setIsLoading] = useState(true);
+  const [resolvedForUserId, setResolvedForUserId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const requestSequence = useRef(0);
 
-  const fetchUserOrganizations = useCallback(async () => {
-    if (!user?.id) {
-      setUserOrganizations([]);
-      return;
-    }
+  const fetchUserOrganizations = useCallback(async (userId: string): Promise<Organization[]> => {
+    const { data, error: fetchError } = await supabase
+      .from('organization_members')
+      .select(`
+        organization_id,
+        role,
+        organizations!inner (
+          id,
+          name,
+          slug
+        )
+      `)
+      .eq('user_id', userId)
+      .order('created_at', { ascending: true });
 
-    try {
-      const { data, error: fetchError } = await supabase
-        .from('organization_members')
-        .select(`
-          organization_id,
-          role,
-          organizations!inner (
-            id,
-            name,
-            slug
-          )
-        `)
-        .eq('user_id', user.id);
+    if (fetchError) throw fetchError;
+    return (data ?? []).map((item: any) => ({
+      organization_id: item.organization_id,
+      organization_name: item.organizations.name,
+      organization_slug: item.organizations.slug,
+      user_role: item.role,
+    }));
+  }, []);
 
-      if (fetchError) {
-        logger.error('Error fetching user organizations:', fetchError);
-        return;
-      }
-
-      if (data) {
-        const orgs: Organization[] = data.map((item: any) => ({
-          organization_id: item.organization_id,
-          organization_name: item.organizations.name,
-          organization_slug: item.organizations.slug,
-          user_role: item.role,
-        }));
-        setUserOrganizations(orgs);
-      }
-    } catch (err) {
-      logger.error('Error in fetchUserOrganizations:', err);
-    }
+  const fetchCurrentOrganization = useCallback(async (): Promise<Organization | null> => {
+    const { data, error: fetchError } = await supabase
+      .rpc('get_user_current_organization', { _user_id: user?.id ?? null });
+    if (fetchError) throw fetchError;
+    return data?.[0] ?? null;
   }, [user?.id]);
 
-  const fetchCurrentOrganization = useCallback(async () => {
-    if (!user?.id) {
+  const refreshOrganization = useCallback(async () => {
+    const userId = user?.id;
+    const request = ++requestSequence.current;
+    if (!userId) {
       setCurrentOrganization(null);
-      setIsLoading(false);
+      setUserOrganizations([]);
+      setResolvedForUserId(null);
+      setError(null);
       return;
     }
 
+    // This also makes a manual Retry a loading state, preventing a premature redirect.
+    setResolvedForUserId(null);
+    setError(null);
     try {
-      setIsLoading(true);
-      setError(null);
+      // allSettled ensures resolution is recorded only after BOTH reads have finished.
+      const [currentResult, membershipsResult] = await Promise.allSettled([
+        fetchCurrentOrganization(),
+        fetchUserOrganizations(userId),
+      ]);
+      if (request !== requestSequence.current) return;
+      if (currentResult.status === 'rejected') throw currentResult.reason;
+      if (membershipsResult.status === 'rejected') throw membershipsResult.reason;
 
-      const { data, error: fetchError } = await supabase
-        .rpc('get_user_current_organization', { _user_id: user.id });
-
-      if (fetchError) {
-        logger.error('Error fetching organization:', fetchError);
-        setError(fetchError.message);
-        return;
+      const memberships = membershipsResult.value;
+      let current = currentResult.value;
+      if (!current && memberships.length > 0) {
+        const { data, error: switchError } = await supabase.rpc('switch_user_organization', {
+          _user_id: userId,
+          _org_id: memberships[0].organization_id,
+        });
+        if (switchError) throw switchError;
+        if (!data) throw new Error('Your organisation membership could not be selected. Please retry.');
+        current = memberships[0];
       }
-
-      if (data && data.length > 0) {
-        setCurrentOrganization(data[0]);
-      } else {
-        setCurrentOrganization(null);
-      }
+      if (request !== requestSequence.current) return;
+      setUserOrganizations(memberships);
+      setCurrentOrganization(current);
+      setResolvedForUserId(userId);
     } catch (err) {
-      logger.error('Error in fetchCurrentOrganization:', err);
-      setError('Failed to fetch organization');
-    } finally {
-      setIsLoading(false);
+      if (request !== requestSequence.current) return;
+      const message = (err as { message?: string })?.message || 'Failed to fetch organisation';
+      logger.error('Error loading organisation:', err);
+      setCurrentOrganization(null);
+      setUserOrganizations([]);
+      setError(message);
+      setResolvedForUserId(userId);
+      toast.error(`We couldn't load your organisation: ${message}`);
     }
-  }, [user?.id]);
+  }, [user?.id, fetchCurrentOrganization, fetchUserOrganizations]);
 
   const switchOrganization = useCallback(async (orgId: string): Promise<boolean> => {
     if (!user?.id) {
       toast.error('You must be logged in to switch organizations');
       return false;
     }
-
     try {
-      const { data, error: switchError } = await supabase
-        .rpc('switch_user_organization', { 
-          _user_id: user.id, 
-          _org_id: orgId 
-        });
-
-      if (switchError) {
-        logger.error('Error switching organization:', switchError);
-        toast.error('Failed to switch organization');
-        return false;
-      }
-
-      if (data) {
-        await fetchCurrentOrganization();
-        toast.success('Organization switched successfully');
-        // Force page reload to refresh all data with new org context
-        window.location.reload();
-        return true;
-      } else {
+      const { data, error: switchError } = await supabase.rpc('switch_user_organization', {
+        _user_id: user.id,
+        _org_id: orgId,
+      });
+      if (switchError) throw switchError;
+      if (!data) {
         toast.error('You do not have access to this organization');
         return false;
       }
+      await refreshOrganization();
+      toast.success('Organization switched successfully');
+      return true;
     } catch (err) {
-      logger.error('Error in switchOrganization:', err);
-      toast.error('Failed to switch organization');
+      logger.error('Error switching organization:', err);
+      toast.error(`Failed to switch organization: ${(err as { message?: string })?.message ?? 'unknown error'}`);
       return false;
     }
-  }, [user?.id, fetchCurrentOrganization]);
-
-  const refreshOrganization = useCallback(async () => {
-    await Promise.all([fetchCurrentOrganization(), fetchUserOrganizations()]);
-  }, [fetchCurrentOrganization, fetchUserOrganizations]);
+  }, [user?.id, refreshOrganization]);
 
   useEffect(() => {
-    // Don't fetch until auth has finished loading
-    if (authLoading) {
-      return;
-    }
-    
-    // If no user, clear org state and stop loading
-    if (!user?.id) {
-      setCurrentOrganization(null);
-      setUserOrganizations([]);
-      setIsLoading(false);
-      return;
-    }
-    
-    // User exists, fetch organization data
-    fetchCurrentOrganization();
-    fetchUserOrganizations();
-  }, [authLoading, user?.id, fetchCurrentOrganization, fetchUserOrganizations]);
+    if (authLoading) return;
+    void refreshOrganization();
+  }, [authLoading, user?.id, refreshOrganization]);
+
+  const isLoading = authLoading || (!!user && resolvedForUserId !== user.id);
 
   return (
     <OrganizationContext.Provider

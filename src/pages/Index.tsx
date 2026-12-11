@@ -156,7 +156,7 @@ const Index = () => {
               <ApexLogo variant="mark" />
               <div>
                 <h1
-                  className="text-xl font-semibold text-white tracking-tight"
+                  className="text-xl font-semibold text-white text-balance tracking-tight"
                   style={{ letterSpacing: "-0.3px" }}
                 >
                   {PRODUCT_NAME}
@@ -220,11 +220,10 @@ const Index = () => {
                 Universal · Multi-tenant · Offline-capable · AI-assisted
               </div>
               <h1
-                className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-white mb-5 leading-[1.05]"
+                className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-white mb-5 leading-[1.05] text-balance"
                 style={{ letterSpacing: "-1.2px" }}
               >
-                The operating system for
-                <br />
+                The operating system for{' '}
                 <span style={{ color: "var(--accent-mid)" }}>mission-driven organizations.</span>
               </h1>
               <p
@@ -287,7 +286,7 @@ const Index = () => {
               <p className="text-[13px] uppercase tracking-widest mb-3" style={{ color: "var(--accent-mid)" }}>
                 The problem
               </p>
-              <h2 className="text-3xl sm:text-4xl font-semibold text-white leading-tight" style={{ letterSpacing: "-0.6px" }}>
+              <h2 className="text-3xl sm:text-4xl font-semibold text-white text-balance leading-tight" style={{ letterSpacing: "-0.6px" }}>
                 Impact organizations are running on disconnected tools.
               </h2>
             </div>
@@ -320,7 +319,7 @@ const Index = () => {
               <p className="text-[13px] uppercase tracking-widest mb-3" style={{ color: "var(--accent-mid)" }}>
                 Why ApexOS
               </p>
-              <h2 className="text-3xl sm:text-4xl font-semibold text-white leading-tight" style={{ letterSpacing: "-0.6px" }}>
+              <h2 className="text-3xl sm:text-4xl font-semibold text-white text-balance leading-tight" style={{ letterSpacing: "-0.6px" }}>
                 Three things no generic PM tool will give you.
               </h2>
             </div>
@@ -360,7 +359,7 @@ const Index = () => {
               <p className="text-[13px] uppercase tracking-widest mb-3" style={{ color: "var(--accent-mid)" }}>
                 Inside the product
               </p>
-              <h2 className="text-3xl sm:text-4xl font-semibold text-white leading-tight" style={{ letterSpacing: "-0.6px" }}>
+              <h2 className="text-3xl sm:text-4xl font-semibold text-white text-balance leading-tight" style={{ letterSpacing: "-0.6px" }}>
                 Real UI. Real data models. Not a marketing mockup.
               </h2>
             </div>
@@ -405,7 +404,7 @@ const Index = () => {
               <p className="text-[13px] uppercase tracking-widest mb-3" style={{ color: "var(--accent-mid)" }}>
                 Who it's for
               </p>
-              <h2 className="text-3xl sm:text-4xl font-semibold text-white leading-tight" style={{ letterSpacing: "-0.6px" }}>
+              <h2 className="text-3xl sm:text-4xl font-semibold text-white text-balance leading-tight" style={{ letterSpacing: "-0.6px" }}>
                 One platform, every kind of mission-driven organization.
               </h2>
             </div>
@@ -434,7 +433,7 @@ const Index = () => {
               <p className="text-[13px] uppercase tracking-widest mb-3" style={{ color: "var(--accent-mid)" }}>
                 Pricing
               </p>
-              <h2 className="text-3xl sm:text-4xl font-semibold text-white leading-tight" style={{ letterSpacing: "-0.6px" }}>
+              <h2 className="text-3xl sm:text-4xl font-semibold text-white text-balance leading-tight" style={{ letterSpacing: "-0.6px" }}>
                 Start with a free pilot. Grow when you're ready.
               </h2>
               <p className="mt-4" style={{ color: "rgba(255,255,255,0.55)" }}>
@@ -466,7 +465,7 @@ const Index = () => {
                     )}
                   </div>
                   <div className="flex items-baseline gap-2 mb-1">
-                    <span className="text-3xl font-semibold text-white">{tier.price}</span>
+                    <span className="text-3xl font-semibold text-white text-balance">{tier.price}</span>
                   </div>
                   <p className="text-[12.5px] mb-4" style={{ color: "rgba(255,255,255,0.5)" }}>
                     {tier.period}
@@ -510,7 +509,7 @@ const Index = () => {
           }}
         >
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-3xl sm:text-4xl font-semibold text-white mb-4" style={{ letterSpacing: "-0.6px" }}>
+            <h2 className="text-3xl sm:text-4xl font-semibold text-white text-balance mb-4" style={{ letterSpacing: "-0.6px" }}>
               Ready to run your programs on one operating system?
             </h2>
             <p className="mb-8 max-w-xl mx-auto" style={{ color: "rgba(255,255,255,0.6)" }}>

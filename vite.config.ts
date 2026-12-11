@@ -3,6 +3,27 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
+import { createHash } from "node:crypto";
+import type { Plugin } from "vite";
+
+function versionManifest(): Plugin {
+  return {
+    name: 'apexos-version-manifest',
+    generateBundle(_options, bundle) {
+      const hash = createHash('sha256');
+      for (const fileName of Object.keys(bundle).sort()) {
+        const output = bundle[fileName];
+        hash.update(fileName);
+        hash.update(output.type === 'asset' ? output.source : output.code);
+      }
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: JSON.stringify({ version: hash.digest('hex').slice(0, 16) }),
+      });
+    },
+  };
+}
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -12,6 +33,7 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
+    versionManifest(),
     mode === 'development' && componentTagger(),
     VitePWA({
       registerType: 'autoUpdate',

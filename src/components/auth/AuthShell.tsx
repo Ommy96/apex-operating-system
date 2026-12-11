@@ -23,6 +23,10 @@ interface AuthShellProps {
   accentSide?: "left" | "right";
   /** Hide the accent panel entirely (e.g. invitation screen). */
   showAccent?: boolean;
+  /** Larger mobile-centred lockup used by sign-in. */
+  largeLogo?: boolean;
+  /** Product tagline is limited to sign-in; other auth screens omit it. */
+  showTagline?: boolean;
 }
 
 function useWide(query = "(min-width: 900px)") {
@@ -83,6 +87,8 @@ export function AuthShell({
   accent,
   accentSide = "right",
   showAccent = true,
+  largeLogo = false,
+  showTagline = false,
 }: AuthShellProps) {
   const wide = useWide();
   const reduced = useReducedMotion();
@@ -160,12 +166,15 @@ export function AuthShell({
 
       <div className="relative z-10 mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[1080px] flex-col">
         {/* Brand lockup */}
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-          <Link to="/" className="inline-flex w-fit flex-col gap-1">
-            <ApexLogo wordmarkClassName="text-[var(--auth-text)] text-lg" />
-            <span className="pl-9 text-xs tracking-wide text-[var(--auth-muted)]">
+        <div className={cn("mb-6 flex flex-wrap items-start justify-between gap-3", largeLogo && "flex-col items-center sm:flex-row sm:items-start")}>
+          <Link to="/" className={cn("inline-flex w-fit flex-col gap-1", largeLogo && "items-center sm:items-start")}>
+            <ApexLogo
+              className={largeLogo ? "[&_svg]:h-9 [&_svg]:w-9" : undefined}
+              wordmarkClassName={cn("text-[var(--auth-text)]", largeLogo ? "text-[22px]" : "text-lg")}
+            />
+            {showTagline && <span className={cn("text-xs tracking-wide text-[var(--auth-muted)]", largeLogo ? "pl-0 sm:pl-11" : "pl-9")}>
               {PRODUCT_TAGLINE}
-            </span>
+            </span>}
           </Link>
           <Link
             to="/"

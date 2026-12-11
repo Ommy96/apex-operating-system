@@ -1,4 +1,5 @@
-import { lazy, Suspense, useMemo } from "react";
+import { Suspense, useMemo } from "react";
+import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { Link, useSearchParams } from "react-router-dom";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -7,11 +8,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Activity, Target, Calendar, ClipboardList, FileText } from "lucide-react";
 import { usePermissions } from "@/hooks/usePermissions";
 
-const IndicatorManagement = lazy(() => import("./IndicatorManagement"));
-const MECalendar = lazy(() => import("./MECalendar"));
-const FormBuilderList = lazy(() => import("./FormBuilderList"));
-const CaseManagement = lazy(() => import("./CaseManagement"));
-const ReportAssembly = lazy(() => import("./ReportAssembly"));
+const IndicatorManagement = lazyWithRetry(() => import("./IndicatorManagement"));
+const MECalendar = lazyWithRetry(() => import("./MECalendar"));
+const FormBuilderList = lazyWithRetry(() => import("./FormBuilderList"));
+const CaseManagement = lazyWithRetry(() => import("./CaseManagement"));
+const ReportAssembly = lazyWithRetry(() => import("./ReportAssembly"));
 
 const VALID_TABS = [
   "overview",

@@ -2,6 +2,7 @@ import { logger } from "@/lib/logger";
 import { useState, useEffect, useMemo } from "react";
 import { Navigate, useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { useOrganization } from "@/hooks/useOrganization";
 import { supabase } from "@/integrations/supabase/client";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Mail, Lock, User, ArrowLeft, CheckCircle2, AlertCircle, Building2 } from "lucide-react";
@@ -46,6 +47,7 @@ function humanAuthError(message?: string): string {
 
 export default function Auth() {
   const { user, signIn, loading } = useAuth();
+  const { refreshOrganization } = useOrganization();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const inviteToken = searchParams.get("invite");
@@ -58,7 +60,7 @@ export default function Auth() {
   // ── Sign in ────────────────────────────────────────────────────────────
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [remember, setRemember] = useState(true);
+  const [remember, setRemember] = useState(false);
   const [signInErrors, setSignInErrors] = useState<Record<string, string>>({});
   const [signInBusy, setSignInBusy] = useState(false);
   const [needsConfirm, setNeedsConfirm] = useState(false);
@@ -136,7 +138,6 @@ export default function Auth() {
       };
     return {
       key: "signup-cta",
-      pill: PRODUCT_NAME.toUpperCase(),
       headline: `New to ${PRODUCT_NAME}?`,
       body: "Create your organisation account and start managing your programmes in minutes.",
       ctaLabel: "Create account",
@@ -203,6 +204,7 @@ export default function Auth() {
         if (sessionError) throw sessionError;
         if (!data.session) throw new Error('Sign-in did not create a session.');
         await completePendingAuth(data.session.user, inviteToken);
+        await refreshOrganization();
         navigate('/dashboard');
       } catch (completionError) {
         const message = (completionError as Error).message;
@@ -312,6 +314,7 @@ export default function Auth() {
       if (!authData.user || !authData.user.identities?.length) throw new Error('That email is already registered. Sign in to accept this invitation.');
       if (authData.session) {
         await completePendingAuth(authData.user, inviteToken);
+        await refreshOrganization();
         navigate('/dashboard');
       } else {
         toast.success('Check your email to confirm and accept the invitation.');
@@ -330,6 +333,8 @@ export default function Auth() {
   if (inviteToken && mode !== "signin") {
     return (
       <AuthShell
+        largeLogo
+        showTagline
         showAccent={false}
         accent={{ key: "invite", headline: "", body: "" }}
       >
@@ -441,7 +446,7 @@ export default function Auth() {
   const panelTransition = { duration: reduced ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] as const };
 
   return (
-    <AuthShell accent={accent} accentSide={mode === "signup" ? "left" : "right"}>
+    <AuthShell largeLogo showTagline accent={accent} accentSide={mode === "signup" ? "left" : "right"}>
       <div className="mx-auto w-full max-w-md">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div

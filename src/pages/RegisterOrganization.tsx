@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import { completePendingAuth, type PendingOrganization } from '@/lib/completePendingAuth';
 import { useAuth } from '@/hooks/useAuth';
+import { useOrganization } from '@/hooks/useOrganization';
+import { AuthShell } from '@/components/auth/AuthShell';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 const ORG_TYPES = [
@@ -102,6 +104,7 @@ const STEPS = [
 export default function RegisterOrganization() {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
+  const { refreshOrganization } = useOrganization();
   const location = useLocation();
   const prefill = (location.state as { prefill?: { fullName?: string; email?: string; password?: string } } | null)
     ?.prefill;
@@ -194,6 +197,7 @@ export default function RegisterOrganization() {
       if (authData.session) {
         try {
           await completePendingAuth(authData.user);
+          await refreshOrganization();
           navigate('/dashboard');
           return;
         } catch (error) {
@@ -215,27 +219,20 @@ export default function RegisterOrganization() {
   // ─── Success screen ─────────────────────────────────────────────────────────
   if (registrationComplete) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-background to-accent/5 p-4">
-        <Card className="w-full max-w-md border-0 shadow-2xl bg-background/80 backdrop-blur-xl">
-          <div className="h-2 bg-gradient-to-r from-primary via-accent to-primary" />
-          <CardHeader className="text-center pt-8">
-            <div className="flex justify-center mb-4">
-              <div className="p-4 bg-primary/10 rounded-full animate-bounce">
-                <CheckCircle2 className="h-12 w-12 text-primary" />
-              </div>
-            </div>
-            <CardTitle className="text-2xl">Welcome Aboard! 🎉</CardTitle>
-            <CardDescription className="text-base">
+      <AuthShell showAccent={false} accent={{ key: 'registered', headline: '', body: '' }}>
+        <Card className="mx-auto w-full max-w-md border-0 bg-transparent text-[var(--auth-text)] shadow-none">
+          <CardHeader className="text-center pt-2">
+            <div className="mb-4 flex justify-center"><CheckCircle2 className="h-12 w-12 text-[var(--auth-teal-lt)]" /></div>
+            <CardTitle className="text-2xl">Welcome aboard!</CardTitle>
+            <CardDescription className="text-base text-[var(--auth-muted)]">
               Check your email to verify your account. Your organisation will be created after confirmation; your details are saved.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4 pb-8">
-            <Button onClick={() => navigate('/auth')} className="w-full h-12 rounded-xl bg-gradient-to-r from-primary to-accent">
-              Go to Sign In
-            </Button>
+          <CardContent className="pb-2">
+            <Button onClick={() => navigate('/auth')} className="h-12 w-full rounded-xl">Go to Sign In</Button>
           </CardContent>
         </Card>
-      </div>
+      </AuthShell>
     );
   }
 
@@ -243,14 +240,8 @@ export default function RegisterOrganization() {
 
   // ─── Main Wizard ────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-background to-accent/5 p-4 relative overflow-hidden">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/10 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-accent/10 rounded-full blur-3xl animate-pulse delay-1000" />
-      </div>
-
-      <Card className="w-full max-w-3xl relative z-10 border-0 shadow-2xl bg-background/80 backdrop-blur-xl overflow-hidden">
-        <div className="h-2 bg-gradient-to-r from-primary via-accent to-primary" />
+    <AuthShell showAccent={false} accent={{ key: 'register', headline: '', body: '' }}>
+      <Card className="mx-auto w-full max-w-3xl border-0 bg-transparent text-[var(--auth-text)] shadow-none">
 
         {/* Header */}
         <CardHeader className="text-center pt-6 pb-2">
@@ -641,7 +632,7 @@ export default function RegisterOrganization() {
           </p>
         </CardContent>
       </Card>
-    </div>
+    </AuthShell>
   );
 }
 

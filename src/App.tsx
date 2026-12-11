@@ -1,4 +1,4 @@
-import { lazy, Suspense, Component, ReactNode } from "react";
+import { Suspense } from "react";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -15,103 +15,105 @@ import { SessionManager } from "./components/SessionManager";
 import { DashboardLayout } from "./components/DashboardLayout";
 import { FeatureFlagGuard } from "./components/FeatureFlagGuard";
 import { MotionRoot } from "./components/motion/MotionRoot";
+import { lazyWithRetry } from "@/lib/lazyWithRetry";
+import { VersionUpdateBanner } from "@/components/VersionUpdateBanner";
 
 // Lazy-loaded pages
-const Index = lazy(() => import("./pages/Index"));
-const Auth = lazy(() => import("./pages/Auth"));
-const AuthConfirm = lazy(() => import("./pages/AuthConfirm"));
-const RegisterOrganization = lazy(() => import("./pages/RegisterOrganization"));
-const ResetPassword = lazy(() => import("./pages/ResetPassword"));
-const Legal = lazy(() => import("./pages/Legal"));
-const SuperAdminLogin = lazy(() => import("./pages/SuperAdminLogin"));
-const NotFound = lazy(() => import("./pages/NotFound"));
-const Dashboard = lazy(() => import("./pages/Dashboard"));
-const ProgramsManagement = lazy(() => import("./pages/ProgramsManagement"));
-const ProgramDashboard = lazy(() => import("./pages/ProgramDashboard"));
-const ProjectDashboard = lazy(() => import("./pages/ProjectDashboard"));
-const ProjectReports = lazy(() => import("./pages/ProjectReports"));
-const ProgramReports = lazy(() => import("./pages/ProgramReports"));
-const ProjectEligibility = lazy(() => import("./pages/ProjectEligibility"));
-const BeneficiaryEligibility = lazy(() => import("./pages/BeneficiaryEligibility"));
-const StaffWorkspace = lazy(() => import("./pages/StaffWorkspace"));
-const BurnVsImpact = lazy(() => import("./pages/BurnVsImpact"));
-const AllProjects = lazy(() => import("./pages/AllProjects"));
-const Activities = lazy(() => import("./pages/Activities"));
-const ActivityDetail = lazy(() => import("./pages/ActivityDetail"));
-const Beneficiaries = lazy(() => import("./pages/Beneficiaries"));
-const BeneficiaryProfile = lazy(() => import("./pages/BeneficiaryProfile"));
-const DonorManagement = lazy(() => import("./pages/DonorManagement"));
-const DynamicProgramPage = lazy(() => import("./pages/DynamicProgramPage"));
-const EntityDataPage = lazy(() => import("./pages/EntityDataPage"));
-const OrganizationSettings = lazy(() => import("./pages/OrganizationSettings"));
-const InferaAdminDashboard = lazy(() => import("./pages/InferaAdminDashboard"));
-const Analytics = lazy(() => import("./pages/Analytics"));
-const RoleManagement = lazy(() => import("./pages/RoleManagement"));
-const FinancialSuite = lazy(() => import("./pages/FinancialSuite"));
-const FundingIntelligence = lazy(() => import("./pages/FundingIntelligence"));
-const AllocationEngine = lazy(() => import("./pages/AllocationEngine"));
-const DonationsInbox = lazy(() => import("./pages/DonationsInbox"));
-const GrantDiscovery = lazy(() => import("./pages/GrantDiscovery"));
-const HRManagement = lazy(() => import("./pages/HRManagement"));
-const AutomationEngine = lazy(() => import("./pages/AutomationEngine"));
-const CommunicationsHub = lazy(() => import("./pages/CommunicationsHub"));
-const AIInsights = lazy(() => import("./pages/AIInsights"));
-const DocumentManagement = lazy(() => import("./pages/DocumentManagement"));
-const ComplianceGovernance = lazy(() => import("./pages/ComplianceGovernance"));
-const BoardReporting = lazy(() => import("./pages/BoardReporting"));
+const Index = lazyWithRetry(() => import("./pages/Index"));
+const Auth = lazyWithRetry(() => import("./pages/Auth"));
+const AuthConfirm = lazyWithRetry(() => import("./pages/AuthConfirm"));
+const RegisterOrganization = lazyWithRetry(() => import("./pages/RegisterOrganization"));
+const ResetPassword = lazyWithRetry(() => import("./pages/ResetPassword"));
+const Legal = lazyWithRetry(() => import("./pages/Legal"));
+const SuperAdminLogin = lazyWithRetry(() => import("./pages/SuperAdminLogin"));
+const NotFound = lazyWithRetry(() => import("./pages/NotFound"));
+const Dashboard = lazyWithRetry(() => import("./pages/Dashboard"));
+const ProgramsManagement = lazyWithRetry(() => import("./pages/ProgramsManagement"));
+const ProgramDashboard = lazyWithRetry(() => import("./pages/ProgramDashboard"));
+const ProjectDashboard = lazyWithRetry(() => import("./pages/ProjectDashboard"));
+const ProjectReports = lazyWithRetry(() => import("./pages/ProjectReports"));
+const ProgramReports = lazyWithRetry(() => import("./pages/ProgramReports"));
+const ProjectEligibility = lazyWithRetry(() => import("./pages/ProjectEligibility"));
+const BeneficiaryEligibility = lazyWithRetry(() => import("./pages/BeneficiaryEligibility"));
+const StaffWorkspace = lazyWithRetry(() => import("./pages/StaffWorkspace"));
+const BurnVsImpact = lazyWithRetry(() => import("./pages/BurnVsImpact"));
+const AllProjects = lazyWithRetry(() => import("./pages/AllProjects"));
+const Activities = lazyWithRetry(() => import("./pages/Activities"));
+const ActivityDetail = lazyWithRetry(() => import("./pages/ActivityDetail"));
+const Beneficiaries = lazyWithRetry(() => import("./pages/Beneficiaries"));
+const BeneficiaryProfile = lazyWithRetry(() => import("./pages/BeneficiaryProfile"));
+const DonorManagement = lazyWithRetry(() => import("./pages/DonorManagement"));
+const DynamicProgramPage = lazyWithRetry(() => import("./pages/DynamicProgramPage"));
+const EntityDataPage = lazyWithRetry(() => import("./pages/EntityDataPage"));
+const OrganizationSettings = lazyWithRetry(() => import("./pages/OrganizationSettings"));
+const InferaAdminDashboard = lazyWithRetry(() => import("./pages/InferaAdminDashboard"));
+const Analytics = lazyWithRetry(() => import("./pages/Analytics"));
+const RoleManagement = lazyWithRetry(() => import("./pages/RoleManagement"));
+const FinancialSuite = lazyWithRetry(() => import("./pages/FinancialSuite"));
+const FundingIntelligence = lazyWithRetry(() => import("./pages/FundingIntelligence"));
+const AllocationEngine = lazyWithRetry(() => import("./pages/AllocationEngine"));
+const DonationsInbox = lazyWithRetry(() => import("./pages/DonationsInbox"));
+const GrantDiscovery = lazyWithRetry(() => import("./pages/GrantDiscovery"));
+const HRManagement = lazyWithRetry(() => import("./pages/HRManagement"));
+const AutomationEngine = lazyWithRetry(() => import("./pages/AutomationEngine"));
+const CommunicationsHub = lazyWithRetry(() => import("./pages/CommunicationsHub"));
+const AIInsights = lazyWithRetry(() => import("./pages/AIInsights"));
+const DocumentManagement = lazyWithRetry(() => import("./pages/DocumentManagement"));
+const ComplianceGovernance = lazyWithRetry(() => import("./pages/ComplianceGovernance"));
+const BoardReporting = lazyWithRetry(() => import("./pages/BoardReporting"));
 
-const BranchManagement = lazy(() => import("./pages/BranchManagement"));
-const PartnerCollaboration = lazy(() => import("./pages/PartnerCollaboration"));
-const RiskIntelligence = lazy(() => import("./pages/RiskIntelligence"));
-const FieldMode = lazy(() => import("./pages/FieldMode"));
-const DonorAuth = lazy(() => import("./pages/DonorAuth"));
-const DonorPortal = lazy(() => import("./pages/DonorPortal"));
-const DonorAcceptInvite = lazy(() => import("./pages/DonorAcceptInvite"));
-const BoardPortal = lazy(() => import("./pages/BoardPortal"));
-const HouseholdProfile = lazy(() => import("./pages/HouseholdProfile"));
-const Households = lazy(() => import("./pages/Households"));
-const WaitlistManagement = lazy(() => import("./pages/WaitlistManagement"));
-const Alumni = lazy(() => import("./pages/Alumni"));
+const BranchManagement = lazyWithRetry(() => import("./pages/BranchManagement"));
+const PartnerCollaboration = lazyWithRetry(() => import("./pages/PartnerCollaboration"));
+const RiskIntelligence = lazyWithRetry(() => import("./pages/RiskIntelligence"));
+const FieldMode = lazyWithRetry(() => import("./pages/FieldMode"));
+const DonorAuth = lazyWithRetry(() => import("./pages/DonorAuth"));
+const DonorPortal = lazyWithRetry(() => import("./pages/DonorPortal"));
+const DonorAcceptInvite = lazyWithRetry(() => import("./pages/DonorAcceptInvite"));
+const BoardPortal = lazyWithRetry(() => import("./pages/BoardPortal"));
+const HouseholdProfile = lazyWithRetry(() => import("./pages/HouseholdProfile"));
+const Households = lazyWithRetry(() => import("./pages/Households"));
+const WaitlistManagement = lazyWithRetry(() => import("./pages/WaitlistManagement"));
+const Alumni = lazyWithRetry(() => import("./pages/Alumni"));
 
-const SponsorshipPackages = lazy(() => import("./pages/SponsorshipPackages"));
-const ConsentOverview = lazy(() => import("./pages/ConsentOverview"));
-const VisitManagement = lazy(() => import("./pages/VisitManagement"));
+const SponsorshipPackages = lazyWithRetry(() => import("./pages/SponsorshipPackages"));
+const ConsentOverview = lazyWithRetry(() => import("./pages/ConsentOverview"));
+const VisitManagement = lazyWithRetry(() => import("./pages/VisitManagement"));
 
 // Sprint 2 pages
-const ComplaintIntake = lazy(() => import("./pages/ComplaintIntake"));
-const ComplaintManagement = lazy(() => import("./pages/ComplaintManagement"));
-const WhistleblowerForm = lazy(() => import("./pages/WhistleblowerForm"));
-const SharedProfile = lazy(() => import("./pages/SharedProfile"));
-const WhistleblowerManagement = lazy(() => import("./pages/WhistleblowerManagement"));
-const SafeguardingDashboard = lazy(() => import("./pages/SafeguardingDashboard"));
-const DeduplicationReview = lazy(() => import("./pages/DeduplicationReview"));
+const ComplaintIntake = lazyWithRetry(() => import("./pages/ComplaintIntake"));
+const ComplaintManagement = lazyWithRetry(() => import("./pages/ComplaintManagement"));
+const WhistleblowerForm = lazyWithRetry(() => import("./pages/WhistleblowerForm"));
+const SharedProfile = lazyWithRetry(() => import("./pages/SharedProfile"));
+const WhistleblowerManagement = lazyWithRetry(() => import("./pages/WhistleblowerManagement"));
+const SafeguardingDashboard = lazyWithRetry(() => import("./pages/SafeguardingDashboard"));
+const DeduplicationReview = lazyWithRetry(() => import("./pages/DeduplicationReview"));
 
 // Sprint 3 pages
-const CashTransfers = lazy(() => import("./pages/CashTransfers"));
-const ExpenseClaims = lazy(() => import("./pages/ExpenseClaims"));
+const CashTransfers = lazyWithRetry(() => import("./pages/CashTransfers"));
+const ExpenseClaims = lazyWithRetry(() => import("./pages/ExpenseClaims"));
 
 // Sprint 4 pages
-const LessonsLearned = lazy(() => import("./pages/LessonsLearned"));
-const ImpactStories = lazy(() => import("./pages/ImpactStories"));
-const MECalendar = lazy(() => import("./pages/MECalendar"));
-const Setup2FA = lazy(() => import("./pages/Setup2FA"));
-const OrgSetupWizard = lazy(() => import("./pages/OrgSetupWizard"));
+const LessonsLearned = lazyWithRetry(() => import("./pages/LessonsLearned"));
+const ImpactStories = lazyWithRetry(() => import("./pages/ImpactStories"));
+const MECalendar = lazyWithRetry(() => import("./pages/MECalendar"));
+const Setup2FA = lazyWithRetry(() => import("./pages/Setup2FA"));
+const OrgSetupWizard = lazyWithRetry(() => import("./pages/OrgSetupWizard"));
 
 // Sprint 6 pages
-const MapView = lazy(() => import("./pages/MapView"));
-const MEConsolidated = lazy(() => import("./pages/MEConsolidated"));
-const IndicatorManagement = lazy(() => import("./pages/IndicatorManagement"));
-const IndicatorDetail = lazy(() => import("./pages/IndicatorDetail"));
-const FormBuilderList = lazy(() => import("./pages/FormBuilderList"));
-const FormBuilderEditor = lazy(() => import("./pages/FormBuilderEditor"));
-const CaseManagement = lazy(() => import("./pages/CaseManagement"));
-const CaseDetail = lazy(() => import("./pages/CaseDetail"));
-const WorkTasks = lazy(() => import("./pages/WorkTasks"));
-const DataQualityDashboard = lazy(() => import("./pages/DataQualityDashboard"));
-const ReportAssembly = lazy(() => import("./pages/ReportAssembly"));
-const StakeholderAccessManagement = lazy(() => import("./pages/StakeholderAccessManagement"));
-const StakeholderPortal = lazy(() => import("./pages/StakeholderPortal"));
-const PublicDonationPage = lazy(() => import("./pages/PublicDonationPage"));
+const MapView = lazyWithRetry(() => import("./pages/MapView"));
+const MEConsolidated = lazyWithRetry(() => import("./pages/MEConsolidated"));
+const IndicatorManagement = lazyWithRetry(() => import("./pages/IndicatorManagement"));
+const IndicatorDetail = lazyWithRetry(() => import("./pages/IndicatorDetail"));
+const FormBuilderList = lazyWithRetry(() => import("./pages/FormBuilderList"));
+const FormBuilderEditor = lazyWithRetry(() => import("./pages/FormBuilderEditor"));
+const CaseManagement = lazyWithRetry(() => import("./pages/CaseManagement"));
+const CaseDetail = lazyWithRetry(() => import("./pages/CaseDetail"));
+const WorkTasks = lazyWithRetry(() => import("./pages/WorkTasks"));
+const DataQualityDashboard = lazyWithRetry(() => import("./pages/DataQualityDashboard"));
+const ReportAssembly = lazyWithRetry(() => import("./pages/ReportAssembly"));
+const StakeholderAccessManagement = lazyWithRetry(() => import("./pages/StakeholderAccessManagement"));
+const StakeholderPortal = lazyWithRetry(() => import("./pages/StakeholderPortal"));
+const PublicDonationPage = lazyWithRetry(() => import("./pages/PublicDonationPage"));
 
 const queryClient = new QueryClient();
 
@@ -123,61 +125,11 @@ function PageLoader() {
   );
 }
 
-/**
- * Detects a stale-chunk error (file hash changed after redeploy) and
- * reloads the page ONCE per chunk per session to pick up the fresh assets.
- * Falls back to a manual "Reload" button on repeat failures to avoid loops.
- */
-const CHUNK_ERROR_RE = /Loading chunk|Failed to fetch dynamically imported module|Importing a module script failed|ChunkLoadError/i;
-
-class ChunkErrorBoundary extends Component<{ children: ReactNode }, { err: Error | null }> {
-  state = { err: null as Error | null };
-  static getDerivedStateFromError(err: Error) { return { err }; }
-  componentDidCatch(err: Error) {
-    if (!CHUNK_ERROR_RE.test(err?.message || "")) return;
-    try {
-      const key = "__chunk_reload_" + (err.message.match(/[\w-]+\.js/)?.[0] || "any");
-      if (!sessionStorage.getItem(key)) {
-        sessionStorage.setItem(key, "1");
-        window.location.reload();
-      }
-    } catch { /* storage disabled — leave fallback UI */ }
-  }
-  render() {
-    if (this.state.err) {
-      const isChunk = CHUNK_ERROR_RE.test(this.state.err.message || "");
-      return (
-        <div className="min-h-[50vh] flex items-center justify-center p-6">
-          <div className="max-w-md w-full text-center space-y-4">
-            <h2 className="text-lg font-semibold">
-              {isChunk ? "A newer version is available" : "Something went wrong"}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {isChunk
-                ? "The page assets have been updated. Reload to get the latest version."
-                : this.state.err.message}
-            </p>
-            <button
-              onClick={() => window.location.reload()}
-              className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"
-            >
-              Reload
-            </button>
-          </div>
-        </div>
-      );
-    }
-    return this.props.children;
-  }
-}
-
 function LazyRoute({ children }: { children: React.ReactNode }) {
   return (
-    <ChunkErrorBoundary>
-      <ErrorBoundary>
-        <Suspense fallback={<PageLoader />}>{children}</Suspense>
-      </ErrorBoundary>
-    </ChunkErrorBoundary>
+    <ErrorBoundary>
+      <Suspense fallback={<PageLoader />}>{children}</Suspense>
+    </ErrorBoundary>
   );
 }
 
@@ -189,6 +141,7 @@ const App = () => (
         <SessionManager>
           <TooltipProvider>
           <MotionRoot>
+          <VersionUpdateBanner />
           <div className="min-h-screen bg-gradient-to-br from-background via-background to-secondary/10">
           <Toaster />
           <Sonner />

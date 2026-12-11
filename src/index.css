@@ -789,6 +789,15 @@ html, body { max-width: 100%; overflow-x: hidden; }
    Auth screens are intentionally rendered on the ApexOS navy canvas in both
    light and dark themes (institutional first impression). Tokens are scoped
    so they never leak into the app shell. All pairings meet WCAG AA. */
+:root {
+  --apex-logo-top: #0f8a70;
+  --apex-logo-bottom: #08725f;
+}
+.dark {
+  --apex-logo-top: #8ff0cc;
+  --apex-logo-bottom: #1fa987;
+}
+
 .auth-scope {
   --auth-canvas: #0A0F1E;
   --auth-canvas-2: #070B14;
