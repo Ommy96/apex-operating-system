@@ -1,5 +1,6 @@
 import { FoldSection } from "@/components/FoldSection";
 import { confirmSuccess } from "@/lib/confirmSuccess";
+import { setUnsavedChanges } from '@/lib/unsavedChanges';
 import { softWrite } from "@/lib/checkedWrite";
 import { logger } from '@/lib/logger';
 import { DEFAULT_NEED_PRIORITY } from "@/lib/needPriority";
@@ -491,6 +492,12 @@ export function BeneficiaryForm({
     [beneficiary, defaultCategory],
   );
   const hasChanges = JSON.stringify(form) !== JSON.stringify(initialForm);
+
+  useEffect(() => {
+    const owner = `beneficiary-form-${orgId ?? 'none'}-${beneficiary?.id ?? 'new'}`;
+    setUnsavedChanges(owner, hasChanges);
+    return () => setUnsavedChanges(owner, false);
+  }, [hasChanges, orgId, beneficiary?.id]);
 
   useEffect(() => {
     if (!hasChanges) return;

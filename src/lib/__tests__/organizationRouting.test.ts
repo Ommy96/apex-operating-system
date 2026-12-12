@@ -8,13 +8,13 @@ describe('organisation registration routing', () => {
     expect(shouldRedirectToRegistration(base)).toBe(true);
   });
   it.each([
-    [{ orgResolved: false }, 'organisation data is still loading'],
-    [{ error: 'network failed' }, 'organisation loading failed'],
-    [{ membershipCount: 1 }, 'a membership exists'],
-    [{ isSuperAdmin: true }, 'the user is a super admin'],
-    [{ hasPendingInvitation: true }, 'an invitation is pending'],
-    [{ hasUser: false }, 'there is no authenticated user'],
-  ])('does not redirect when %s', (override) => {
+    { override: { orgResolved: false }, reason: 'organisation data is still loading' },
+    { override: { error: 'network failed' }, reason: 'organisation loading failed' },
+    { override: { membershipCount: 1 }, reason: 'a membership exists' },
+    { override: { isSuperAdmin: true }, reason: 'the user is a super admin' },
+    { override: { hasPendingInvitation: true }, reason: 'an invitation is pending' },
+    { override: { hasUser: false }, reason: 'there is no authenticated user' },
+  ])('does not redirect when $reason', ({ override }) => {
     expect(shouldRedirectToRegistration({ ...base, ...override })).toBe(false);
   });
 });

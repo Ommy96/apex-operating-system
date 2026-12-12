@@ -21,6 +21,7 @@ import { completePendingAuth, type PendingOrganization } from '@/lib/completePen
 import { useAuth } from '@/hooks/useAuth';
 import { useOrganization } from '@/hooks/useOrganization';
 import { AuthShell } from '@/components/auth/AuthShell';
+import { setUnsavedChanges } from '@/lib/unsavedChanges';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 const ORG_TYPES = [
@@ -128,6 +129,10 @@ export default function RegisterOrganization() {
   });
 
   const watchPassword = form.watch('adminPassword');
+  useEffect(() => {
+    setUnsavedChanges('organization-registration', form.formState.isDirty);
+    return () => setUnsavedChanges('organization-registration', false);
+  }, [form.formState.isDirty]);
   useEffect(() => {
     let s = 0;
     if (watchPassword.length >= 8) s++;
@@ -241,7 +246,7 @@ export default function RegisterOrganization() {
   // ─── Main Wizard ────────────────────────────────────────────────────────────
   return (
     <AuthShell showAccent={false} accent={{ key: 'register', headline: '', body: '' }}>
-      <Card className="mx-auto w-full max-w-3xl border-0 bg-transparent text-[var(--auth-text)] shadow-none">
+      <Card className="registration-form mx-auto w-full max-w-3xl border-0 bg-transparent text-[var(--auth-text)] shadow-none">
 
         {/* Header */}
         <CardHeader className="text-center pt-6 pb-2">
@@ -256,7 +261,7 @@ export default function RegisterOrganization() {
               </div>
             </div>
           </div>
-          <CardTitle className="text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+          <CardTitle className="text-xl font-semibold text-[var(--auth-text)]">
             Register Your Organization
           </CardTitle>
 

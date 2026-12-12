@@ -798,6 +798,25 @@ html, body { max-width: 100%; overflow-x: hidden; }
   --apex-logo-bottom: #1fa987;
 }
 
+.auth-scope,
+.landing-scope {
+  --apex-logo-top: #8ff0cc;
+  --apex-logo-bottom: #1fa987;
+}
+
+.auth-scope .registration-form input,
+.auth-scope .registration-form textarea,
+.auth-scope .registration-form [data-slot="select-trigger"],
+.auth-scope .registration-form button[role="combobox"] {
+  border-color: var(--auth-border);
+  background: var(--auth-surface-2);
+  color: var(--auth-text);
+}
+.auth-scope .registration-form input::placeholder,
+.auth-scope .registration-form textarea::placeholder {
+  color: var(--auth-muted);
+}
+
 .auth-scope {
   --auth-canvas: #0A0F1E;
   --auth-canvas-2: #070B14;

@@ -18,6 +18,23 @@ function reloadKey(error: unknown): string {
  * Recover once from a deleted deployment chunk. Repeated failures are surfaced
  * to the error boundary instead of creating a reload loop.
  */
+export function attemptChunkReload(
+  error: unknown,
+  reload: () => void = () => window.location.reload(),
+  storage: Storage = sessionStorage,
+): boolean {
+  if (!isChunkLoadError(error) || hasUnsavedChanges()) return false;
+  try {
+    const key = reloadKey(error);
+    if (storage.getItem(key)) return false;
+    storage.setItem(key, '1');
+    reload();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function lazyWithRetry<T extends ComponentType<unknown>>(
   importer: () => Promise<{ default: T }>,
 ): LazyExoticComponent<T> {
@@ -25,19 +42,11 @@ export function lazyWithRetry<T extends ComponentType<unknown>>(
     try {
       return await importer();
     } catch (error) {
-      if (!isChunkLoadError(error) || hasUnsavedChanges()) throw error;
-      const key = reloadKey(error);
-      try {
-        if (sessionStorage.getItem(key)) throw error;
-        sessionStorage.setItem(key, '1');
-      } catch (storageError) {
-        if (storageError === error) throw error;
-        // Storage may be unavailable; the boundary offers a manual reload.
-        throw error;
+      if (attemptChunkReload(error)) {
+        // Keep the old screen suspended while the browser performs the reload.
+        return new Promise<{ default: T }>(() => undefined);
       }
-      window.location.reload();
-      // Keep the old screen suspended while the browser performs the reload.
-      return new Promise<{ default: T }>(() => undefined);
+      throw error;
     }
   });
 }

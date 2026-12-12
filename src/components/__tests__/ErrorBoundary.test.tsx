@@ -43,6 +43,16 @@ describe('ErrorBoundary', () => {
     expect(screen.getByText('Go to Dashboard')).toBeInTheDocument();
   });
 
+  it('offers a clean reload message for a stale deployment chunk', () => {
+    function ChunkThrower(): never {
+      throw new Error('Failed to fetch dynamically imported module: https://example.test/assets/Dashboard-old.js');
+    }
+    render(<ErrorBoundary><ChunkThrower /></ErrorBoundary>);
+    expect(screen.getByText('ApexOS was updated. Reload to continue.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
+    expect(screen.queryByText(/Dashboard-old\.js/)).not.toBeInTheDocument();
+  });
+
   it('renders custom fallback title', () => {
     render(
       <ErrorBoundary fallbackTitle="Page crashed">

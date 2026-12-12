@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { beneficiaryFacts, dashboardFunding, dashboardAttention, groupedFundingActivity, openWork, pendingMilestone, pendingReport, programmeFunding, type AttentionFacts, type FundingDonation, type FundingReceipt } from '@/lib/adminDashboard';
+import { beneficiaryFacts, dashboardFunding, dashboardAttention, groupedFundingActivity, openWork, pendingMilestone, pendingReport, plural, programmeFunding, type AttentionFacts, type FundingDonation, type FundingReceipt } from '@/lib/adminDashboard';
 const today = new Date('2026-12-10T12:00:00Z');
 const receipt = (overrides: Partial<FundingReceipt> = {}): FundingReceipt => ({ id: 'r', amount_received: 60000, currency: 'KES', donation_id: null, program_id: 'education', beneficiary_id: 'b', donor_name: 'NSP-AID', created_at: '2026-12-05', donation_date: '2026-12-05', ...overrides });
 const donation = (overrides: Partial<FundingDonation> = {}): FundingDonation => ({ id: 'd', amount: 105000, currency: 'KES', status: 'Completed', donor_name: 'NSP-AID', created_at: '2026-12-01', completed_at: '2026-12-01', ...overrides });
@@ -52,6 +52,16 @@ describe('admin dashboard truth rules', () => {
     const signals = dashboardAttention({ ...attention, withoutDob: 360, duplicates: 2, indicatorCount: 0 });
     expect(signals.map(s => s.id)).toEqual(['dob', 'duplicates', 'indicators']);
     expect(signals.find(s => s.id === 'dob')?.count).toBe(360);
+    expect(signals.find(s => s.id === 'dob')?.title).toBe('beneficiaries have no date of birth');
+  });
+  it('shows a coverage warning without a stray count and pluralises one case', () => {
+    const signals = dashboardAttention({ ...attention, received: 20 });
+    expect(signals.find(s => s.id === 'coverage')?.count).toBeNull();
+    expect(plural(0, 'case')).toBe('cases'); expect(plural(1, 'case')).toBe('case');
+  });
+  it('identifies the consent-record source without repeating the count in its text', () => {
+    const signal = dashboardAttention({ ...attention, missingConsent: 857 }).find(s => s.id === 'consent');
+    expect(signal?.count).toBe(857); expect(signal?.title).toBe('active beneficiaries without a current consent record');
   });
   it('hides setup and correction items users cannot act on', () => {
     const signals = dashboardAttention({ ...attention, indicatorCount: 0, withoutDob: 360, manageIndicators: false, editBeneficiaries: false, viewQuality: false, missingConsent: 10, duplicates: 2 });

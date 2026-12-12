@@ -39,6 +39,7 @@ export function openWork(status: string | null) { return !DASHBOARD_RULES.closed
 export function pendingReport(status: string | null) { return !DASHBOARD_RULES.closedReports.includes(normaliseStatus(status) as typeof DASHBOARD_RULES.closedReports[number]); }
 export function pendingMilestone(status: string | null) { return !DASHBOARD_RULES.closedMilestones.includes(normaliseStatus(status) as typeof DASHBOARD_RULES.closedMilestones[number]); }
 export function compactMoney(amount: number, currency: string) { return `${currency} ${new Intl.NumberFormat('en-KE', { notation: 'compact', maximumFractionDigits: 1 }).format(amount)}`; }
+export function plural(n: number, singular: string, pluralForm = /[^aeiou]y$/i.test(singular) ? `${singular.slice(0, -1)}ies` : `${singular}s`) { return n === 1 ? singular : pluralForm; }
 export interface FundingReceipt { id: string; amount_received: number | null; currency: string; fx_snapshot?: Record<string, number> | null; donation_id: string | null; program_id: string | null; beneficiary_id: string; donor_name: string; created_at: string; donation_date: string | null }
 export interface FundingDonation { id: string; amount: number; currency: string; status: string; fx_snapshot?: Record<string, number> | null; donor_name: string; created_at: string; completed_at: string | null }
 export function dashboardFunding(donations: FundingDonation[], receipts: FundingReceipt[], currency: string) {
@@ -62,21 +63,21 @@ export function programmeFunding(programId: string, donations: FundingDonation[]
     + deliveries.filter(d => d.program_id === programId && normaliseStatus(d.currency) === normaliseStatus(currency)).reduce((sum,d) => sum + Number(d.monetary_value || 0), 0);
   return { ...received, allocated, spent };
 }
-export interface AttentionItem { id: string; title: string; count: number; href: string; danger?: boolean }
+export interface AttentionItem { id: string; title: string; count: number | null; href: string; danger?: boolean }
 export interface AttentionFacts { overdueTasks: number; overdueMilestones: number; reportsDue: number; complaints: number; safeguarding: number; withoutDob: number; duplicates: number; missingConsent: number; indicatorCount: number; required: number; received: number; currency: string; manageIndicators: boolean; editBeneficiaries: boolean; viewFinancials: boolean; viewQuality: boolean }
 export function dashboardAttention(f: AttentionFacts): AttentionItem[] {
   const items: AttentionItem[] = [];
   const add = (id: string, count: number, title: string, href: string, danger = false) => { if (count > 0) items.push({ id, count, title, href, danger }); };
-  add('safeguarding', f.safeguarding, `${f.safeguarding} open safeguarding cases`, '/safeguarding', true);
-  add('complaints', f.complaints, `${f.complaints} open complaints`, '/complaints', true);
-  add('tasks', f.overdueTasks, `${f.overdueTasks} overdue tasks`, '/tasks', true);
-  add('milestones', f.overdueMilestones, `${f.overdueMilestones} overdue milestones`, '/programs-management', true);
-  add('reports', f.reportsDue, `${f.reportsDue} reports due within 14 days`, '/program-reports');
+  add('safeguarding', f.safeguarding, `open safeguarding ${plural(f.safeguarding, 'case')}`, '/safeguarding', true);
+  add('complaints', f.complaints, `open ${plural(f.complaints, 'complaint')}`, '/complaints', true);
+  add('tasks', f.overdueTasks, `overdue ${plural(f.overdueTasks, 'task')}`, '/tasks', true);
+  add('milestones', f.overdueMilestones, `overdue ${plural(f.overdueMilestones, 'milestone')}`, '/programs-management', true);
+  add('reports', f.reportsDue, `${plural(f.reportsDue, 'report')} due within 14 days`, '/program-reports');
   const coverage = f.required > 0 ? Math.min(100, f.received / f.required * 100) : null;
-  if (f.viewFinancials && coverage !== null && coverage < DASHBOARD_RULES.coverageThreshold) items.push({ id: 'coverage', count: 1, title: `Sponsorship ${coverage.toFixed(1)}% covered · ${compactMoney(Math.max(0, f.required - f.received), f.currency)} gap`, href: '/financial-suite' });
-  if (f.editBeneficiaries) add('dob', f.withoutDob, `${f.withoutDob} beneficiaries have no date of birth`, f.viewQuality ? '/me/data-quality' : '/beneficiaries');
-  if (f.viewQuality) { add('duplicates', f.duplicates, `${f.duplicates} potential duplicates flagged`, '/deduplication'); add('consent', f.missingConsent, `${f.missingConsent} active beneficiaries missing valid consent`, '/compliance'); }
-  if (f.manageIndicators && f.indicatorCount === 0) items.push({ id: 'indicators', count: 1, title: 'No indicators set up yet', href: '/me' });
+  if (f.viewFinancials && coverage !== null && coverage < DASHBOARD_RULES.coverageThreshold) items.push({ id: 'coverage', count: null, title: `Sponsorship ${coverage.toFixed(1)}% covered · ${compactMoney(Math.max(0, f.required - f.received), f.currency)} gap`, href: '/financial-suite' });
+  if (f.editBeneficiaries) add('dob', f.withoutDob, `${plural(f.withoutDob, 'beneficiary')} ${f.withoutDob === 1 ? 'has' : 'have'} no date of birth`, f.viewQuality ? '/me/data-quality' : '/beneficiaries');
+  if (f.viewQuality) { add('duplicates', f.duplicates, `potential ${plural(f.duplicates, 'duplicate')} flagged`, '/deduplication'); add('consent', f.missingConsent, `active ${plural(f.missingConsent, 'beneficiary')} without a current consent record`, '/compliance'); }
+  if (f.manageIndicators && f.indicatorCount === 0) items.push({ id: 'indicators', count: null, title: 'No indicators set up yet', href: '/me' });
   return items;
 }
 export function groupedFundingActivity(donations: FundingDonation[], receipts: FundingReceipt[]) {

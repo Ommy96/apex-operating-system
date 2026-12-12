@@ -139,7 +139,7 @@ const Index = () => {
   const { user } = useAuth();
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--gradient-hero)" }}>
+    <div className="landing-scope min-h-screen" style={{ background: "var(--gradient-hero)" }}>
       <a href="#landing-main" className="skip-to-content">
         Skip to main content
       </a>

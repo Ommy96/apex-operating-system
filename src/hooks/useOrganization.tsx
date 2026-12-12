@@ -76,14 +76,14 @@ export const OrganizationProvider = ({ children }: { children: ReactNode }) => {
     setResolvedForUserId(null);
     setError(null);
     try {
-      // allSettled ensures resolution is recorded only after BOTH reads have finished.
-      const [currentResult, membershipsResult] = await Promise.allSettled([
-        fetchCurrentOrganization(),
-        fetchUserOrganizations(userId),
+      // Convert failures to values so Promise.all waits for BOTH reads before resolving.
+      const [currentResult, membershipsResult] = await Promise.all([
+        fetchCurrentOrganization().then(value => ({ value }), error => ({ error })),
+        fetchUserOrganizations(userId).then(value => ({ value }), error => ({ error })),
       ]);
       if (request !== requestSequence.current) return;
-      if (currentResult.status === 'rejected') throw currentResult.reason;
-      if (membershipsResult.status === 'rejected') throw membershipsResult.reason;
+      if ('error' in currentResult) throw currentResult.error;
+      if ('error' in membershipsResult) throw membershipsResult.error;
 
       const memberships = membershipsResult.value;
       let current = currentResult.value;

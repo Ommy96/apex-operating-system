@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, RotateCcw, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { type beneficiaryFacts, compactMoney } from '@/lib/adminDashboard';
 import { money } from '@/lib/donorMoney';
 import { type useAdminDashboard } from '@/hooks/useAdminDashboard';
@@ -21,7 +22,24 @@ function FundingCell({ row, currency }: { row: ProgrammeRow; currency: string })
   const f = row.funding;
   if (!f) return <span className="text-xs text-muted-foreground">—</span>;
   const max = Math.max(row.required, f.received, f.allocated, f.spent, 1);
-  return <div className="min-w-0 space-y-1.5">{[{ label: 'Received', value: f.received }, { label: 'Allocated', value: f.allocated }, { label: 'Spent', value: f.spent }].map(item => <div key={item.label} title={money(item.value, currency)}><div className="mb-1 flex justify-between gap-3 text-[11px] text-muted-foreground"><span>{item.label}</span><span className="tabular-nums">{compactMoney(item.value, currency)}</span></div><DataBar value={item.value} max={max} /></div>)}{f.unavailable.length > 0 && <p className="text-[11px] text-warning">{f.unavailable.join(', ')} FX unavailable</p>}</div>;
+  const width = (value: number) => `${Math.min(100, Math.max(0, value / max * 100))}%`;
+  const summary = `Received ${money(f.received, currency)} · Allocated ${money(f.allocated, currency)} · Spent ${money(f.spent, currency)}`;
+  return <div className="min-w-0">
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <div tabIndex={0} aria-label={summary} className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <div className="relative h-3 w-full overflow-hidden rounded-full bg-muted">
+            <div className="absolute inset-y-0 left-0 bg-primary/20" style={{ width: width(f.received) }} />
+            <div className="absolute inset-y-0 left-0 bg-primary/55" style={{ width: width(f.allocated) }} />
+            <div className="absolute inset-y-0 left-0 bg-primary" style={{ width: width(f.spent) }} />
+          </div>
+          <p className="mt-2 text-xs tabular-nums text-muted-foreground">{compactMoney(f.received, currency)} received</p>
+        </div>
+      </TooltipTrigger>
+      <TooltipContent><p>Received: {money(f.received, currency)}</p><p>Allocated: {money(f.allocated, currency)}</p><p>Spent: {money(f.spent, currency)}</p></TooltipContent>
+    </Tooltip>
+    {f.unavailable.length > 0 && <p className="mt-1 text-[11px] text-warning">{f.unavailable.join(', ')} FX unavailable</p>}
+  </div>;
 }
 export function ProgrammeTable({ rows, currency, financeVisible, beneficiariesVisible, indicatorsVisible, loading, error, retry }: { rows: ProgrammeRow[]; currency: string; financeVisible: boolean; beneficiariesVisible: boolean; indicatorsVisible: boolean; loading: boolean; error: boolean; retry: () => void }) {
   const max = Math.max(...rows.map(r => r.count), 1);

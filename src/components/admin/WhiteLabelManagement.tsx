@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { useSystemStats } from '@/hooks/useSystemAdmin';
+import { useAllOrganizations } from '@/hooks/useSystemAdmin';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Palette, Globe, Image, Type, Eye, Settings, CheckCircle2, XCircle,
   ExternalLink, Paintbrush, Layout, Monitor,
@@ -21,15 +23,8 @@ interface TenantBranding {
   whiteLabeled: boolean;
 }
 
-const TENANT_BRANDING: TenantBranding[] = [
-  { orgName: 'Hope Foundation', customDomain: 'app.hopefoundation.org', domainVerified: true, logoUrl: '/logo.png', primaryColor: '#2563EB', hasCustomTheme: true, whiteLabeled: true },
-  { orgName: 'Children First Kenya', customDomain: 'portal.cfkenya.org', domainVerified: false, logoUrl: null, primaryColor: '#059669', hasCustomTheme: false, whiteLabeled: false },
-  { orgName: 'Youth Empowerment', customDomain: null, domainVerified: false, logoUrl: null, primaryColor: '#7C3AED', hasCustomTheme: true, whiteLabeled: false },
-  { orgName: 'Rural Health Initiative', customDomain: 'manage.ruralhealth.co.ke', domainVerified: true, logoUrl: '/logo.png', primaryColor: '#DC2626', hasCustomTheme: true, whiteLabeled: true },
-  { orgName: 'Education Alliance', customDomain: null, domainVerified: false, logoUrl: null, primaryColor: '#D97706', hasCustomTheme: false, whiteLabeled: false },
-];
-
 export function WhiteLabelManagement() {
+  const { data: organizations = [], isLoading, isError, error, refetch } = useAllOrganizations();
   const [activeView, setActiveView] = useState<'overview' | 'domains' | 'themes' | 'defaults'>('overview');
   const [allowCustomBranding, setAllowCustomBranding] = useState(true);
   const [allowCustomDomains, setAllowCustomDomains] = useState(true);
@@ -38,10 +33,28 @@ export function WhiteLabelManagement() {
   const [poweredByText, setPoweredByText] = useState('Powered by Infera');
   const [hidePoweredBy, setHidePoweredBy] = useState(false);
 
+  useEffect(() => {
+    if (isError) toast.error(`Could not load tenant branding: ${error.message}`);
+  }, [isError, error]);
+
+  const TENANT_BRANDING: TenantBranding[] = organizations.map(org => ({
+    orgName: org.name,
+    customDomain: null,
+    domainVerified: false,
+    logoUrl: org.logo_url,
+    primaryColor: org.primary_color || defaultPrimaryColor,
+    hasCustomTheme: !!org.primary_color,
+    whiteLabeled: !!org.logo_url,
+  }));
+
   const whiteLabeledCount = TENANT_BRANDING.filter(t => t.whiteLabeled).length;
   const customDomainCount = TENANT_BRANDING.filter(t => t.customDomain).length;
   const verifiedDomainCount = TENANT_BRANDING.filter(t => t.domainVerified).length;
   const customThemeCount = TENANT_BRANDING.filter(t => t.hasCustomTheme).length;
+
+  if (isLoading) return <div className="space-y-4"><Skeleton className="h-8 w-64" /><div className="grid grid-cols-2 gap-3 md:grid-cols-4">{[0,1,2,3].map(i => <Skeleton key={i} className="h-24" />)}</div><Skeleton className="h-64 w-full" /></div>;
+  if (isError) return <div className="rounded-lg border border-destructive/30 p-6 text-center"><p className="text-sm text-destructive">Tenant branding could not be loaded.</p><Button className="mt-4" variant="outline" onClick={() => void refetch()}>Retry</Button></div>;
+  if (!TENANT_BRANDING.length) return <div className="rounded-lg border border-dashed p-10 text-center"><Layout className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><h2 className="text-lg font-semibold">No organisations yet</h2><p className="mt-1 text-sm text-muted-foreground">Tenant branding will appear here when an organisation is created.</p></div>;
 
   return (
     <div className="space-y-6">

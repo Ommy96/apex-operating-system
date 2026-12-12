@@ -1,10 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { isChunkLoadError } from '../lazyWithRetry';
+import { attemptChunkReload, isChunkLoadError } from '../lazyWithRetry';
+import { setUnsavedChanges } from '../unsavedChanges';
 
-vi.mock('@/lib/unsavedChanges', () => ({ hasUnsavedChanges: () => false }));
+const chunkError = new Error('Failed to fetch dynamically imported module: https://example.test/assets/Dashboard-abc.js');
 
-describe('chunk error recognition', () => {
-  beforeEach(() => sessionStorage.clear());
+describe('chunk error recovery', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    setUnsavedChanges('test-form', false);
+  });
   it.each([
     'Failed to fetch dynamically imported module: https://example.test/assets/Dashboard-abc.js',
     'Importing a module script failed',
@@ -13,6 +17,20 @@ describe('chunk error recognition', () => {
     expect(isChunkLoadError(new Error(message))).toBe(true);
   });
   it('does not reload for an ordinary application error', () => {
-    expect(isChunkLoadError(new Error('Permission denied'))).toBe(false);
+    const reload = vi.fn();
+    expect(attemptChunkReload(new Error('Permission denied'), reload)).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
+  });
+  it('reloads a stale chunk once and blocks a repeat reload loop', () => {
+    const reload = vi.fn();
+    expect(attemptChunkReload(chunkError, reload)).toBe(true);
+    expect(attemptChunkReload(chunkError, reload)).toBe(false);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+  it('does not automatically reload over unsaved work', () => {
+    setUnsavedChanges('test-form', true);
+    const reload = vi.fn();
+    expect(attemptChunkReload(chunkError, reload)).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
   });
 });
