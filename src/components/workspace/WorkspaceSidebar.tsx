@@ -60,13 +60,15 @@ function MenuItem({ item, isCollapsed, isActive, onClick }: MenuItemProps) {
     <NavLink
       to={item.url}
       end
+      title={item.title}
+      data-active={active}
       onClick={onClick}
       className={cn(
-        "nav-item group relative isolate rounded-lg",
+        "navigation-item nav-item group relative isolate rounded-lg",
         active ? "nav-item-active" : "nav-item-inactive"
       )}
     >
-      {active && <motion.span layoutId="workspace-navigation-active" transition={reduced ? { duration: 0 } : { duration: 0.18 }} className="pointer-events-none absolute inset-0 -z-10 rounded-lg border-l-2 border-sidebar-primary bg-sidebar-primary/10" />}
+      {active && <motion.span data-navigation-pill layoutId="workspace-navigation-active" transition={reduced ? { duration: 0 } : { duration: 0.18 }} className="pointer-events-none absolute inset-0 -z-10 rounded-lg border-l-2 border-sidebar-primary bg-sidebar-primary/10" />}
       <item.icon className={cn(
         "h-[18px] w-[18px] shrink-0 transition-colors",
         active ? "text-sidebar-primary" : "text-sidebar-foreground/60 group-hover:text-sidebar-foreground"

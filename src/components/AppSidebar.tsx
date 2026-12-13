@@ -71,7 +71,8 @@ function MenuItem({ item, isCollapsed, isActive, onClick, isLocked }: MenuItemPr
   if (isLocked) {
     const lockedContent = (
       <div
-        className="flex items-center gap-[10px] px-[10px] py-2 rounded-[10px] text-[13px] opacity-40 cursor-not-allowed"
+        title={item.title}
+        className="navigation-item relative flex items-center gap-[10px] px-[10px] py-2 rounded-[10px] text-[13px] opacity-40 cursor-not-allowed"
         style={{ color: 'var(--sidebar-text)' }}
       >
         <item.icon className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} />
@@ -100,15 +101,17 @@ function MenuItem({ item, isCollapsed, isActive, onClick, isLocked }: MenuItemPr
     <NavLink
       to={item.url}
       end
+      title={item.title}
+      data-active={active}
       onClick={onClick}
       className={cn(
-        "relative isolate flex items-center gap-[10px] px-[10px] py-2 rounded-lg text-[13px] text-sidebar-foreground hover:bg-sidebar-accent transition-colors duration-150",
+        "navigation-item relative isolate flex items-center gap-[10px] px-[10px] py-2 rounded-lg text-[13px] text-sidebar-foreground hover:bg-sidebar-accent transition-colors duration-150",
         active
           ? "font-medium"
           : "font-normal"
       )}
     >
-      {active && <motion.span layoutId="app-navigation-active" transition={reduced ? { duration: 0 } : { duration: 0.18 }} className="pointer-events-none absolute inset-0 -z-10 rounded-lg border-l-2 border-sidebar-primary bg-sidebar-primary/10" />}
+      {active && <motion.span data-navigation-pill layoutId="app-navigation-active" transition={reduced ? { duration: 0 } : { duration: 0.18 }} className="pointer-events-none absolute inset-0 -z-10 rounded-lg border-l-2 border-sidebar-primary bg-sidebar-primary/10" />}
       <item.icon 
         className="h-4 w-4 flex-shrink-0" 
         strokeWidth={1.75}

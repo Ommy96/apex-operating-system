@@ -957,3 +957,52 @@ html, body { max-width: 100%; overflow-x: hidden; }
 }
 
 .navigation-flyout { --sidebar-foreground: var(--popover-foreground); --sidebar-muted: var(--muted-foreground); --sidebar-primary: var(--primary); --sidebar-accent: var(--muted); }
+
+/* Shared grouped-navigation hierarchy; single links and icon-rail flyouts stay unindented. */
+.navigation-group-items {
+  --navigation-item-indent: 20px;
+  --navigation-guide-offset: -4px;
+  --navigation-item-padding: 12px;
+  --navigation-guide-color: hsl(var(--sidebar-border) / 0.6);
+  --navigation-active: hsl(var(--sidebar-primary));
+  position: relative;
+  margin-left: var(--navigation-item-indent);
+}
+.navigation-group-items::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--navigation-guide-offset);
+  width: 1px;
+  background: var(--navigation-guide-color);
+  pointer-events: none;
+}
+.navigation-group-items .navigation-item {
+  padding-left: var(--navigation-item-padding);
+  font-size: 13px;
+  font-weight: 400;
+}
+.navigation-group-items .navigation-item > svg:first-of-type {
+  width: 16px;
+  height: 16px;
+}
+.navigation-group-items .navigation-item[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--navigation-guide-offset);
+  width: 2px;
+  border-radius: 999px;
+  background: var(--navigation-active);
+  pointer-events: none;
+}
+.navigation-group-items [data-navigation-pill] { border-left-width: 0; }
+.settings-navigation-group {
+  --navigation-item-indent: 24px;
+  --navigation-guide-offset: -5px;
+  --navigation-item-padding: 10px;
+  --navigation-guide-color: hsl(var(--border) / 0.6);
+  --navigation-active: hsl(var(--primary));
+}
