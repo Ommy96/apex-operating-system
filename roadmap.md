@@ -104,9 +104,10 @@
 - [ ] Real H2HO/Umazi/non-admin checks and live publishing — external backend cannot mint a verification session; no publish requested.
 
 ## Login redirect, deploy recovery, logo and polish fixes
-- [~] Resolve organisation data for the authenticated user, preserve membership fallback, and add safe error/retry routing; server functions now use auth.uid().
-- [ ] Add guarded lazy-route recovery, build version detection and unsaved-work protection.
-- [ ] Apply the official double-chevron branding, correct PWA icons and unify authentication screens.
-- [~] Polish dashboard attention counts, tiles, funding bars and role badge; consent sources and sponsorship change diagnosed without changing records.
-- [ ] Replace sample white-label tenants with real organisations and balance landing headings.
-- [ ] Run regression/browser checks and record acceptance a–i; live owner/staff/new-user/Google/Umazi checks depend on unavailable test sessions.
+- [x] Resolve organisation data for the authenticated user, preserve membership fallback, and add safe error/retry routing; server functions use auth.uid() and reject anon.
+- [x] Add guarded lazy-route recovery, build version detection and generic unsaved-work protection; simulated update-banner browser journey passes.
+- [x] Apply official double-chevron branding, correct mismatched PWA icons, rename the unused H2HO asset and unify authentication screens.
+- [x] Polish dashboard attention counts, stable tiles, one funding bar, pluralisation and neutral role badge; diagnose consent sources and sponsorship change without changing records.
+- [x] Replace sample white-label tenants with real organisations and balance landing headings.
+- [x] Run 313 tests, successful preview build and public desktop/mobile browser checks; record acceptance a–i in docs/audits/Login_Redirect_Logo_Fixes_Verification_2026-12-13.md.
+- [ ] Live owner/staff/new-user/Google/Slow 4G repeated sign-ins, actual redeploy, signed-in dashboard/sidebar and Umazi/non-admin checks — no test account; publishing not performed.
