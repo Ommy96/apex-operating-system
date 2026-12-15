@@ -2412,9 +2412,11 @@ export type Database = {
           created_at: string
           currency: string | null
           estimated_cost: number | null
+          evidence_path: string | null
           funded_amount: number
           id: string
           manual_status_note: string | null
+          met_by_distribution_id: string | null
           met_by_project_id: string | null
           met_by_sponsorship_id: string | null
           need_type_id: string
@@ -2424,6 +2426,8 @@ export type Database = {
           status: string
           status_source: string
           updated_at: string
+          verified_at: string | null
+          verified_by: string | null
         }
         ComputedFields: never
         Insert: {
@@ -2431,9 +2435,11 @@ export type Database = {
           created_at?: string
           currency?: string | null
           estimated_cost?: number | null
+          evidence_path?: string | null
           funded_amount?: number
           id?: string
           manual_status_note?: string | null
+          met_by_distribution_id?: string | null
           met_by_project_id?: string | null
           met_by_sponsorship_id?: string | null
           need_type_id: string
@@ -2443,15 +2449,19 @@ export type Database = {
           status?: string
           status_source?: string
           updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
         }
         Update: {
           beneficiary_id?: string
           created_at?: string
           currency?: string | null
           estimated_cost?: number | null
+          evidence_path?: string | null
           funded_amount?: number
           id?: string
           manual_status_note?: string | null
+          met_by_distribution_id?: string | null
           met_by_project_id?: string | null
           met_by_sponsorship_id?: string | null
           need_type_id?: string
@@ -2461,6 +2471,8 @@ export type Database = {
           status?: string
           status_source?: string
           updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
         }
         Relationships: [
           {
@@ -2468,6 +2480,13 @@ export type Database = {
             columns: ["beneficiary_id"]
             isOneToOne: false
             referencedRelation: "beneficiaries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "beneficiary_needs_distribution_fk"
+            columns: ["met_by_distribution_id"]
+            isOneToOne: false
+            referencedRelation: "distributions"
             referencedColumns: ["id"]
           },
           {
@@ -5918,6 +5937,248 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organizations_public_view"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      distribution_batches: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          deleted_at: string | null
+          id: string
+          name: string
+          notes: string | null
+          organization_id: string
+          planned_date: string | null
+          program_id: string | null
+          project_id: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          organization_id: string
+          planned_date?: string | null
+          program_id?: string | null
+          project_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          organization_id?: string
+          planned_date?: string | null
+          program_id?: string | null
+          project_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "distribution_batches_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "distribution_batches_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations_public_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "distribution_batches_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "programs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "distribution_batches_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "v_program_funding_summary"
+            referencedColumns: ["program_id"]
+          },
+          {
+            foreignKeyName: "distribution_batches_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "distribution_batches_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_funding_summary"
+            referencedColumns: ["project_id"]
+          },
+        ]
+      }
+      distributions: {
+        Row: {
+          batch_id: string | null
+          beneficiary_id: string | null
+          created_at: string
+          created_by: string | null
+          deleted_at: string | null
+          distributed_by: string | null
+          distribution_date: string
+          distribution_type: string
+          household_id: string | null
+          id: string
+          item_description: string
+          location: string | null
+          need_type_id: string | null
+          notes: string | null
+          organization_id: string
+          program_id: string | null
+          project_id: string | null
+          proof_path: string | null
+          quantity: number
+          source_cash_transfer_id: string | null
+          status: string
+          unit: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          batch_id?: string | null
+          beneficiary_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          distributed_by?: string | null
+          distribution_date?: string
+          distribution_type?: string
+          household_id?: string | null
+          id?: string
+          item_description: string
+          location?: string | null
+          need_type_id?: string | null
+          notes?: string | null
+          organization_id: string
+          program_id?: string | null
+          project_id?: string | null
+          proof_path?: string | null
+          quantity: number
+          source_cash_transfer_id?: string | null
+          status?: string
+          unit: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          batch_id?: string | null
+          beneficiary_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          distributed_by?: string | null
+          distribution_date?: string
+          distribution_type?: string
+          household_id?: string | null
+          id?: string
+          item_description?: string
+          location?: string | null
+          need_type_id?: string | null
+          notes?: string | null
+          organization_id?: string
+          program_id?: string | null
+          project_id?: string | null
+          proof_path?: string | null
+          quantity?: number
+          source_cash_transfer_id?: string | null
+          status?: string
+          unit?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "distributions_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "distribution_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "distributions_beneficiary_id_fkey"
+            columns: ["beneficiary_id"]
+            isOneToOne: false
+            referencedRelation: "beneficiaries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "distributions_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "distributions_need_type_id_fkey"
+            columns: ["need_type_id"]
+            isOneToOne: false
+            referencedRelation: "need_types"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "distributions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "distributions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations_public_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "distributions_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "programs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "distributions_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "v_program_funding_summary"
+            referencedColumns: ["program_id"]
+          },
+          {
+            foreignKeyName: "distributions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "distributions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_funding_summary"
+            referencedColumns: ["project_id"]
           },
         ]
       }
@@ -16721,6 +16982,10 @@ export type Database = {
         Row: {
           beneficiary_id: string
           correspondence_enabled: boolean
+          coverage: string | null
+          coverage_confirmed_at: string | null
+          coverage_confirmed_by: string | null
+          covered_need_type_ids: string[]
           created_at: string
           created_by: string | null
           donor_account_id: string | null
@@ -16742,6 +17007,10 @@ export type Database = {
         Insert: {
           beneficiary_id: string
           correspondence_enabled?: boolean
+          coverage?: string | null
+          coverage_confirmed_at?: string | null
+          coverage_confirmed_by?: string | null
+          covered_need_type_ids?: string[]
           created_at?: string
           created_by?: string | null
           donor_account_id?: string | null
@@ -16762,6 +17031,10 @@ export type Database = {
         Update: {
           beneficiary_id?: string
           correspondence_enabled?: boolean
+          coverage?: string | null
+          coverage_confirmed_at?: string | null
+          coverage_confirmed_by?: string | null
+          covered_need_type_ids?: string[]
           created_at?: string
           created_by?: string | null
           donor_account_id?: string | null
