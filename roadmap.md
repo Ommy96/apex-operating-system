@@ -111,3 +111,14 @@
 - [x] Replace sample white-label tenants with real organisations and balance landing headings.
 - [x] Run 313 tests, successful preview build and public desktop/mobile browser checks; record acceptance a–i in docs/audits/Login_Redirect_Logo_Fixes_Verification_2026-12-13.md.
 - [ ] Live owner/staff/new-user/Google/Slow 4G repeated sign-ins, actual redeploy, signed-in dashboard/sidebar and Umazi/non-admin checks — no test account; publishing not performed.
+
+## Remove finance — Stage 1 only
+- [x] Inventory money routes, files, functions, tables and columns; preserve all historical data.
+- [x] Confirm sponsor_relationships is the single sponsorship record going forward.
+- [ ] Owner-only organisation-scoped CSV ZIP archive with file counts and download audit.
+- [ ] Package/coverage/verified-needs model and shared scope coverage reader.
+- [ ] Quantity-only distributions, batches, delivery verification, migration and offline sheets.
+- [ ] Replace finance screens, donor reports/PDFs, dashboard cards, programme/project tabs and giving form.
+- [ ] Remove payment/disbursement functions, money inputs/copy and finance role modules; redirect old URLs.
+- [ ] Acceptance a–h including H2HO/Umazi/non-owner verification.
+- [ ] Stage 2 is held until explicit “Run Stage 2” and verified archive downloads.
