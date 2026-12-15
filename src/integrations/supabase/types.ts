@@ -19819,6 +19819,7 @@ export type Database = {
         }
         Returns: string
       }
+      prepare_finance_archive: { Args: { _org: string }; Returns: Json }
       prepare_reporting_nudge: {
         Args: { _obligation: string; _period: string }
         Returns: Json
@@ -19838,6 +19839,10 @@ export type Database = {
       recompute_need_status: {
         Args: { p_beneficiary_id: string }
         Returns: undefined
+      }
+      record_finance_archive_download: {
+        Args: { _archive: string; _org: string }
+        Returns: string
       }
       register_organization: {
         Args: {
