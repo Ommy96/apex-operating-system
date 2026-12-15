@@ -10,6 +10,7 @@ import { useOrganization } from '@/hooks/useOrganization';
 import { usePermissions } from '@/hooks/usePermissions';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
+import { FinanceArchive } from './FinanceArchive';
 
 export function OrganizationProfileSettings() {
   const { currentOrganization, refreshOrganization } = useOrganization();
@@ -131,6 +132,7 @@ export function OrganizationProfileSettings() {
           )}
         </CardContent>
       </Card>
+      <FinanceArchive />
     </div>
   );
 }
