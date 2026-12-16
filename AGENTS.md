@@ -50,4 +50,4 @@
 - Overlay glass and layer roles are global semantic tokens with solid mobile/contrast/transparency fallbacks; supporting page surfaces stay solid to preserve capture performance and legibility.
 - confirmSuccess wraps the existing toast, only in confirmed-success branches; loading controls keep labels and block repeat submissions.
 - Dashboard counts share paginated active-status facts and one gated attention list.
-- Organisation owner is `organizations.owner_user_id` (trigger-guarded), never a role name; owner-only RPCs check it via auth.uid().
+- Organisation owner is `organizations.owner_user_id` (trigger-guarded), never a role name; owner RPCs check it via auth.uid().
