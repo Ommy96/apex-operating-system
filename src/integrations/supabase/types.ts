@@ -12390,6 +12390,7 @@ export type Database = {
           onboarding_completed_at: string | null
           organization_type: string | null
           overdue_visit_days: number | null
+          owner_user_id: string | null
           ownership_type: string | null
           partner_granted_at: string | null
           partner_granted_by: string | null
@@ -12495,6 +12496,7 @@ export type Database = {
           onboarding_completed_at?: string | null
           organization_type?: string | null
           overdue_visit_days?: number | null
+          owner_user_id?: string | null
           ownership_type?: string | null
           partner_granted_at?: string | null
           partner_granted_by?: string | null
@@ -12599,6 +12601,7 @@ export type Database = {
           onboarding_completed_at?: string | null
           organization_type?: string | null
           overdue_visit_days?: number | null
+          owner_user_id?: string | null
           ownership_type?: string | null
           partner_granted_at?: string | null
           partner_granted_by?: string | null
