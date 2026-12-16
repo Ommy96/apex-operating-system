@@ -132,7 +132,7 @@ export function OrganizationProfileSettings() {
           )}
         </CardContent>
       </Card>
-      <FinanceArchive />
+      <FinanceArchive ownerUserId={(organization as any)?.owner_user_id} />
     </div>
   );
 }

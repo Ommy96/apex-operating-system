@@ -3,17 +3,20 @@ import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useOrganization } from '@/hooks/useOrganization';
+import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 
 interface Archive { archive_id: string; zip_base64: string; files: { name: string; row_count: number; scope_note: string }[] }
-export function FinanceArchive() {
+export function FinanceArchive({ ownerUserId }: { ownerUserId?: string | null }) {
   const { currentOrganization } = useOrganization();
+  const { user } = useAuth();
   const [archive, setArchive] = useState<Archive | null>(null);
   const [pending, setPending] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
   const orgId = currentOrganization?.organization_id;
-  const isOwner = currentOrganization?.user_role?.toLowerCase() === 'owner';
+  // Display only: the server re-checks membership and recorded ownership on every request.
+  const isOwner = !!user?.id && ownerUserId === user.id;
   if (!isOwner || !orgId) return null;
   const prepare = async () => {
     setPending(true);

@@ -115,9 +115,11 @@
 ## Remove finance — Stage 1 only
 - [x] Inventory money routes, files, functions, tables and columns; preserve all historical data.
 - [x] Confirm sponsor_relationships is the single sponsorship record going forward.
-- [ ] Owner-only organisation-scoped CSV ZIP archive with file counts and download audit.
-- [ ] Package/coverage/verified-needs model and shared scope coverage reader.
-- [ ] Quantity-only distributions, batches, delivery verification, migration and offline sheets.
+- [x] Owner-only organisation-scoped CSV ZIP archive with file counts and download audit; H2HO owner recorded (Brian Omari Ombogo). Signed-out and non-signed-in calls refused; signed-in owner/non-owner/Umazi download not exercised (no test sign-in).
+- [ ] Record an owner for Umazi, Heart Orphans and Growthgrove (none hold finance rows today).
+- [~] Coverage, covered-needs and need-verification fields added on sponsor_relationships/beneficiary_needs; shared useSponsorshipCoverage(scope) reader and screens not built.
+- [ ] Old need-status recompute still derives status from money; replace before removing cost fields.
+- [~] Quantity-only distributions and batches with scoped access and delivery-verifies-need rule exist in the database; cash_transfers has 0 rows so nothing to move. Pages, Field Mode bulk delivery and printable sheet not built.
 - [ ] Replace finance screens, donor reports/PDFs, dashboard cards, programme/project tabs and giving form.
 - [ ] Remove payment/disbursement functions, money inputs/copy and finance role modules; redirect old URLs.
 - [ ] Acceptance a–h including H2HO/Umazi/non-owner verification.

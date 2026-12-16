@@ -48,5 +48,6 @@
 - Visual elevation extends PageHeroHeader/DashboardLayout and shared UI primitives only; presentation components must not add data readers or change saves, so visual upgrades preserve access and reporting truth.
 - FoldSection and NavigationGroup use best-effort per-user preferences; validation, unread items and active navigation override closed preferences so important state remains visible.
 - Overlay glass and layer roles are global semantic tokens with solid mobile/contrast/transparency fallbacks; supporting page surfaces stay solid to preserve capture performance and legibility.
-- confirmSuccess wraps the existing toast and belongs only in confirmed-success branches; loading controls preserve labels and disable repeat submissions without changing operations.
-- Dashboard counts share paginated active-status facts; funding/activity reuse donorMoney; one permission-gated attention list prevents false all-clears.
+- confirmSuccess wraps the existing toast, only in confirmed-success branches; loading controls keep labels and block repeat submissions.
+- Dashboard counts share paginated active-status facts and one permission-gated attention list.
+- Organisation owner is `organizations.owner_user_id` (trigger-guarded), never a role name; owner-only RPCs check membership and owner from auth.uid().
