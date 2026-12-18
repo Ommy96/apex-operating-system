@@ -281,23 +281,19 @@ export function useAutomation() {
       report_period_end: string;
     }) => {
       // Generate report data by aggregating org stats
-      const [beneficiaries, programs, expenses] = await Promise.all([
+      const [beneficiaries, programs] = await Promise.all([
         supabase.from("beneficiaries").select("id, display_name, status, beneficiary_type", { count: "exact" }).eq("organization_id", orgId!).is("deleted_at", null),
         supabase.from("programs").select("id, name, is_active", { count: "exact" }).eq("organization_id", orgId!),
-        supabase.from("expenses").select("amount, status, expense_date").eq("organization_id", orgId!).gte("expense_date", values.report_period_start).lte("expense_date", values.report_period_end),
       ]);
 
-      const totalExpenses = (expenses.data || []).reduce((sum, e) => sum + (e.amount || 0), 0);
-      const approvedExpenses = (expenses.data || []).filter(e => (e.status || "").toLowerCase() === "approved").reduce((sum, e) => sum + (e.amount || 0), 0);
-
+      if (beneficiaries.error) throw beneficiaries.error;
+      if (programs.error) throw programs.error;
       const generatedData = {
         summary: {
           total_beneficiaries: beneficiaries.count || 0,
           active_beneficiaries: (beneficiaries.data || []).filter(b => (b.status || "").toLowerCase() === "active").length,
           total_programs: programs.count || 0,
           active_programs: (programs.data || []).filter(p => p.is_active).length,
-          total_expenditure: totalExpenses,
-          approved_expenditure: approvedExpenses,
         },
         generated_at: new Date().toISOString(),
         period: { start: values.report_period_start, end: values.report_period_end },

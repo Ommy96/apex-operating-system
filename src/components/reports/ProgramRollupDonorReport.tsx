@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { RestrictionBadge } from "@/components/funding/RestrictionBadge";
-import { CurrencyAmount } from "@/components/finance/CurrencyAmount";
 import { FileDown, Loader2 } from "lucide-react";
 import { exportNodeToPdf } from "@/lib/pdfExport";
 import { toast } from "sonner";
@@ -56,50 +55,22 @@ export function ProgramRollupDonorReport({
     queryKey: ["prog-roll-summaries", programId, projectIds.join("|")],
     enabled: projectIds.length > 0,
     queryFn: async () => {
-      const [{ data: bens }, { data: exps }] = await Promise.all([
-        sb
-          .from("beneficiary_services")
-          .select("project_id, beneficiary_id")
-          .in("project_id", projectIds)
-          .eq("status", "active"),
-        sb
-          .from("expenses")
-          .select("project_id, total_amount, amount")
-          .in("project_id", projectIds)
-          .gte("expense_date", periodStart)
-          .lte("expense_date", periodEnd),
-      ]);
+      const { data: bens, error } = await sb.from("beneficiary_services")
+        .select("project_id, beneficiary_id").in("project_id", projectIds).eq("status", "active");
+      if (error) throw error;
       const reach: Record<string, Set<string>> = {};
       (bens || []).forEach((b: any) => {
         (reach[b.project_id] ||= new Set()).add(b.beneficiary_id);
-      });
-      const spend: Record<string, number> = {};
-      (exps || []).forEach((e: any) => {
-        spend[e.project_id] = (spend[e.project_id] || 0) + Number(e.total_amount || e.amount || 0);
       });
       return (projects || []).map((p: any) => ({
         id: p.id,
         name: p.name,
         reach: reach[p.id]?.size || 0,
-        spend: spend[p.id] || 0,
       }));
     },
   });
 
-  const donorTotal = useQuery({
-    queryKey: ["prog-roll-donor-total", programId, donorAccountId],
-    queryFn: async () => {
-      const { data } = await sb
-        .from("allocations")
-        .select("amount_base")
-        .eq("program_id", programId)
-        .eq("donor_account_id", donorAccountId);
-      return (data || []).reduce((s: number, a: any) => s + Number(a.amount_base || 0), 0);
-    },
-  });
-
   const combinedReach = (projectSummaries.data || []).reduce((s, r) => s + r.reach, 0);
-  const combinedSpend = (projectSummaries.data || []).reduce((s, r) => s + r.spend, 0);
 
   const handleExport = async () => {
     if (!ref.current) return;
@@ -132,16 +103,12 @@ export function ProgramRollupDonorReport({
         <Separator />
 
         <Card>
-          <CardHeader><CardTitle className="text-base">Programme reach & spend</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">Programme reach</CardTitle></CardHeader>
           <CardContent>
-            <div className={`grid gap-4 text-center text-sm ${showMoney ? "grid-cols-3" : "grid-cols-2"}`}>
+            <div className={`grid gap-4 text-center text-sm grid-cols-2`}>
               <div><p className="text-2xl font-bold">{projects.length}</p><p className="text-muted-foreground">Projects</p></div>
               <div><p className="text-2xl font-bold">{combinedReach}</p><p className="text-muted-foreground">Combined reach</p></div>
-              {showMoney && <div><p className="text-2xl font-bold"><CurrencyAmount amount={combinedSpend} currency="KES" /></p><p className="text-muted-foreground">Spent in period</p></div>}
             </div>
-            {showMoney && <p className="text-xs text-muted-foreground mt-3">
-              Your contribution allocated to this programme: <span className="font-medium"><CurrencyAmount amount={donorTotal.data || 0} currency="KES" /></span>. All figures in KES equivalent.
-            </p>}
           </CardContent>
         </Card>
 
@@ -184,14 +151,13 @@ export function ProgramRollupDonorReport({
             ) : (
               <Table>
                 <TableHeader>
-                  <TableRow><TableHead>Project</TableHead><TableHead className="text-right">Reach</TableHead>{showMoney && <TableHead className="text-right">Spent</TableHead>}</TableRow>
+                  <TableRow><TableHead>Project</TableHead><TableHead className="text-right">Reach</TableHead></TableRow>
                 </TableHeader>
                 <TableBody>
                   {(projectSummaries.data || []).map((p) => (
                     <TableRow key={p.id}>
                       <TableCell className="text-sm">{p.name}</TableCell>
                       <TableCell className="text-right text-sm">{p.reach}</TableCell>
-                      {showMoney && <TableCell className="text-right text-sm"><CurrencyAmount amount={p.spend} currency="KES" /></TableCell>}
                     </TableRow>
                   ))}
                 </TableBody>

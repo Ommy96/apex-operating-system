@@ -176,7 +176,6 @@ export function WorkspaceSidebar() {
       label: "Funding & sponsorship",
       items: [
         { title: "Donors", url: "/donors", icon: HandCoins, show: can.viewDonors },
-        { title: "Funding Intelligence", url: "/funding/intelligence", icon: TrendingUp, show: can.viewFinancials },
         { title: "Allocation Engine", url: "/funding/allocation-engine", icon: Coins, show: can.viewFinancials },
         { title: "Donations Inbox", url: "/funding/donations-inbox", icon: Inbox, show: can.viewFinancials },
       ],
@@ -184,7 +183,7 @@ export function WorkspaceSidebar() {
     {
       label: "Operations",
       items: [
-        { title: "Financial", url: "/financial", icon: Wallet, show: can.viewFinancials },
+        { title: "Distributions", url: "/distributions", icon: ClipboardList, show: can.viewBeneficiaries },
         { title: "HR & Staff", url: "/hr", icon: UserCog, show: can.viewHR },
         { title: "Branches", url: "/branches", icon: Building2, show: can.viewBranches },
         { title: "Field Mode", url: "/field-mode", icon: Smartphone, show: true },
@@ -237,7 +236,6 @@ export function WorkspaceSidebar() {
       items: [
         { title: "M&E", url: "/me", icon: TrendingUp, show: deptModules.has("indicators") || deptModules.has("results") },
         { title: "Grants", url: "/financial", icon: HandCoins, show: deptModules.has("grants") },
-        { title: "Budgets", url: "/financial", icon: Wallet, show: deptModules.has("budgets") && !deptModules.has("grants") },
       ],
     },
   ];

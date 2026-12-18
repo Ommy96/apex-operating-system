@@ -112,7 +112,7 @@
 - [x] Run 313 tests, successful preview build and public desktop/mobile browser checks; record acceptance a–i in docs/audits/Login_Redirect_Logo_Fixes_Verification_2026-12-13.md.
 - [ ] Live owner/staff/new-user/Google/Slow 4G repeated sign-ins, actual redeploy, signed-in dashboard/sidebar and Umazi/non-admin checks — no test account; publishing not performed.
 
-## Remove finance — Stage 1 only
+## Remove finance — Stage 1 replacements and Stage 2 cleanup
 - [x] Inventory money routes, files, functions, tables and columns; preserve all historical data.
 - [x] Confirm sponsor_relationships is the single sponsorship record going forward.
 - [x] Owner-only organisation-scoped CSV ZIP archive with file counts and download audit; H2HO owner recorded (Brian Omari Ombogo). Signed-out and non-signed-in calls refused; signed-in owner/non-owner/Umazi download not exercised (no test sign-in).
@@ -123,4 +123,7 @@
 - [ ] Replace finance screens, donor reports/PDFs, dashboard cards, programme/project tabs and giving form.
 - [ ] Remove payment/disbursement functions, money inputs/copy and finance role modules; redirect old URLs.
 - [ ] Acceptance a–h including H2HO/Umazi/non-owner verification.
-- [ ] Stage 2 is held until explicit “Run Stage 2” and verified archive downloads.
+- [x] Stage 2 authorised; user waived archive verification.
+- [ ] Retire finance-only routes/screens/payment functions and remove their isolated table dependencies.
+- [ ] Remove remaining donor/reporting money readers before dropping the ledger/allocation tables and shared money columns.
+- [ ] Verify generated types, tests and running pages after cleanup.

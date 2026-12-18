@@ -262,35 +262,6 @@ const ProjectDashboard = () => {
     enabled: !!projectId && !isLoading,
   });
 
-  // Fetch expenses for this project or parent program
-  const { data: expenses = [] } = useQuery({
-    queryKey: ['project-expenses', projectId, project?.program_id],
-    queryFn: async () => {
-      if (!projectId) return [];
-      // Try project-level expenses first
-      const { data: projData, error: pErr } = await supabase
-        .from('expenses')
-        .select('*')
-        .eq('project_id', projectId)
-        .order('expense_date', { ascending: false });
-      if (pErr) throw pErr;
-      if (projData && projData.length > 0) return projData;
-
-      // Fallback to program-level expenses
-      if (project?.program_id) {
-        const { data: progData, error: prErr } = await supabase
-          .from('expenses')
-          .select('*')
-          .eq('program_id', project.program_id)
-          .order('expense_date', { ascending: false });
-        if (prErr) throw prErr;
-        return progData || [];
-      }
-      return [];
-    },
-    enabled: !!projectId && !isLoading,
-  });
-
   // Fetch donor contributions linked to this project's beneficiaries
   const { data: donorContributions = [] } = useQuery({
     queryKey: ['project-donor-contributions', projectId, enrolledBeneficiaries],
@@ -342,7 +313,6 @@ const ProjectDashboard = () => {
   const totalDirectFunding = projectFunding.reduce((sum: number, g: any) => sum + (g.amount || 0), 0);
   const totalDonorFunding = donorContributions.reduce((sum: number, d: any) => sum + (d.amount_received || 0), 0);
   const totalFunding = totalDirectFunding + totalDonorFunding;
-  const totalExpenses = expenses.reduce((sum: number, e: any) => sum + (e.amount || 0), 0);
   const totalFundingRequired = enrolledBeneficiaries.reduce((sum: number, b: any) => sum + (b.funding_required || 0), 0);
   const fundingGap = Math.max(totalFundingRequired - totalFunding, 0);
   const fundingCoverage = totalFundingRequired > 0 ? Math.min(Math.round((totalFunding / totalFundingRequired) * 100), 100) : (totalFunding > 0 ? 100 : 0);
@@ -821,66 +791,6 @@ const ProjectDashboard = () => {
                           </TableCell>
                           <TableCell className="text-muted-foreground text-sm">
                             {d.donation_date ? format(new Date(d.donation_date), 'dd MMM yyyy') : '-'}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Expenses (folded into Funding) */}
-        <TabsContent value="funding" className="mt-4">
-          <Card>
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="text-base">Expenses</CardTitle>
-                  <CardDescription>Total spent: {formatCurrency(totalExpenses)}</CardDescription>
-                </div>
-                {totalBudget > 0 && (
-                  <div className="text-right">
-                    <p className="text-xs text-muted-foreground">Budget Utilization</p>
-                    <p className={`text-lg font-bold ${totalExpenses > totalBudget ? 'text-destructive' : 'text-foreground'}`}>
-                      {Math.round((totalExpenses / totalBudget) * 100)}%
-                    </p>
-                  </div>
-                )}
-              </div>
-            </CardHeader>
-            <CardContent>
-              {expenses.length === 0 ? (
-                <p className="text-center text-muted-foreground py-8">No expenses recorded for this project</p>
-              ) : (
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Title</TableHead>
-                        <TableHead>Category</TableHead>
-                        <TableHead className="text-right">Amount</TableHead>
-                        <TableHead>Date</TableHead>
-                        <TableHead>Status</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {expenses.map((e: any) => (
-                        <TableRow key={e.id}>
-                          <TableCell className="font-medium">{e.title}</TableCell>
-                          <TableCell className="text-muted-foreground text-sm">{e.category || '-'}</TableCell>
-                          <TableCell className="text-right font-mono text-destructive">
-                            {formatCurrency(e.amount || 0)}
-                          </TableCell>
-                          <TableCell className="text-muted-foreground text-sm">
-                            {e.expense_date ? format(new Date(e.expense_date), 'dd MMM yyyy') : '-'}
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant="outline" className="text-xs capitalize">
-                              {e.status || 'pending'}
-                            </Badge>
                           </TableCell>
                         </TableRow>
                       ))}

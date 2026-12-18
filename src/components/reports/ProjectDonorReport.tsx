@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { RestrictionBadge } from "@/components/funding/RestrictionBadge";
-import { CurrencyAmount } from "@/components/finance/CurrencyAmount";
 import { FileDown, Loader2 } from "lucide-react";
 import { exportNodeToPdf } from "@/lib/pdfExport";
 import { useDonorResults } from '@/hooks/useResultsFramework';
@@ -64,40 +63,9 @@ export const ProjectDonorReport = forwardRef<HTMLDivElement, Props>(function Pro
     },
   });
 
-  const allocations = useQuery({
-    queryKey: ["donor-scope-project-alloc", projectId, donorAccountId],
-    queryFn: async () => {
-      const { data } = await sb
-        .from("allocations")
-        .select("amount_base, base_currency, restriction, status")
-        .eq("project_id", projectId)
-        .eq("donor_account_id", donorAccountId);
-      return data || [];
-    },
-  });
-
-  const expenses = useQuery({
-    queryKey: ["donor-scope-project-exp", projectId, periodStart, periodEnd],
-    queryFn: async () => {
-      const { data } = await sb
-        .from("expenses")
-        .select("total_amount, amount, currency, expense_date")
-        .eq("project_id", projectId)
-        .gte("expense_date", periodStart)
-        .lte("expense_date", periodEnd);
-      return data || [];
-    },
-  });
-
   const approved = useDonorResults();
   const indicators = { data: approved.data?.filter(r => r.period_start === periodStart && r.period_end === periodEnd && r.snapshot.program_ids?.includes(project.data?.program_id)).map(r => ({ ...r.snapshot, target_value: r.snapshot.target, report_version: r.version })) ?? [] };
 
-  const totalAllocated = (allocations.data || []).reduce((s: number, a: any) => s + Number(a.amount_base || 0), 0);
-  const totalSpent = (expenses.data || []).reduce(
-    (s: number, e: any) => s + Number(e.total_amount || e.amount || 0),
-    0,
-  );
-  const budget = Number(project.data?.budget || project.data?.budget_amount || 0);
   const totalBens = (beneficiaries.data || []).length;
   const male = (beneficiaries.data || []).filter((b: any) => b.beneficiary?.gender === "Male").length;
   const female = (beneficiaries.data || []).filter((b: any) => b.beneficiary?.gender === "Female").length;
@@ -147,29 +115,6 @@ export const ProjectDonorReport = forwardRef<HTMLDivElement, Props>(function Pro
               <div><p className="text-2xl font-bold">{male}</p><p className="text-muted-foreground">Male</p></div>
               <div><p className="text-2xl font-bold">{female}</p><p className="text-muted-foreground">Female</p></div>
             </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader><CardTitle className="text-base">Financials</CardTitle></CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-3 gap-4 text-sm">
-              <div>
-                <p className="text-muted-foreground text-xs">Project budget</p>
-                <p className="font-semibold"><CurrencyAmount amount={budget} currency="KES" /></p>
-              </div>
-              <div>
-                <p className="text-muted-foreground text-xs">Your allocation</p>
-                <p className="font-semibold"><CurrencyAmount amount={totalAllocated} currency="KES" /></p>
-              </div>
-              <div>
-                <p className="text-muted-foreground text-xs">Spent in period</p>
-                <p className="font-semibold"><CurrencyAmount amount={totalSpent} currency="KES" /></p>
-              </div>
-            </div>
-            <p className="mt-3 text-xs text-muted-foreground">
-              All figures shown in KES equivalent using recorded FX rate. <RestrictionBadge restriction={restriction} className="ml-1" />
-            </p>
           </CardContent>
         </Card>
 

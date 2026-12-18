@@ -10,7 +10,6 @@ import { useOrgSettings } from '@/hooks/useOrgSettings';
 import { UnsavedBar } from '@/components/settings/UnsavedBar';
 
 const SERVICE_DEFAULTS = {
-  mpesa: false,
   resend: true,
   whatsapp: false,
   africasTalkingSms: false,
@@ -72,14 +71,12 @@ export function IntegrationSettings({ section }: Props) {
 
   // int-services
   const CONNECTABLE = [
-    { key: 'mpesa' as const, name: 'M-Pesa', desc: 'Mobile money disbursement and collection' },
     { key: 'resend' as const, name: 'Resend', desc: 'Transactional email delivery' },
     { key: 'whatsapp' as const, name: 'WhatsApp Business', desc: 'Outbound WhatsApp campaigns and alerts' },
     { key: 'africasTalkingSms' as const, name: "Africa's Talking SMS", desc: 'Bulk SMS to beneficiaries and staff' },
   ];
 
   const COMING_SOON = [
-    { name: 'QuickBooks', desc: 'Accounting software sync' },
     { name: 'Mailchimp', desc: 'Email marketing integration' },
     { name: 'Google Workspace', desc: 'Google Drive & Calendar sync' },
     { name: 'Power BI', desc: 'Business intelligence connector' },

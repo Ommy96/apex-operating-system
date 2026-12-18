@@ -226,137 +226,6 @@ export function useProgrammeIntelligence(filters: AnalyticsFilters) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Funding intelligence                                                */
-/* ------------------------------------------------------------------ */
-
-export function useFundingIntelligence(filters: AnalyticsFilters) {
-  const { currentOrganization } = useOrganization();
-  const orgId = currentOrganization?.organization_id;
-  const fromIso = toIso(filters.dateRange?.from);
-  const toIsoStr = toIso(filters.dateRange?.to);
-
-  return useQuery({
-    queryKey: ["analytics-funding", orgId, fromIso, toIsoStr, filters.programId],
-    enabled: !!orgId,
-    staleTime: 60_000,
-    queryFn: async () => {
-      // Program-level donations
-      let progDonQ = supabase
-        .from("program_donors")
-        .select("contribution_amount, contribution_date, donor_name, program_id")
-        .eq("organization_id", orgId!);
-      if (filters.programId !== "all") progDonQ = progDonQ.eq("program_id", filters.programId);
-      if (fromIso) progDonQ = progDonQ.gte("contribution_date", fromIso);
-      if (toIsoStr) progDonQ = progDonQ.lte("contribution_date", toIsoStr);
-      const { data: progDonors = [] } = await progDonQ;
-
-      // Beneficiary sponsorships
-      let benDonQ = supabase
-        .from("beneficiary_donors")
-        .select("amount_received, donation_date, donor_name, program_id")
-        .eq("organization_id", orgId!);
-      if (filters.programId !== "all") benDonQ = benDonQ.eq("program_id", filters.programId);
-      if (fromIso) benDonQ = benDonQ.gte("donation_date", fromIso);
-      if (toIsoStr) benDonQ = benDonQ.lte("donation_date", toIsoStr);
-      const { data: benDonors = [] } = await benDonQ;
-
-      // Grants
-      const { data: grants = [] } = await supabase
-        .from("grants")
-        .select("grant_amount, amount_received, status, end_date, application_deadline, donor_name, currency")
-        .eq("organization_id", orgId!);
-
-      // Expenses (within range)
-      let expQ = supabase
-        .from("expenses")
-        .select("amount, expense_date, program_id, currency")
-        .eq("organization_id", orgId!);
-      if (filters.programId !== "all") expQ = expQ.eq("program_id", filters.programId);
-      if (fromIso) expQ = expQ.gte("expense_date", fromIso);
-      if (toIsoStr) expQ = expQ.lte("expense_date", toIsoStr);
-      const { data: expenses = [] } = await expQ;
-
-      const programContribTotal = (progDonors ?? []).reduce(
-        (s, x) => s + Number(x.contribution_amount ?? 0),
-        0,
-      );
-      const sponsorshipTotal = (benDonors ?? []).reduce(
-        (s, x) => s + Number(x.amount_received ?? 0),
-        0,
-      );
-      const grantsReceived = (grants ?? []).reduce((s, x) => s + Number(x.amount_received ?? 0), 0);
-      const grantsAwarded = (grants ?? []).reduce((s, x) => s + Number(x.grant_amount ?? 0), 0);
-      const totalIncome = programContribTotal + sponsorshipTotal + grantsReceived;
-      const totalExpenses = (expenses ?? []).reduce((s, x) => s + Number(x.amount ?? 0), 0);
-      const burnRate = totalIncome > 0 ? (totalExpenses / totalIncome) * 100 : 0;
-
-      // Donor mix (top 6 by total contribution)
-      const donorTotals: Record<string, number> = {};
-      (progDonors ?? []).forEach((d) => {
-        const name = d.donor_name ?? "Unknown";
-        donorTotals[name] = (donorTotals[name] ?? 0) + Number(d.contribution_amount ?? 0);
-      });
-      (benDonors ?? []).forEach((d) => {
-        const name = d.donor_name ?? "Unknown";
-        donorTotals[name] = (donorTotals[name] ?? 0) + Number(d.amount_received ?? 0);
-      });
-      const topDonors = Object.entries(donorTotals)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 6)
-        .map(([name, total]) => ({ name, total }));
-
-      // Income trend by month
-      const monthly: Record<string, { income: number; expense: number }> = {};
-      const ensure = (k: string) => (monthly[k] ||= { income: 0, expense: 0 });
-      const monthKey = (iso: string | null) => {
-        if (!iso) return null;
-        const d = new Date(iso);
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-      };
-      (progDonors ?? []).forEach((d) => {
-        const k = monthKey(d.contribution_date);
-        if (k) ensure(k).income += Number(d.contribution_amount ?? 0);
-      });
-      (benDonors ?? []).forEach((d) => {
-        const k = monthKey(d.donation_date);
-        if (k) ensure(k).income += Number(d.amount_received ?? 0);
-      });
-      (expenses ?? []).forEach((e) => {
-        const k = monthKey(e.expense_date);
-        if (k) ensure(k).expense += Number(e.amount ?? 0);
-      });
-      const cashflowTrend = Object.entries(monthly)
-        .sort((a, b) => a[0].localeCompare(b[0]))
-        .map(([month, v]) => ({ month, income: v.income, expense: v.expense }));
-
-      // Grants ending soon (<=60 days)
-      const horizon = Date.now() + 60 * 86400_000;
-      const grantsExpiring = (grants ?? []).filter(
-        (g) => g.end_date && new Date(g.end_date).getTime() >= Date.now() && new Date(g.end_date).getTime() <= horizon,
-      ).length;
-
-      const distinctDonors = Object.keys(donorTotals).length;
-      const sponsorshipCoveragePct = grantsAwarded > 0 ? (grantsReceived / grantsAwarded) * 100 : 0;
-
-      return {
-        programContribTotal,
-        sponsorshipTotal,
-        grantsReceived,
-        grantsAwarded,
-        totalIncome,
-        totalExpenses,
-        burnRate,
-        distinctDonors,
-        grantsExpiring,
-        sponsorshipCoveragePct,
-        topDonors,
-        cashflowTrend,
-      };
-    },
-  });
-}
-
-/* ------------------------------------------------------------------ */
 /* Visitation intelligence                                             */
 /* ------------------------------------------------------------------ */
 
@@ -807,33 +676,8 @@ export function useForecastIntelligence(filters: AnalyticsFilters) {
         .eq("organization_id", orgId!)
         .is("deleted_at", null)
         .gte("created_at", startIso);
-      const { data: ben = [] } = await benQ;
-
-      // Income (program donors + beneficiary donors)
-      let progDonQ = supabase
-        .from("program_donors")
-        .select("contribution_amount, contribution_date, program_id")
-        .eq("organization_id", orgId!)
-        .gte("contribution_date", startIso);
-      if (filters.programId !== "all") progDonQ = progDonQ.eq("program_id", filters.programId);
-      const { data: progDonors = [] } = await progDonQ;
-
-      let benDonQ = supabase
-        .from("beneficiary_donors")
-        .select("amount_received, donation_date, program_id")
-        .eq("organization_id", orgId!)
-        .gte("donation_date", startIso);
-      if (filters.programId !== "all") benDonQ = benDonQ.eq("program_id", filters.programId);
-      const { data: benDonors = [] } = await benDonQ;
-
-      // Expenses
-      let expQ = supabase
-        .from("expenses")
-        .select("amount, expense_date, program_id")
-        .eq("organization_id", orgId!)
-        .gte("expense_date", startIso);
-      if (filters.programId !== "all") expQ = expQ.eq("program_id", filters.programId);
-      const { data: expenses = [] } = await expQ;
+      const { data: ben = [], error: benError } = await benQ;
+      if (benError) throw benError;
 
       // Build month buckets (last 12)
       const months: string[] = [];
@@ -858,26 +702,8 @@ export function useForecastIntelligence(filters: AnalyticsFilters) {
         if (i >= 0) benSeries[i] += 1;
       });
 
-      const incomeSeries = new Array(months.length).fill(0) as number[];
-      progDonors.forEach((d: any) => {
-        const i = monthIdx(d.contribution_date);
-        if (i >= 0) incomeSeries[i] += Number(d.contribution_amount ?? 0);
-      });
-      benDonors.forEach((d: any) => {
-        const i = monthIdx(d.donation_date);
-        if (i >= 0) incomeSeries[i] += Number(d.amount_received ?? 0);
-      });
-
-      const expenseSeries = new Array(months.length).fill(0) as number[];
-      expenses.forEach((e: any) => {
-        const i = monthIdx(e.expense_date);
-        if (i >= 0) expenseSeries[i] += Number(e.amount ?? 0);
-      });
-
       const PROJECT = 6;
       const benForecast = forecastLinear(benSeries, PROJECT);
-      const incomeForecast = forecastLinear(incomeSeries, PROJECT);
-      const expenseForecast = forecastLinear(expenseSeries, PROJECT);
 
       const futureLabels: string[] = [];
       const f = new Date(end.getFullYear(), end.getMonth() + 1, 1);
@@ -902,14 +728,8 @@ export function useForecastIntelligence(filters: AnalyticsFilters) {
 
       return {
         beneficiaryGrowthSeries: buildSeries(benSeries, benForecast),
-        incomeSeries: buildSeries(incomeSeries, incomeForecast),
-        expenseSeries: buildSeries(expenseSeries, expenseForecast),
         beneficiaryAvgGrowth: averageGrowthRate(benSeries),
-        incomeAvgGrowth: averageGrowthRate(incomeSeries),
-        expenseAvgGrowth: averageGrowthRate(expenseSeries),
         projectedBeneficiaries6Mo: benForecast.reduce((s, v) => s + v, 0),
-        projectedIncome6Mo: incomeForecast.reduce((s, v) => s + v, 0),
-        projectedExpense6Mo: expenseForecast.reduce((s, v) => s + v, 0),
       };
     },
   });

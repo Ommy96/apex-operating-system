@@ -34,10 +34,6 @@ const settingsSections: SettingsSection[] = [
   // M&E
   { id: 'me-logframe', label: 'LogFrame & Indicators', icon: Target, description: 'Templates, formulas, frequency', category: 'Monitoring & Evaluation' },
   { id: 'me-surveys', label: 'Surveys & Scoring', icon: ClipboardList, description: 'Survey templates, risk weights', category: 'Monitoring & Evaluation' },
-  // Financial
-  { id: 'fin-currency', label: 'Currency & Localization', icon: Globe, description: 'Base currency, exchange rates', category: 'Financial' },
-  { id: 'fin-budget', label: 'Budget Controls', icon: Wallet, description: 'Approval workflows, thresholds', category: 'Financial' },
-  { id: 'fin-categories', label: 'Financial Categories', icon: DollarSign, description: 'Expense, funding, grant types', category: 'Financial' },
   // Automation
   { id: 'auto-workflows', label: 'Workflows & Triggers', icon: Zap, description: 'Automation rules, escalations', category: 'Automation' },
   { id: 'auto-alerts', label: 'Alerts & Notifications', icon: Bell, description: 'Email, SMS, in-app alerts', category: 'Automation' },
@@ -72,7 +68,6 @@ const categoryIcons: Record<string, any> = {
   'Organization': Building2,
   'User & Access': Users,
   'Monitoring & Evaluation': Target,
-  'Financial': Wallet,
   'Automation': Zap,
   'Compliance': FileText,
   'Partners & Volunteers': Handshake,

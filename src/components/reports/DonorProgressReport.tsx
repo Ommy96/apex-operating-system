@@ -9,7 +9,6 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Separator } from "@/components/ui/separator";
 import { FileDown, RefreshCw, Save, Send, Loader2 } from "lucide-react";
-import { GrantFinancialReport } from "./GrantFinancialReport";
 import { toast } from "sonner";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
@@ -215,13 +214,6 @@ export function DonorProgressReport({ projectId, grantId, reportingPeriodStart, 
                 </TableBody>
               </Table>
             )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader><CardTitle className="text-base">5. Financial Summary</CardTitle></CardHeader>
-          <CardContent>
-            <GrantFinancialReport grantId={grantId} reportingPeriodStart={reportingPeriodStart} reportingPeriodEnd={reportingPeriodEnd} />
           </CardContent>
         </Card>
 

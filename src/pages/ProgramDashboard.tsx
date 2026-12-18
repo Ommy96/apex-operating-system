@@ -38,7 +38,6 @@ import { SustainabilityPlan } from "@/components/programs/SustainabilityPlan";
 import { ProjectActivitiesTab } from "@/components/activities/ProjectActivitiesTab";
 import { ProgramOnlyEnrollments } from "@/components/programs/ProgramOnlyEnrollments";
 import { format, differenceInDays, isPast, isFuture } from "date-fns";
-import { FundingHealthBadge } from "@/components/finance/FundingHealthBadge";
 import { GenerateWithAIButton } from "@/components/ai/GenerateWithAIButton";
 import { canAssignTeam, TEAM_TAB } from "@/lib/teamAssignment";
 
@@ -313,11 +312,6 @@ const ProgramDashboard = () => {
                 programId={programId}
                 organizationId={currentOrganization.organization_id}
               />
-            )}
-            {programId && (
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <FundingHealthBadge programId={programId} />
-              </div>
             )}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Program Details */}

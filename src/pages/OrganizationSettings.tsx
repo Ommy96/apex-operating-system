@@ -16,7 +16,6 @@ import { BrandingSettings } from '@/components/settings/BrandingSettings';
 import { ComplianceDocumentsSettings } from '@/components/settings/ComplianceDocumentsSettings';
 import { BeneficiaryDataSettings } from '@/components/settings/BeneficiaryDataSettings';
 import { MESettings } from '@/components/settings/MESettings';
-import { FinancialSettings } from '@/components/settings/FinancialSettings';
 import { UserAccessSettings } from '@/components/settings/UserAccessSettings';
 import { NotificationSettings } from '@/components/settings/NotificationSettings';
 import { IntegrationSettings } from '@/components/settings/IntegrationSettings';
@@ -96,7 +95,6 @@ export default function OrganizationSettings() {
       case 'doctypes':      return <DocumentTypesSettings />;
       case 'interests':     return <InterestTypesSettings />;
       case 'terminology':   return <TerminologySettings />;
-      case 'financial':     return <FinancialSettings section="fin-currency" />;
       case 'departments':   return <DepartmentsSettings />;
       case 'access':        return <UserAccessSettings section="user-settings" />;
       case 'notifications': return <NotificationSettings />;

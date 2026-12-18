@@ -49,8 +49,6 @@ const OrganizationSettings = lazyWithRetry(() => import("./pages/OrganizationSet
 const InferaAdminDashboard = lazyWithRetry(() => import("./pages/InferaAdminDashboard"));
 const Analytics = lazyWithRetry(() => import("./pages/Analytics"));
 const RoleManagement = lazyWithRetry(() => import("./pages/RoleManagement"));
-const FinancialSuite = lazyWithRetry(() => import("./pages/FinancialSuite"));
-const FundingIntelligence = lazyWithRetry(() => import("./pages/FundingIntelligence"));
 const AllocationEngine = lazyWithRetry(() => import("./pages/AllocationEngine"));
 const DonationsInbox = lazyWithRetry(() => import("./pages/DonationsInbox"));
 const GrantDiscovery = lazyWithRetry(() => import("./pages/GrantDiscovery"));
@@ -75,6 +73,7 @@ const Households = lazyWithRetry(() => import("./pages/Households"));
 const WaitlistManagement = lazyWithRetry(() => import("./pages/WaitlistManagement"));
 const Alumni = lazyWithRetry(() => import("./pages/Alumni"));
 
+const Distributions = lazyWithRetry(() => import("./pages/Distributions"));
 const SponsorshipPackages = lazyWithRetry(() => import("./pages/SponsorshipPackages"));
 const ConsentOverview = lazyWithRetry(() => import("./pages/ConsentOverview"));
 const VisitManagement = lazyWithRetry(() => import("./pages/VisitManagement"));
@@ -89,8 +88,6 @@ const SafeguardingDashboard = lazyWithRetry(() => import("./pages/SafeguardingDa
 const DeduplicationReview = lazyWithRetry(() => import("./pages/DeduplicationReview"));
 
 // Sprint 3 pages
-const CashTransfers = lazyWithRetry(() => import("./pages/CashTransfers"));
-const ExpenseClaims = lazyWithRetry(() => import("./pages/ExpenseClaims"));
 
 // Sprint 4 pages
 const LessonsLearned = lazyWithRetry(() => import("./pages/LessonsLearned"));
@@ -290,16 +287,8 @@ const App = () => (
               <Navigate to="/projects?view=workplan" replace />
             } />
             <Route path="/portfolio" element={<Navigate to="/programs-management" replace />} />
-            <Route path="/financial" element={
-              <ProtectedRoute requirePermission={{ module: 'financial', action: 'view', resource: 'financials' }}>
-                <DashboardLayout><LazyRoute><FinancialSuite /></LazyRoute></DashboardLayout>
-              </ProtectedRoute>
-            } />
-            <Route path="/funding/intelligence" element={
-              <ProtectedRoute requirePermission={{ module: 'financial', action: 'view', resource: 'financials' }}>
-                <DashboardLayout><LazyRoute><FundingIntelligence /></LazyRoute></DashboardLayout>
-              </ProtectedRoute>
-            } />
+            <Route path="/financial" element={<Navigate to="/donors" replace />} />
+            <Route path="/funding/intelligence" element={<Navigate to="/donors" replace />} />
             <Route path="/funding/allocation-engine" element={
               <ProtectedRoute requirePermission={{ module: 'financial', action: 'view', resource: 'financials' }}>
                 <DashboardLayout><LazyRoute><AllocationEngine /></LazyRoute></DashboardLayout>
@@ -473,17 +462,13 @@ const App = () => (
               </ProtectedRoute>
             } />
 
-            {/* Sprint 3: Financial routes */}
-            <Route path="/cash-transfers" element={
-              <ProtectedRoute requirePermission={{ module: 'financial', action: 'view', resource: 'financials' }}>
-                <DashboardLayout><LazyRoute><CashTransfers /></LazyRoute></DashboardLayout>
+            <Route path="/distributions" element={
+              <ProtectedRoute requirePermission={{ module: 'beneficiaries', action: 'view', resource: 'beneficiaries' }}>
+                <DashboardLayout><LazyRoute><Distributions /></LazyRoute></DashboardLayout>
               </ProtectedRoute>
             } />
-            <Route path="/expense-claims" element={
-              <ProtectedRoute>
-                <DashboardLayout><LazyRoute><ExpenseClaims /></LazyRoute></DashboardLayout>
-              </ProtectedRoute>
-            } />
+            <Route path="/cash-transfers" element={<Navigate to="/distributions" replace />} />
+            <Route path="/expense-claims" element={<Navigate to="/tasks" replace />} />
 
             {/* Sprint 4 routes */}
             <Route path="/lessons-learned" element={

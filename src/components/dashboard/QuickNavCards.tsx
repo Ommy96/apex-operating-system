@@ -25,19 +25,18 @@ export function QuickNavCards() {
     queryKey: ["dashboard-nav-counts", orgId],
     queryFn: async () => {
       if (!orgId) return null;
-      const [beneficiaries, programs, projects, donors, expenses] = await Promise.all([
+      const [beneficiaries, programs, projects, donors] = await Promise.all([
         supabase.from("beneficiaries").select("id", { count: "exact", head: true }).eq("organization_id", orgId).eq("status", "active").is("deleted_at", null),
         supabase.from("programs").select("id", { count: "exact", head: true }).eq("organization_id", orgId).eq("is_active", true),
         supabase.from("projects").select("id", { count: "exact", head: true }).eq("organization_id", orgId),
         supabase.from("beneficiary_donors").select("id", { count: "exact", head: true }).eq("organization_id", orgId),
-        supabase.from("expenses").select("id", { count: "exact", head: true }).eq("organization_id", orgId),
       ]);
+      for (const result of [beneficiaries, programs, projects, donors]) { if (result.error) throw result.error; }
       return {
         beneficiaries: beneficiaries.count ?? 0,
         programs: programs.count ?? 0,
         projects: projects.count ?? 0,
         donors: donors.count ?? 0,
-        expenses: expenses.count ?? 0,
       };
     },
     enabled: !!orgId,
@@ -49,7 +48,6 @@ export function QuickNavCards() {
     { title: "Programs", icon: Target, path: "/programs-management", count: counts?.programs ?? null, subtitle: "Active programs" },
     { title: "Projects", icon: FolderKanban, path: "/programs-management", count: counts?.projects ?? null, subtitle: "Total projects" },
     { title: "Donors", icon: HandCoins, path: "/beneficiaries", count: counts?.donors ?? null, subtitle: "Sponsor records" },
-    { title: "Finance", icon: Wallet, path: "/financial", count: counts?.expenses ?? null, subtitle: "Expense records" },
     { title: "M&E", icon: BarChart3, path: "/me-suite", count: null, subtitle: "Monitoring & Evaluation" },
     { title: "Analytics", icon: BarChart3, path: "/analytics", count: null, subtitle: "Reports & insights" },
     { title: "Documents", icon: FileText, path: "/document-management", count: null, subtitle: "File management" },
