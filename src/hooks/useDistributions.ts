@@ -32,7 +32,7 @@ export function useDistributions(batchId: string | null) {
     queryFn:async () => {
       const all: any[] = [];
       for(let offset=0;;offset+=500) {
-        let q=supabase.from('distributions').select('*, beneficiaries(id, display_name, first_name, last_name), households(id, name)').eq('organization_id',orgId!).is('deleted_at',null).order('distribution_date',{ascending:false}).order('id').range(offset,offset+499);
+        let q=supabase.from('distributions').select('*, beneficiaries(id, display_name, first_name, last_name), households(id, household_name)').eq('organization_id',orgId!).is('deleted_at',null).order('distribution_date',{ascending:false}).order('id').range(offset,offset+499);
         if(batchId) q=q.eq('batch_id',batchId);
         const {data,error}=await q;
         if(error) throw error;

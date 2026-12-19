@@ -168,7 +168,7 @@ export const SECTOR_PRESETS: SectorPreset[] = [
       { name: 'aid_received_kind', label: 'Aid received (kind)', type: 'multiselect', group: 'Aid distribution' },
       { name: 'last_distribution_date', label: 'Last distribution date', type: 'date', group: 'Aid distribution' },
     ],
-    features: ['field_mode', 'cash_transfers'],
+    features: ['field_mode'],
     logframe: {
       title: 'Humanitarian response — starter logframe',
       goal: 'Lives saved and dignity preserved in crisis-affected populations',
@@ -222,7 +222,7 @@ export const SECTOR_PRESETS: SectorPreset[] = [
       { name: 'savings_group', label: 'Savings group', type: 'text', group: 'Livelihood' },
       { name: 'business_type', label: 'Business type', type: 'text', group: 'Livelihood' },
     ],
-    features: ['cash_transfers'],
+    features: [],
     logframe: {
       title: 'Livelihoods programme — starter logframe',
       goal: 'Sustainable household income for vulnerable populations',

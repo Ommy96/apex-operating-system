@@ -30,7 +30,6 @@ serve(async (req) => {
       { data: riskScores },
       { data: programs },
       { data: projects },
-      { data: expenses },
       { data: donors },
       { data: services },
       { data: visitations },
@@ -51,9 +50,6 @@ serve(async (req) => {
       supabase.from("projects")
         .select("id, name, status, budget, start_date, end_date, program_id")
         .eq("organization_id", organizationId),
-      supabase.from("expenses")
-        .select("id, amount, category, expense_date, program_id, project_id, status")
-        .eq("organization_id", organizationId).limit(1000),
       supabase.from("beneficiary_donors")
         .select("id, beneficiary_id, donor_name, amount_received, program_id, donation_date")
         .eq("organization_id", organizationId).limit(500),
@@ -71,12 +67,6 @@ serve(async (req) => {
     // Build context
     const activeBeneficiaries = beneficiaries?.filter(b => b.status === "active") || [];
     
-    // Per-program spending
-    const programSpending: Record<string, number> = {};
-    expenses?.forEach(e => {
-      if (e.program_id) programSpending[e.program_id] = (programSpending[e.program_id] || 0) + (e.amount || 0);
-    });
-
     // Per-program donor funding
     const programDonorFunding: Record<string, { total: number; donors: Record<string, number> }> = {};
     donors?.forEach(d => {
@@ -115,7 +105,6 @@ serve(async (req) => {
         activeBeneficiaries: activeBeneficiaries.length,
         totalPrograms: programs?.length || 0,
         activePrograms: programs?.filter(p => p.is_active).length || 0,
-        totalExpenses: expenses?.reduce((s, e) => s + (e.amount || 0), 0) || 0,
         totalDonorFunding: donors?.reduce((s, d) => s + (d.amount_received || 0), 0) || 0,
       },
       beneficiaries: activeBeneficiaries.slice(0, 200).map(b => ({
@@ -144,7 +133,6 @@ serve(async (req) => {
         targetPopulation: p.target_population,
         startDate: p.start_date,
         endDate: p.end_date,
-        totalSpent: programSpending[p.id] || 0,
         projectBudget: projects?.filter(pr => pr.program_id === p.id).reduce((s, pr) => s + (pr.budget || 0), 0) || 0,
         enrolledBeneficiaries: programEnrollments[p.id] || 0,
         donorFunding: programDonorFunding[p.id] || { total: 0, donors: {} },
@@ -174,7 +162,7 @@ ${contextData}
 
 ANALYSIS INSTRUCTIONS:
 1. For beneficiary_risk: Identify beneficiaries at risk based on low academic scores (<50%), no visitations, special needs without support, high dropout risk scores. Score 0-100 (higher=more risk). Suggest specific interventions.
-2. For funding_gaps: Compare program spending vs budget vs donor funding. Flag programs where spending exceeds funding or funding is below 50% of budget. Calculate gaps.
+2. Do not report spending or calculate funding gaps: ApexOS no longer records expenses. Return no funding-gap items when supporting information is unavailable.
 3. For donor_opportunities: Cross-reference underfunded programs with existing donor patterns. Suggest which donors could fund which programs based on historical giving.
 
 Always provide at least 3-5 items per category. Use real beneficiary names, program names, and donor names from the data. If data is insufficient for a category, provide fewer items with explanations.`;

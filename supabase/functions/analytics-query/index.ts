@@ -782,32 +782,6 @@ async function moneyHandler(supa: any, orgId: string, body: Body): Promise<Resul
     return finalize(supa, orgId, body, p, from, to);
   }
 
-  if (metric === "funding_gaps") {
-    const [budRes, allocRes] = await Promise.all([
-      supa.from("budgets").select("total_amount, program_id, project_id").eq("organization_id", orgId).limit(10000),
-      supa.from("allocations").select("amount_base, program_id, project_id").eq("organization_id", orgId).limit(10000),
-    ]);
-    if (budRes.error) throw new Error(budRes.error.message);
-    if (allocRes.error) throw new Error(allocRes.error.message);
-    const byKey = new Map<string, number>();
-    const keyOf = (r: any) => dimension === "project" ? (r.project_id || "Unassigned") : (r.program_id || "Unassigned");
-    for (const b of budRes.data ?? []) byKey.set(keyOf(b), (byKey.get(keyOf(b)) ?? 0) + Number(b.total_amount || 0));
-    for (const a of allocRes.data ?? []) byKey.set(keyOf(a), (byKey.get(keyOf(a)) ?? 0) - Number(a.amount_base || 0));
-    const series = Array.from(byKey.entries())
-      .map(([key, value]) => ({ key, label: key, value: Math.max(0, Math.round(value)) }))
-      .sort((a, b) => b.value - a.value);
-    const p: Prepared = {
-      rows: (budRes.data ?? []) as any[], dateCol: "created_at",
-      dimOf: (r, d) => d === "project" ? (r.project_id || "Unassigned") : (r.program_id || "Unassigned"),
-      distributionSpecs: [{ dimension: "programme", label: "Budget by programme", chart: "bar" }],
-      previousValue: null,
-      previousReason: "Funding gap is a live position, not a period total",
-      headline: series.reduce((s, x) => s + x.value, 0),
-      series, chartType: "bar", pointInTime: true,
-    };
-    return finalize(supa, orgId, body, p, from, to);
-  }
-
   if (metric === "donor_count") {
     const dq = supa.from("donations")
       .select("donor_account_id, donor_email, donor_name, donor_type, completed_at, created_at, currency, payment_method, amount")

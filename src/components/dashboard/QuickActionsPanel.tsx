@@ -25,8 +25,7 @@ export function QuickActionsPanel() {
     { id: "add-observation", label: "Add Observation", icon: Eye, url: "/programs-management", show: can.viewPrograms },
     { id: "add-report", label: "Add Report", icon: FileText, url: "/analytics", show: can.viewReports },
     { id: "record-donation", label: "Record Donation", icon: DollarSign, url: "/donors", show: can.viewDonors },
-    { id: "add-sponsorship", label: "Add Sponsorship", icon: HandCoins, url: "/financial", show: can.viewFinancials },
-    { id: "record-expense", label: "Record Expense", icon: Receipt, url: "/financial", show: can.viewFinancials },
+    { id: "add-sponsorship", label: "Add Sponsorship", icon: HandCoins, url: "/donors", show: can.viewDonors },
     { id: "add-case-note", label: "Add Case Note", icon: Notebook, url: "/beneficiaries", show: can.viewBeneficiaries },
   ];
 

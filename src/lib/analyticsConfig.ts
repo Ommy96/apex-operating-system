@@ -210,7 +210,6 @@ export const TABS: Record<TabKey, TabConfig> = {
       { key: "donations_received", label: "Donations received", defaultDimension: "month", goodDirection: "up" },
       { key: "allocations_made", label: "Allocations made", defaultDimension: "month", goodDirection: "up" },
       { key: "pool_balances", label: "Pool balances", defaultDimension: "month", goodDirection: "up" },
-      { key: "funding_gaps", label: "Funding gaps", defaultDimension: "programme", goodDirection: "down" },
       { key: "donor_count", label: "Donor count", defaultDimension: "month", goodDirection: "up" },
     ],
   },

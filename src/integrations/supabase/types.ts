@@ -241,13 +241,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "activities_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
-          {
             foreignKeyName: "activities_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
@@ -964,13 +957,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "allocations_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
           {
             foreignKeyName: "allocations_project_id_fkey"
@@ -2091,13 +2077,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "beneficiary_cases_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
-          {
             foreignKeyName: "beneficiary_cases_updated_by_fkey"
             columns: ["updated_by"]
             isOneToOne: false
@@ -2204,13 +2183,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "beneficiary_donors_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
           {
             foreignKeyName: "beneficiary_donors_sponsorship_package_id_fkey"
@@ -2992,13 +2964,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "beneficiary_services_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
           {
             foreignKeyName: "beneficiary_services_project_id_fkey"
@@ -3922,230 +3887,6 @@ export type Database = {
           },
         ]
       }
-      budget_categories: {
-        Row: {
-          created_at: string
-          description: string | null
-          id: string
-          is_active: boolean | null
-          name: string
-          organization_id: string
-          parent_category_id: string | null
-          sort_order: number | null
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          description?: string | null
-          id?: string
-          is_active?: boolean | null
-          name: string
-          organization_id: string
-          parent_category_id?: string | null
-          sort_order?: number | null
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          description?: string | null
-          id?: string
-          is_active?: boolean | null
-          name?: string
-          organization_id?: string
-          parent_category_id?: string | null
-          sort_order?: number | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "budget_categories_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "budget_categories_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations_public_view"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "budget_categories_parent_category_id_fkey"
-            columns: ["parent_category_id"]
-            isOneToOne: false
-            referencedRelation: "budget_categories"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      budget_line_items: {
-        Row: {
-          actual_spent: number | null
-          budget_id: string
-          category_id: string | null
-          created_at: string
-          description: string
-          id: string
-          notes: string | null
-          quantity: number | null
-          sort_order: number | null
-          total_amount: number | null
-          unit_cost: number
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          actual_spent?: number | null
-          budget_id: string
-          category_id?: string | null
-          created_at?: string
-          description: string
-          id?: string
-          notes?: string | null
-          quantity?: number | null
-          sort_order?: number | null
-          total_amount?: never
-          unit_cost?: number
-          updated_at?: string
-        }
-        Update: {
-          actual_spent?: number | null
-          budget_id?: string
-          category_id?: string | null
-          created_at?: string
-          description?: string
-          id?: string
-          notes?: string | null
-          quantity?: number | null
-          sort_order?: number | null
-          total_amount?: never
-          unit_cost?: number
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "budget_line_items_budget_id_fkey"
-            columns: ["budget_id"]
-            isOneToOne: false
-            referencedRelation: "budgets"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "budget_line_items_category_id_fkey"
-            columns: ["category_id"]
-            isOneToOne: false
-            referencedRelation: "budget_categories"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      budgets: {
-        Row: {
-          approved_at: string | null
-          approved_by: string | null
-          created_at: string
-          created_by: string | null
-          currency: string
-          description: string | null
-          fiscal_year: number
-          id: string
-          name: string
-          notes: string | null
-          organization_id: string
-          program_id: string | null
-          project_id: string | null
-          revision_number: number | null
-          status: string
-          total_amount: number
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          approved_at?: string | null
-          approved_by?: string | null
-          created_at?: string
-          created_by?: string | null
-          currency?: string
-          description?: string | null
-          fiscal_year: number
-          id?: string
-          name: string
-          notes?: string | null
-          organization_id: string
-          program_id?: string | null
-          project_id?: string | null
-          revision_number?: number | null
-          status?: string
-          total_amount?: number
-          updated_at?: string
-        }
-        Update: {
-          approved_at?: string | null
-          approved_by?: string | null
-          created_at?: string
-          created_by?: string | null
-          currency?: string
-          description?: string | null
-          fiscal_year?: number
-          id?: string
-          name?: string
-          notes?: string | null
-          organization_id?: string
-          program_id?: string | null
-          project_id?: string | null
-          revision_number?: number | null
-          status?: string
-          total_amount?: number
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "budgets_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "budgets_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations_public_view"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "budgets_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "programs"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "budgets_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
-          {
-            foreignKeyName: "budgets_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "projects"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "budgets_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "v_project_funding_summary"
-            referencedColumns: ["project_id"]
-          },
-        ]
-      }
       burn_impact_snapshots: {
         Row: {
           allocated_base: number | null
@@ -4558,208 +4299,6 @@ export type Database = {
           },
         ]
       }
-      cash_transfer_batches: {
-        Row: {
-          approved_at: string | null
-          approved_by: string | null
-          batch_name: string
-          created_at: string | null
-          created_by: string | null
-          grant_id: string | null
-          id: string
-          org_id: string
-          project_id: string | null
-          status: string | null
-          total_amount_kes: number | null
-          total_recipients: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          approved_at?: string | null
-          approved_by?: string | null
-          batch_name: string
-          created_at?: string | null
-          created_by?: string | null
-          grant_id?: string | null
-          id?: string
-          org_id: string
-          project_id?: string | null
-          status?: string | null
-          total_amount_kes?: number | null
-          total_recipients?: number | null
-        }
-        Update: {
-          approved_at?: string | null
-          approved_by?: string | null
-          batch_name?: string
-          created_at?: string | null
-          created_by?: string | null
-          grant_id?: string | null
-          id?: string
-          org_id?: string
-          project_id?: string | null
-          status?: string | null
-          total_amount_kes?: number | null
-          total_recipients?: number | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "cash_transfer_batches_grant_id_fkey"
-            columns: ["grant_id"]
-            isOneToOne: false
-            referencedRelation: "grants"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "cash_transfer_batches_org_id_fkey"
-            columns: ["org_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "cash_transfer_batches_org_id_fkey"
-            columns: ["org_id"]
-            isOneToOne: false
-            referencedRelation: "organizations_public_view"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "cash_transfer_batches_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "projects"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "cash_transfer_batches_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "v_project_funding_summary"
-            referencedColumns: ["project_id"]
-          },
-        ]
-      }
-      cash_transfers: {
-        Row: {
-          amount_kes: number
-          batch_id: string | null
-          batch_name: string | null
-          beneficiary_id: string | null
-          completed_at: string | null
-          created_at: string | null
-          failure_reason: string | null
-          grant_id: string | null
-          id: string
-          initiated_at: string | null
-          initiated_by: string | null
-          mpesa_result_code: string | null
-          mpesa_result_desc: string | null
-          mpesa_transaction_id: string | null
-          org_id: string
-          phone_number: string
-          project_id: string | null
-          purpose: string | null
-          recipient_name: string
-          status: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          amount_kes: number
-          batch_id?: string | null
-          batch_name?: string | null
-          beneficiary_id?: string | null
-          completed_at?: string | null
-          created_at?: string | null
-          failure_reason?: string | null
-          grant_id?: string | null
-          id?: string
-          initiated_at?: string | null
-          initiated_by?: string | null
-          mpesa_result_code?: string | null
-          mpesa_result_desc?: string | null
-          mpesa_transaction_id?: string | null
-          org_id: string
-          phone_number: string
-          project_id?: string | null
-          purpose?: string | null
-          recipient_name: string
-          status?: string | null
-        }
-        Update: {
-          amount_kes?: number
-          batch_id?: string | null
-          batch_name?: string | null
-          beneficiary_id?: string | null
-          completed_at?: string | null
-          created_at?: string | null
-          failure_reason?: string | null
-          grant_id?: string | null
-          id?: string
-          initiated_at?: string | null
-          initiated_by?: string | null
-          mpesa_result_code?: string | null
-          mpesa_result_desc?: string | null
-          mpesa_transaction_id?: string | null
-          org_id?: string
-          phone_number?: string
-          project_id?: string | null
-          purpose?: string | null
-          recipient_name?: string
-          status?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "cash_transfers_batch_id_fkey"
-            columns: ["batch_id"]
-            isOneToOne: false
-            referencedRelation: "cash_transfer_batches"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "cash_transfers_beneficiary_id_fkey"
-            columns: ["beneficiary_id"]
-            isOneToOne: false
-            referencedRelation: "beneficiaries"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "cash_transfers_grant_id_fkey"
-            columns: ["grant_id"]
-            isOneToOne: false
-            referencedRelation: "grants"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "cash_transfers_org_id_fkey"
-            columns: ["org_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "cash_transfers_org_id_fkey"
-            columns: ["org_id"]
-            isOneToOne: false
-            referencedRelation: "organizations_public_view"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "cash_transfers_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "projects"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "cash_transfers_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "v_project_funding_summary"
-            referencedColumns: ["project_id"]
-          },
-        ]
-      }
       child_programs: {
         Row: {
           child_id: string
@@ -4819,13 +4358,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "child_programs_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
         ]
       }
@@ -5779,13 +5311,6 @@ export type Database = {
             referencedRelation: "programs"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "department_programmes_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
         ]
       }
       departments: {
@@ -6007,13 +5532,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "distribution_batches_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
-          {
             foreignKeyName: "distribution_batches_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
@@ -6050,7 +5568,6 @@ export type Database = {
           project_id: string | null
           proof_path: string | null
           quantity: number
-          source_cash_transfer_id: string | null
           status: string
           unit: string
           updated_at: string
@@ -6077,7 +5594,6 @@ export type Database = {
           project_id?: string | null
           proof_path?: string | null
           quantity: number
-          source_cash_transfer_id?: string | null
           status?: string
           unit: string
           updated_at?: string
@@ -6103,7 +5619,6 @@ export type Database = {
           project_id?: string | null
           proof_path?: string | null
           quantity?: number
-          source_cash_transfer_id?: string | null
           status?: string
           unit?: string
           updated_at?: string
@@ -6158,13 +5673,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "distributions_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
           {
             foreignKeyName: "distributions_project_id_fkey"
@@ -6506,13 +6014,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "donation_campaigns_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
-          {
             foreignKeyName: "donation_campaigns_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
@@ -6628,13 +6129,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "donation_intents_target_program_id_fkey"
-            columns: ["target_program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
           {
             foreignKeyName: "donation_intents_target_project_id_fkey"
@@ -7143,13 +6637,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "donor_pools_scope_program_id_fkey"
-            columns: ["scope_program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
-          {
             foreignKeyName: "donor_pools_scope_project_id_fkey"
             columns: ["scope_project_id"]
             isOneToOne: false
@@ -7243,13 +6730,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "donor_report_packs_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
           {
             foreignKeyName: "donor_report_packs_project_id_fkey"
@@ -7424,13 +6904,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "donor_report_templates_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
         ]
       }
@@ -7718,276 +7191,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organizations_public_view"
             referencedColumns: ["id"]
-          },
-        ]
-      }
-      expense_claims: {
-        Row: {
-          approved_at: string | null
-          approved_by: string | null
-          claim_date: string
-          claim_title: string
-          created_at: string | null
-          currency: string | null
-          deleted_at: string | null
-          grant_id: string | null
-          id: string
-          items: Json | null
-          notes: string | null
-          org_id: string
-          paid_at: string | null
-          project_id: string | null
-          receipt_urls: string[] | null
-          rejection_reason: string | null
-          staff_id: string
-          status: string | null
-          submitted_at: string | null
-          total_amount: number
-        }
-        ComputedFields: never
-        Insert: {
-          approved_at?: string | null
-          approved_by?: string | null
-          claim_date?: string
-          claim_title: string
-          created_at?: string | null
-          currency?: string | null
-          deleted_at?: string | null
-          grant_id?: string | null
-          id?: string
-          items?: Json | null
-          notes?: string | null
-          org_id: string
-          paid_at?: string | null
-          project_id?: string | null
-          receipt_urls?: string[] | null
-          rejection_reason?: string | null
-          staff_id: string
-          status?: string | null
-          submitted_at?: string | null
-          total_amount?: number
-        }
-        Update: {
-          approved_at?: string | null
-          approved_by?: string | null
-          claim_date?: string
-          claim_title?: string
-          created_at?: string | null
-          currency?: string | null
-          deleted_at?: string | null
-          grant_id?: string | null
-          id?: string
-          items?: Json | null
-          notes?: string | null
-          org_id?: string
-          paid_at?: string | null
-          project_id?: string | null
-          receipt_urls?: string[] | null
-          rejection_reason?: string | null
-          staff_id?: string
-          status?: string | null
-          submitted_at?: string | null
-          total_amount?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "expense_claims_grant_id_fkey"
-            columns: ["grant_id"]
-            isOneToOne: false
-            referencedRelation: "grants"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "expense_claims_org_id_fkey"
-            columns: ["org_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "expense_claims_org_id_fkey"
-            columns: ["org_id"]
-            isOneToOne: false
-            referencedRelation: "organizations_public_view"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "expense_claims_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "projects"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "expense_claims_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "v_project_funding_summary"
-            referencedColumns: ["project_id"]
-          },
-        ]
-      }
-      expenses: {
-        Row: {
-          activity_id: string | null
-          amount: number
-          approved_at: string | null
-          approved_by: string | null
-          budget_id: string | null
-          budget_line_item_id: string | null
-          category_id: string | null
-          created_at: string
-          created_by: string | null
-          currency: string
-          deleted_at: string | null
-          description: string | null
-          expense_date: string
-          id: string
-          notes: string | null
-          organization_id: string
-          payment_method: string | null
-          program_id: string | null
-          project_id: string | null
-          receipt_file_name: string | null
-          receipt_url: string | null
-          reference_number: string | null
-          reimbursement_date: string | null
-          rejection_reason: string | null
-          status: string
-          submitted_by: string | null
-          title: string
-          updated_at: string
-          updated_by: string | null
-          vendor: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          activity_id?: string | null
-          amount: number
-          approved_at?: string | null
-          approved_by?: string | null
-          budget_id?: string | null
-          budget_line_item_id?: string | null
-          category_id?: string | null
-          created_at?: string
-          created_by?: string | null
-          currency?: string
-          deleted_at?: string | null
-          description?: string | null
-          expense_date?: string
-          id?: string
-          notes?: string | null
-          organization_id: string
-          payment_method?: string | null
-          program_id?: string | null
-          project_id?: string | null
-          receipt_file_name?: string | null
-          receipt_url?: string | null
-          reference_number?: string | null
-          reimbursement_date?: string | null
-          rejection_reason?: string | null
-          status?: string
-          submitted_by?: string | null
-          title: string
-          updated_at?: string
-          updated_by?: string | null
-          vendor?: string | null
-        }
-        Update: {
-          activity_id?: string | null
-          amount?: number
-          approved_at?: string | null
-          approved_by?: string | null
-          budget_id?: string | null
-          budget_line_item_id?: string | null
-          category_id?: string | null
-          created_at?: string
-          created_by?: string | null
-          currency?: string
-          deleted_at?: string | null
-          description?: string | null
-          expense_date?: string
-          id?: string
-          notes?: string | null
-          organization_id?: string
-          payment_method?: string | null
-          program_id?: string | null
-          project_id?: string | null
-          receipt_file_name?: string | null
-          receipt_url?: string | null
-          reference_number?: string | null
-          reimbursement_date?: string | null
-          rejection_reason?: string | null
-          status?: string
-          submitted_by?: string | null
-          title?: string
-          updated_at?: string
-          updated_by?: string | null
-          vendor?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "expenses_budget_id_fkey"
-            columns: ["budget_id"]
-            isOneToOne: false
-            referencedRelation: "budgets"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "expenses_budget_line_item_id_fkey"
-            columns: ["budget_line_item_id"]
-            isOneToOne: false
-            referencedRelation: "budget_line_items"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "expenses_category_id_fkey"
-            columns: ["category_id"]
-            isOneToOne: false
-            referencedRelation: "budget_categories"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "expenses_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "expenses_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations_public_view"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "expenses_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "programs"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "expenses_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
-          {
-            foreignKeyName: "expenses_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "projects"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "expenses_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "v_project_funding_summary"
-            referencedColumns: ["project_id"]
           },
         ]
       }
@@ -8290,13 +7493,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "financial_transactions_expense_id_fkey"
-            columns: ["expense_id"]
-            isOneToOne: false
-            referencedRelation: "expenses"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "financial_transactions_grant_id_fkey"
             columns: ["grant_id"]
             isOneToOne: false
@@ -8325,13 +7521,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "financial_transactions_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
-          {
             foreignKeyName: "financial_transactions_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
@@ -8344,148 +7533,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_project_funding_summary"
             referencedColumns: ["project_id"]
-          },
-        ]
-      }
-      funding_schedule_receipts: {
-        Row: {
-          amount_received: number
-          created_at: string | null
-          currency: string | null
-          id: string
-          notes: string | null
-          received_date: string
-          recorded_by: string | null
-          reference: string | null
-          schedule_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          amount_received: number
-          created_at?: string | null
-          currency?: string | null
-          id?: string
-          notes?: string | null
-          received_date: string
-          recorded_by?: string | null
-          reference?: string | null
-          schedule_id: string
-        }
-        Update: {
-          amount_received?: number
-          created_at?: string | null
-          currency?: string | null
-          id?: string
-          notes?: string | null
-          received_date?: string
-          recorded_by?: string | null
-          reference?: string | null
-          schedule_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "funding_schedule_receipts_recorded_by_fkey"
-            columns: ["recorded_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "funding_schedule_receipts_schedule_id_fkey"
-            columns: ["schedule_id"]
-            isOneToOne: false
-            referencedRelation: "funding_schedules"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      funding_schedules: {
-        Row: {
-          amount: number
-          auto_create_expense: boolean | null
-          beneficiary_service_id: string | null
-          created_at: string | null
-          currency: string | null
-          donor_name: string
-          end_date: string | null
-          frequency: string
-          funding_model: string | null
-          grant_id: string | null
-          id: string
-          is_active: boolean | null
-          next_due_date: string
-          notes: string | null
-          org_id: string
-          start_date: string
-          updated_at: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          amount: number
-          auto_create_expense?: boolean | null
-          beneficiary_service_id?: string | null
-          created_at?: string | null
-          currency?: string | null
-          donor_name: string
-          end_date?: string | null
-          frequency: string
-          funding_model?: string | null
-          grant_id?: string | null
-          id?: string
-          is_active?: boolean | null
-          next_due_date: string
-          notes?: string | null
-          org_id: string
-          start_date: string
-          updated_at?: string | null
-        }
-        Update: {
-          amount?: number
-          auto_create_expense?: boolean | null
-          beneficiary_service_id?: string | null
-          created_at?: string | null
-          currency?: string | null
-          donor_name?: string
-          end_date?: string | null
-          frequency?: string
-          funding_model?: string | null
-          grant_id?: string | null
-          id?: string
-          is_active?: boolean | null
-          next_due_date?: string
-          notes?: string | null
-          org_id?: string
-          start_date?: string
-          updated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "funding_schedules_beneficiary_service_id_fkey"
-            columns: ["beneficiary_service_id"]
-            isOneToOne: false
-            referencedRelation: "beneficiary_services"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "funding_schedules_grant_id_fkey"
-            columns: ["grant_id"]
-            isOneToOne: false
-            referencedRelation: "grants"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "funding_schedules_org_id_fkey"
-            columns: ["org_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "funding_schedules_org_id_fkey"
-            columns: ["org_id"]
-            isOneToOne: false
-            referencedRelation: "organizations_public_view"
-            referencedColumns: ["id"]
           },
         ]
       }
@@ -8726,13 +7773,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "grant_programs_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
         ]
       }
@@ -10876,13 +9916,6 @@ export type Database = {
             referencedRelation: "programs"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "logframe_assumptions_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
         ]
       }
       logframe_entries: {
@@ -10963,13 +9996,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "logframe_entries_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
         ]
       }
@@ -11151,13 +10177,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "logframes_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
           {
             foreignKeyName: "logframes_project_id_fkey"
@@ -11363,13 +10382,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "me_data_schedule_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
           {
             foreignKeyName: "me_data_schedule_project_id_fkey"
@@ -11595,13 +10607,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "me_form_submissions_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
-          {
             foreignKeyName: "me_form_submissions_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
@@ -11730,13 +10735,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "me_forms_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
           {
             foreignKeyName: "me_forms_project_id_fkey"
@@ -12771,13 +11769,6 @@ export type Database = {
             referencedRelation: "programs"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "partner_activities_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
         ]
       }
       partner_organizations: {
@@ -12935,120 +11926,6 @@ export type Database = {
             columns: ["partner_id"]
             isOneToOne: false
             referencedRelation: "partner_organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      petty_cash_funds: {
-        Row: {
-          created_at: string | null
-          currency: string | null
-          current_balance: number
-          custodian_id: string | null
-          fund_name: string
-          id: string
-          is_active: boolean | null
-          opening_balance: number
-          org_id: string
-          project_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string | null
-          currency?: string | null
-          current_balance?: number
-          custodian_id?: string | null
-          fund_name: string
-          id?: string
-          is_active?: boolean | null
-          opening_balance?: number
-          org_id: string
-          project_id?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          currency?: string | null
-          current_balance?: number
-          custodian_id?: string | null
-          fund_name?: string
-          id?: string
-          is_active?: boolean | null
-          opening_balance?: number
-          org_id?: string
-          project_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "petty_cash_funds_org_id_fkey"
-            columns: ["org_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "petty_cash_funds_org_id_fkey"
-            columns: ["org_id"]
-            isOneToOne: false
-            referencedRelation: "organizations_public_view"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "petty_cash_funds_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "projects"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "petty_cash_funds_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "v_project_funding_summary"
-            referencedColumns: ["project_id"]
-          },
-        ]
-      }
-      petty_cash_transactions: {
-        Row: {
-          amount: number
-          created_at: string | null
-          description: string
-          fund_id: string
-          id: string
-          receipt_url: string | null
-          recorded_by: string | null
-          transaction_date: string
-          transaction_type: string
-        }
-        ComputedFields: never
-        Insert: {
-          amount: number
-          created_at?: string | null
-          description: string
-          fund_id: string
-          id?: string
-          receipt_url?: string | null
-          recorded_by?: string | null
-          transaction_date?: string
-          transaction_type: string
-        }
-        Update: {
-          amount?: number
-          created_at?: string | null
-          description?: string
-          fund_id?: string
-          id?: string
-          receipt_url?: string | null
-          recorded_by?: string | null
-          transaction_date?: string
-          transaction_type?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "petty_cash_transactions_fund_id_fkey"
-            columns: ["fund_id"]
-            isOneToOne: false
-            referencedRelation: "petty_cash_funds"
             referencedColumns: ["id"]
           },
         ]
@@ -13282,13 +12159,6 @@ export type Database = {
             referencedRelation: "programs"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "program_beneficiaries_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
         ]
       }
       program_comms_outputs: {
@@ -13368,13 +12238,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "program_comms_outputs_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
-          {
             foreignKeyName: "program_comms_outputs_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
@@ -13450,13 +12313,6 @@ export type Database = {
             referencedRelation: "programs"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "program_donors_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
         ]
       }
       program_entries: {
@@ -13509,13 +12365,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "program_entries_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
         ]
       }
@@ -13598,13 +12447,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "program_indicators_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
-          {
             foreignKeyName: "program_indicators_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
@@ -13668,13 +12510,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "program_modules_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
         ]
       }
@@ -13762,13 +12597,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "program_observations_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
           {
             foreignKeyName: "program_observations_project_id_fkey"
@@ -13865,13 +12693,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "program_partners_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
           {
             foreignKeyName: "program_partners_project_id_fkey"
@@ -14031,13 +12852,6 @@ export type Database = {
             referencedRelation: "programs"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "program_report_drafts_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
         ]
       }
       program_report_types: {
@@ -14073,13 +12887,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "program_report_types_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
           {
             foreignKeyName: "program_report_types_template_id_fkey"
@@ -14170,13 +12977,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "program_risks_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
-          {
             foreignKeyName: "program_risks_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
@@ -14263,13 +13063,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "program_rollup_indicators_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
         ]
       }
@@ -14439,13 +13232,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "program_stakeholders_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
-          {
             foreignKeyName: "program_stakeholders_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
@@ -14532,13 +13318,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "program_sustainability_milestones_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
-          {
             foreignKeyName: "program_sustainability_milestones_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
@@ -14622,13 +13401,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "program_sustainability_plans_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
-          {
             foreignKeyName: "program_sustainability_plans_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
@@ -14686,13 +13458,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "program_visit_types_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
         ]
       }
@@ -14784,13 +13549,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "program_visits_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
-          {
             foreignKeyName: "program_visits_visit_type_id_fkey"
             columns: ["visit_type_id"]
             isOneToOne: false
@@ -14866,13 +13624,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "programme_field_config_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
-          {
             foreignKeyName: "programme_field_config_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
@@ -14944,13 +13695,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "programme_logframes_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
         ]
       }
@@ -15031,13 +13775,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "programme_milestones_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
           {
             foreignKeyName: "programme_milestones_project_id_fkey"
@@ -15126,13 +13863,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "programme_team_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
           {
             foreignKeyName: "programme_team_project_id_fkey"
@@ -15927,208 +14657,6 @@ export type Database = {
             referencedRelation: "programs"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "projects_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
-        ]
-      }
-      purchase_orders: {
-        Row: {
-          budget_line_item_id: string | null
-          created_at: string | null
-          currency: string | null
-          delivered_at: string | null
-          delivery_date: string | null
-          delivery_location: string | null
-          id: string
-          issued_at: string | null
-          items: Json | null
-          notes: string | null
-          org_id: string
-          po_number: string | null
-          requisition_id: string | null
-          status: string | null
-          total_amount: number | null
-          vendor_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          budget_line_item_id?: string | null
-          created_at?: string | null
-          currency?: string | null
-          delivered_at?: string | null
-          delivery_date?: string | null
-          delivery_location?: string | null
-          id?: string
-          issued_at?: string | null
-          items?: Json | null
-          notes?: string | null
-          org_id: string
-          po_number?: string | null
-          requisition_id?: string | null
-          status?: string | null
-          total_amount?: number | null
-          vendor_id?: string | null
-        }
-        Update: {
-          budget_line_item_id?: string | null
-          created_at?: string | null
-          currency?: string | null
-          delivered_at?: string | null
-          delivery_date?: string | null
-          delivery_location?: string | null
-          id?: string
-          issued_at?: string | null
-          items?: Json | null
-          notes?: string | null
-          org_id?: string
-          po_number?: string | null
-          requisition_id?: string | null
-          status?: string | null
-          total_amount?: number | null
-          vendor_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "purchase_orders_org_id_fkey"
-            columns: ["org_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchase_orders_org_id_fkey"
-            columns: ["org_id"]
-            isOneToOne: false
-            referencedRelation: "organizations_public_view"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchase_orders_requisition_id_fkey"
-            columns: ["requisition_id"]
-            isOneToOne: false
-            referencedRelation: "purchase_requisitions"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchase_orders_vendor_id_fkey"
-            columns: ["vendor_id"]
-            isOneToOne: false
-            referencedRelation: "vendors"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      purchase_requisitions: {
-        Row: {
-          approved_at: string | null
-          approved_by: string | null
-          created_at: string | null
-          currency: string | null
-          deleted_at: string | null
-          grant_id: string | null
-          id: string
-          items: Json | null
-          justification: string | null
-          org_id: string
-          project_id: string | null
-          rejection_reason: string | null
-          requested_by: string | null
-          status: string | null
-          title: string
-          total_amount: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          approved_at?: string | null
-          approved_by?: string | null
-          created_at?: string | null
-          currency?: string | null
-          deleted_at?: string | null
-          grant_id?: string | null
-          id?: string
-          items?: Json | null
-          justification?: string | null
-          org_id: string
-          project_id?: string | null
-          rejection_reason?: string | null
-          requested_by?: string | null
-          status?: string | null
-          title: string
-          total_amount?: number | null
-        }
-        Update: {
-          approved_at?: string | null
-          approved_by?: string | null
-          created_at?: string | null
-          currency?: string | null
-          deleted_at?: string | null
-          grant_id?: string | null
-          id?: string
-          items?: Json | null
-          justification?: string | null
-          org_id?: string
-          project_id?: string | null
-          rejection_reason?: string | null
-          requested_by?: string | null
-          status?: string | null
-          title?: string
-          total_amount?: number | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "purchase_requisitions_approved_by_fkey"
-            columns: ["approved_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "purchase_requisitions_grant_id_fkey"
-            columns: ["grant_id"]
-            isOneToOne: false
-            referencedRelation: "grants"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchase_requisitions_org_id_fkey"
-            columns: ["org_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchase_requisitions_org_id_fkey"
-            columns: ["org_id"]
-            isOneToOne: false
-            referencedRelation: "organizations_public_view"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchase_requisitions_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "projects"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchase_requisitions_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "v_project_funding_summary"
-            referencedColumns: ["project_id"]
-          },
-          {
-            foreignKeyName: "purchase_requisitions_requested_by_fkey"
-            columns: ["requested_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["user_id"]
-          },
         ]
       }
       rate_limits: {
@@ -16602,13 +15130,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "reporting_obligations_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
           {
             foreignKeyName: "reporting_obligations_project_id_fkey"
@@ -17561,13 +16082,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "staff_tasks_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
-          {
             foreignKeyName: "staff_tasks_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
@@ -17966,13 +16480,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "surveys_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
-          {
             foreignKeyName: "surveys_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
@@ -18080,13 +16587,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "theory_of_change_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
         ]
       }
@@ -18589,13 +17089,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "volunteer_assignments_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
           {
             foreignKeyName: "volunteer_assignments_project_id_fkey"
@@ -19197,13 +17690,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "waitlist_applications_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
-          },
-          {
             foreignKeyName: "waitlist_applications_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
@@ -19497,39 +17983,6 @@ export type Database = {
         }
         Relationships: []
       }
-      v_program_funding_summary: {
-        Row: {
-          beneficiary_level_funding: number | null
-          currency: string | null
-          donor_count: number | null
-          name: string | null
-          organization_id: string | null
-          program_id: string | null
-          program_level_funding: number | null
-          project_level_funding: number | null
-          status: string | null
-          total_budget: number | null
-          total_received: number | null
-          total_spent: number | null
-        }
-        ComputedFields: never
-        Relationships: [
-          {
-            foreignKeyName: "programs_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "programs_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations_public_view"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       v_project_funding_summary: {
         Row: {
           end_date: string | null
@@ -19589,13 +18042,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "programs"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "projects_program_id_fkey"
-            columns: ["program_id"]
-            isOneToOne: false
-            referencedRelation: "v_program_funding_summary"
-            referencedColumns: ["program_id"]
           },
         ]
       }
@@ -20102,10 +18548,6 @@ export type Database = {
       }
       preview_beneficiary_merge: {
         Args: { _canonical: string; _duplicate: string }
-        Returns: Json
-      }
-      program_funding_health_score: {
-        Args: { _program_id: string }
         Returns: Json
       }
       recheck_data_quality_issue: {

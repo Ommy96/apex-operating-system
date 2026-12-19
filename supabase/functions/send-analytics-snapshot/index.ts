@@ -68,43 +68,16 @@ function buildEmailHtml(opts: {
 
 /** Compute a small set of headline numbers to embed in the email. */
 async function computeOverviewMetrics(supabase: any, orgId: string) {
-  const [{ count: totalBen }, { count: activeBen }, { data: donations }, { data: expenses }] =
-    await Promise.all([
-      supabase
-        .from("beneficiaries")
-        .select("id", { count: "exact", head: true })
-        .eq("organization_id", orgId)
-        .is("deleted_at", null),
-      supabase
-        .from("beneficiaries")
-        .select("id", { count: "exact", head: true })
-        .eq("organization_id", orgId)
-        .is("deleted_at", null)
-        .eq("status", "active"),
-      supabase.from("beneficiary_donors").select("amount_received").eq("organization_id", orgId),
-      supabase.from("expenses").select("amount").eq("organization_id", orgId),
-    ]);
-
-  const totalDonations = (donations ?? []).reduce(
-    (s: number, d: any) => s + Number(d.amount_received ?? 0),
-    0,
-  );
-  const totalExpenses = (expenses ?? []).reduce(
-    (s: number, e: any) => s + Number(e.amount ?? 0),
-    0,
-  );
+  const [total, active] = await Promise.all([
+    supabase.from("beneficiaries").select("id",{count:"exact",head:true}).eq("organization_id",orgId).is("deleted_at",null),
+    supabase.from("beneficiaries").select("id",{count:"exact",head:true}).eq("organization_id",orgId).is("deleted_at",null).eq("status","active"),
+  ]);
+  if(total.error) throw total.error;
+  if(active.error) throw active.error;
   const fmt = new Intl.NumberFormat("en-US");
-  const cur = (n: number) => `KES ${fmt.format(Math.round(n))}`;
-
   return [
-    { label: "Total beneficiaries", value: fmt.format(totalBen ?? 0) },
-    { label: "Active beneficiaries", value: fmt.format(activeBen ?? 0) },
-    { label: "Lifetime sponsorship received", value: cur(totalDonations) },
-    { label: "Lifetime expenses", value: cur(totalExpenses) },
-    {
-      label: "Net position",
-      value: cur(totalDonations - totalExpenses),
-    },
+    { label:"Total beneficiaries",value:fmt.format(total.count ?? 0) },
+    { label:"Active beneficiaries",value:fmt.format(active.count ?? 0) },
   ];
 }
 

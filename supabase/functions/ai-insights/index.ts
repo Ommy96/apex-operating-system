@@ -28,7 +28,6 @@ serve(async (req) => {
         { data: beneficiaries },
         { data: programs },
         { data: projects },
-        { data: expenses },
         { data: staff },
         { data: activities },
         { data: donors },
@@ -51,9 +50,6 @@ serve(async (req) => {
         supabase.from("projects")
           .select("id, name, status, budget, start_date, end_date, program_id")
           .eq("organization_id", organizationId),
-        supabase.from("expenses")
-          .select("id, title, description, amount, category, expense_date, status, program_id, project_id, payment_method, currency")
-          .eq("organization_id", organizationId).order("expense_date", { ascending: false }).limit(500),
         supabase.from("organization_members")
           .select("user_id, role, is_primary, created_at")
           .eq("organization_id", organizationId),
@@ -94,7 +90,6 @@ serve(async (req) => {
 
       // ── Compute derived metrics ──
       const activeBeneficiaries = beneficiaries?.filter(b => b.status === "active") || [];
-      const totalExpenseAmount = expenses?.reduce((s, e) => s + (e.amount || 0), 0) || 0;
       const totalDonorFunding = donors?.reduce((s, d) => s + (d.amount_received || 0), 0) || 0;
       const totalGrantFunding = grants?.reduce((s, g) => s + (g.total_amount || 0), 0) || 0;
       const totalGrantDisbursed = grants?.reduce((s, g) => s + (g.disbursed_amount || 0), 0) || 0;
@@ -111,15 +106,10 @@ serve(async (req) => {
       const typeDist: Record<string, number> = {};
       beneficiaries?.forEach(b => { typeDist[b.beneficiary_type] = (typeDist[b.beneficiary_type] || 0) + 1; });
 
-      // Expenses by category
-      const expByCat: Record<string, number> = {};
-      expenses?.forEach(e => { const cat = e.category || "uncategorized"; expByCat[cat] = (expByCat[cat] || 0) + (e.amount || 0); });
-
       // Per-program metrics
       const programMetrics = programs?.map(p => {
         const pProjects = projects?.filter(pr => pr.program_id === p.id) || [];
         const pActivities = activities?.filter(a => a.program_id === p.id) || [];
-        const pExpenses = expenses?.filter(e => e.program_id === p.id) || [];
         const pDonors = donors?.filter(d => d.program_id === p.id) || [];
         const pEnrollments = services?.filter(s => s.program_id === p.id && s.status === "active") || [];
         const pIndicators = indicators?.filter(ind => ind.program_id === p.id) || [];
@@ -135,7 +125,6 @@ serve(async (req) => {
           activityCount: pActivities.length,
           completedActivities: pActivities.filter(a => a.status === "completed").length,
           totalParticipants: pActivities.reduce((s, a) => s + (a.actual_participants || 0), 0),
-          totalSpent: pExpenses.reduce((s, e) => s + (e.amount || 0), 0),
           totalDonorFunding: pDonors.reduce((s, d) => s + (d.amount_received || 0), 0),
           donorNames: [...new Set(pDonors.map(d => d.donor_name))],
           enrolledBeneficiaries: pEnrollments.length,
@@ -222,7 +211,6 @@ serve(async (req) => {
         };
       });
 
-      const costPerBeneficiary = activeBeneficiaries.length > 0 ? (totalExpenseAmount / activeBeneficiaries.length).toFixed(2) : "N/A";
 
       orgContext = `
 ## LIVE Organization Data (fetched ${new Date().toISOString()})
@@ -237,15 +225,6 @@ serve(async (req) => {
 - **Staff**: ${staff?.length || 0}
 - **Activities**: ${activities?.length || 0} (Completed: ${activities?.filter(a => a.status === "completed").length || 0})
 - **Total Participants Reached**: ${activities?.reduce((s, a) => s + (a.actual_participants || 0), 0) || 0}
-- **Cost per Active Beneficiary**: ${costPerBeneficiary}
-
-### Financial Overview
-- **Total Expenses**: ${totalExpenseAmount.toLocaleString()}
-- **Expenses by Category**: ${JSON.stringify(expByCat)}
-- **Total Donor Funding**: ${totalDonorFunding.toLocaleString()}
-- **Total Grant Funding**: ${totalGrantFunding.toLocaleString()} (Disbursed: ${totalGrantDisbursed.toLocaleString()})
-- **Financial Transactions by Type**: ${JSON.stringify(txByType)}
-- **Sponsorship Coverage**: ${fundingCoverage}% (Required: ${totalFundingRequired.toLocaleString()}, Given: ${totalAmountGiven.toLocaleString()})
 
 ### Program Performance
 ${JSON.stringify(programMetrics, null, 2)}
@@ -281,17 +260,14 @@ ${JSON.stringify(progressLogs?.slice(0, 20), null, 2)}
 ### Recent Activities (last 20)
 ${JSON.stringify(activities?.slice(0, 20).map(a => ({ title: a.title, status: a.status, date: a.activity_date, type: a.activity_type, participants: a.actual_participants, location: a.location })), null, 2)}
 
-### Recent Expenses (last 20)
-${JSON.stringify(expenses?.slice(0, 20).map(e => ({ title: e.title, amount: e.amount, category: e.category, date: e.expense_date, status: e.status })), null, 2)}
 `;
     }
 
     const systemPrompt = `You are ApexOS AI — an intelligent analytics assistant for an NGO data management platform. You have access to the organization's LIVE data pulled in real-time from the database.
 
 Your capabilities:
-- Answer questions about program performance, beneficiary demographics, financial analysis, and staff activity using REAL data
+- Answer questions about program performance, beneficiary demographics, and staff activity using REAL data
 - Compare programs, identify underperforming areas, and highlight trends with actual numbers
-- Provide cost analysis (cost per beneficiary, budget utilization, funding gaps)
 - Surface risks, at-risk beneficiaries, and actionable recommendations
 - Analyze donor patterns, grant utilization, and sponsorship coverage
 - Review M&E indicator progress and academic performance trends
