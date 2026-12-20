@@ -141,7 +141,7 @@ export function usePermissions() {
 
     // Financial
     viewFinancials: fullAccess || permissions.includes('financial.view.financials'),
-    manageFinancials: fullAccess || permissions.includes('financial.manage.financials') || permissions.includes('financial.manage.expense_claims'),
+    manageFinancials: fullAccess || permissions.includes('financial.manage.financials'),
 
     // HR
     viewHR: fullAccess || permissions.includes('hr.view.staff'),

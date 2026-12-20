@@ -4,7 +4,7 @@ import { useOrganization } from '@/hooks/useOrganization';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 import { ensureWritten } from '@/lib/settingsWrite';
-import { DISTRIBUTION_STATUS, validDistributionQuantity } from '@/lib/distributions';
+import { DISTRIBUTION_STATUS, validDistributionQuantity, distributionScope } from '@/lib/distributions';
 import { useRealtimeSubscription } from '@/hooks/useRealtimeSubscription';
 
 export function useDistributions(batchId: string | null) {
@@ -43,17 +43,20 @@ export function useDistributions(batchId: string | null) {
     },
   });
   const createBatch = useMutation({
-    mutationFn:async (input:{name:string;planned_date:string;notes:string}) => {
+    mutationFn:async (input:{name:string;planned_date:string;notes:string;program_id:string|null;project_id:string|null}) => {
       if(!orgId || !user) throw new Error('Please sign in and choose an organisation.');
       const {data,error}=await supabase.from('distribution_batches').insert({...input,organization_id:orgId,created_by:user.id}).select('id');
       return ensureWritten({data,error},'Distribution batch')[0];
     }, onSuccess:() => {refresh();toast.success('Distribution batch created');},onError:(e:Error)=>toast.error(e.message),
   });
   const create = useMutation({
-    mutationFn:async (input:{beneficiary_id:string;item_description:string;quantity:number;unit:string;distribution_date:string;distribution_type:string;need_type_id:string|null;notes:string}) => {
+    mutationFn:async (input:{beneficiary_id:string;item_description:string;quantity:number;unit:string;distribution_date:string;distribution_type:string;need_type_id:string|null;notes:string;program_id:string|null;project_id:string|null}) => {
       if(!orgId || !user) throw new Error('Please sign in and choose an organisation.');
       if(!validDistributionQuantity(input.quantity)) throw new Error('Quantity must be greater than zero.');
-      const {data,error}=await supabase.from('distributions').insert({...input,batch_id:batchId,organization_id:orgId,created_by:user.id,status:DISTRIBUTION_STATUS.PLANNED}).select('id');
+      const selectedBatch = batchId ? batches.data?.find(batch=>batch.id===batchId) : null;
+      if (batchId && !selectedBatch) throw new Error('The selected batch is not available. Refresh or choose another batch.');
+      const scope = distributionScope(input, selectedBatch);
+      const {data,error}=await supabase.from('distributions').insert({...input,...scope,batch_id:batchId,organization_id:orgId,created_by:user.id,status:DISTRIBUTION_STATUS.PLANNED}).select('id');
       return ensureWritten({data,error},'Distribution')[0];
     },onSuccess:()=>{refresh();toast.success('Distribution planned');},onError:(e:Error)=>toast.error(e.message),
   });

@@ -11,7 +11,6 @@ export const DEPARTMENT_MODULES = [
   { value: 'activities', label: 'Activities' },
   { value: 'field_logs', label: 'Field logs' },
   { value: 'grants', label: 'Grants' },
-  { value: 'budgets', label: 'Budgets' },
   { value: 'donations', label: 'Donations' },
 ] as const;
 

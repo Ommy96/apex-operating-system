@@ -37,7 +37,7 @@ const differentiators = [
 ];
 
 const problems = [
-  "Beneficiary lists in one spreadsheet, budgets in another, donor reports in email chains.",
+  "Beneficiary lists in one spreadsheet, case notes in another, donor reports in email chains.",
   "Programme managers rekeying field data into indicators; indicators rekeyed into donor reports.",
   "No traceable line from a donation to the beneficiary it served.",
   "Field teams collecting on paper because the tool doesn't work offline.",

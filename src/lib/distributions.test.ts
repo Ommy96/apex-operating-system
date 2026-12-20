@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { distributionSummary, validDistributionQuantity } from './distributions';
+import { distributionSummary, validDistributionQuantity, distributionScope } from './distributions';
 describe('quantity-only distributions', () => {
   it('accepts positive quantities, not zero, negative or invalid quantities', () => {
     expect(validDistributionQuantity(2)).toBe(true);
@@ -14,4 +14,12 @@ describe('quantity-only distributions', () => {
   it('does not divide by zero for an empty batch', () => {
     expect(distributionSummary([]).deliveredPercent).toBe(0);
   });
+});
+
+it('uses the chosen batch scope rather than a sibling project', () => {
+  expect(distributionScope({program_id:'p',project_id:'sibling'},{program_id:'p',project_id:'assigned'})).toEqual({program_id:'p',project_id:'assigned'});
+});
+
+it('does not invent project scope for an organisation-wide batch', () => {
+  expect(distributionScope({program_id:'p',project_id:'sibling'},{program_id:null,project_id:null})).toEqual({program_id:null,project_id:null});
 });

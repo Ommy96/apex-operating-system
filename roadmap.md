@@ -119,11 +119,13 @@
 - [ ] Record an owner for Umazi, Heart Orphans and Growthgrove (none hold finance rows today).
 - [~] Coverage, covered-needs and need-verification fields added on sponsor_relationships/beneficiary_needs; shared useSponsorshipCoverage(scope) reader and screens not built.
 - [ ] Old need-status recompute still derives status from money; replace before removing cost fields.
-- [~] Quantity-only distributions and batches with scoped access and delivery-verifies-need rule exist in the database; cash_transfers has 0 rows so nothing to move. Pages, Field Mode bulk delivery and printable sheet not built.
+- [~] Quantity-only Distributions page now has scoped batches, recipient planning, delivery status updates and printable sheet; 0 cash-transfer rows needed migration. Field Mode offline/bulk delivery, household creation and proof capture remain open.
 - [ ] Replace finance screens, donor reports/PDFs, dashboard cards, programme/project tabs and giving form.
 - [ ] Remove payment/disbursement functions, money inputs/copy and finance role modules; redirect old URLs.
 - [ ] Acceptance a–h including H2HO/Umazi/non-owner verification.
 - [x] Stage 2 authorised; user waived archive verification.
-- [ ] Retire finance-only routes/screens/payment functions and remove their isolated table dependencies.
+- [x] Retire standalone Financial, Expense Claims, Cash Transfers and Funding Intelligence screens; redirect their URLs and remove 13 empty finance tables, policies/triggers and finance-only functions. M-Pesa transfer and callback sources and live endpoints deleted.
+- [x] Remove all runtime queries to those 13 dropped tables, including AI/analytics/email readers; regenerate types.
+- [ ] Finish removing allocation, donations, currencies and remaining money modules after replacing their donor/reporting readers.
 - [ ] Remove remaining donor/reporting money readers before dropping the ledger/allocation tables and shared money columns.
-- [ ] Verify generated types, tests and running pages after cleanup.
+- [~] Generated types updated; 318 frontend tests and 4 analytics privacy tests passed. Five retired/new paths reach sign-in without runtime errors. H2HO/Umazi/non-admin signed-in flows unavailable: user-managed authentication cannot mint test sessions.

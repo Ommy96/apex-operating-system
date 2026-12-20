@@ -20,7 +20,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 const today = () => new Date().toISOString().slice(0,10);
-const initialItem = () => ({beneficiary_id:'',item_description:'',quantity:1,unit:'item',distribution_date:today(),distribution_type:DISTRIBUTION_TYPE.IN_KIND as string,need_type_id:'',notes:''});
+const initialItem = () => ({program_id:'',project_id:'',beneficiary_id:'',item_description:'',quantity:1,unit:'item',distribution_date:today(),distribution_type:DISTRIBUTION_TYPE.IN_KIND as string,need_type_id:'',notes:''});
 export default function Distributions() {
   const [params,setParams] = useSearchParams();
   const batchId = params.get('batch');
@@ -29,9 +29,26 @@ export default function Distributions() {
   const needTypes = useNeedTypes();
   const [batchOpen,setBatchOpen] = useState(false);
   const [itemOpen,setItemOpen] = useState(false);
-  const [batch,setBatch] = useState({name:'',planned_date:today(),notes:''});
+  const [batch,setBatch] = useState({name:'',planned_date:today(),notes:'',program_id:'',project_id:''});
   const [item,setItem] = useState(initialItem);
   const [search,setSearch] = useState('');
+  const scopes = useQuery({
+    queryKey:['distribution-scope-options',orgId],enabled:!!orgId && (batchOpen || itemOpen),
+    queryFn:async () => {
+      const [programmes,projects]=await Promise.all([
+        supabase.from('programs').select('id,name').eq('organization_id',orgId!).is('deleted_at',null).order('name'),
+        supabase.from('projects').select('id,name,program_id').eq('organization_id',orgId!).is('deleted_at',null).order('name'),
+      ]);
+      if(programmes.error)throw programmes.error;
+      if(projects.error)throw projects.error;
+      return {programmes:programmes.data ?? [],projects:projects.data ?? []};
+    },
+  });
+  const scopePicker = (value:{program_id:string;project_id:string},setValue:(scope:{program_id:string;project_id:string})=>void) => <div className="grid grid-cols-2 gap-3">
+    <div><Label>Programme (optional)</Label><Select value={value.program_id || 'none'} onValueChange={id=>setValue({program_id:id==='none'?'':id,project_id:''})}><SelectTrigger><SelectValue placeholder="Organisation" /></SelectTrigger><SelectContent><SelectItem value="none">Organisation</SelectItem>{scopes.data?.programmes.map(p=><SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select></div>
+    <div><Label>Project (optional)</Label><Select value={value.project_id || 'none'} onValueChange={id=>{const project=scopes.data?.projects.find(p=>p.id===id);setValue({program_id:project?.program_id || value.program_id,project_id:project?.id || ''});}}><SelectTrigger><SelectValue placeholder="No project" /></SelectTrigger><SelectContent><SelectItem value="none">No project</SelectItem>{scopes.data?.projects.filter(p=>!value.program_id || p.program_id===value.program_id).map(p=><SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select></div>
+    {scopes.error && <p className="col-span-2" role="alert">{scopes.error.message}</p>}
+  </div>;
   const people = useQuery({
     queryKey:['distribution-people',orgId,search],enabled:!!orgId && itemOpen,
     queryFn:async () => {
@@ -59,11 +76,11 @@ export default function Distributions() {
         <TableCell>{row.distribution_date}</TableCell><TableCell>{row.beneficiaries?.display_name || [row.beneficiaries?.first_name,row.beneficiaries?.last_name].filter(Boolean).join(' ') || row.households?.household_name || 'Recipient'}</TableCell><TableCell>{row.item_description}</TableCell><TableCell>{row.quantity} {row.unit}</TableCell><TableCell><Badge variant="outline">{row.status.replace(/_/g,' ')}</Badge></TableCell><TableCell className="print:hidden">{can.editBeneficiaries && <Select value={row.status} disabled={updateStatus.isPending} onValueChange={status=>{if(!isDistributionStatus(status,row.status))updateStatus.mutate({id:row.id,status});}}><SelectTrigger aria-label={`Status for ${row.item_description}`} className="w-36"><SelectValue /></SelectTrigger><SelectContent>{Object.values(DISTRIBUTION_STATUS).map(status=><SelectItem key={status} value={status}>{status.replace(/_/g,' ')}</SelectItem>)}</SelectContent></Select>}</TableCell><TableCell className="hidden print:table-cell">____________</TableCell>
       </TableRow>)}</TableBody></Table>}</CardContent></Card>
     </>}
-    <Dialog open={batchOpen} onOpenChange={setBatchOpen}><DialogContent><DialogHeader><DialogTitle>Create distribution batch</DialogTitle></DialogHeader><form className="space-y-4" onSubmit={e=>{e.preventDefault();createBatch.mutate(batch,{onSuccess:()=>{setBatchOpen(false);setBatch({name:'',planned_date:today(),notes:''});}});}}>
-      <div><Label htmlFor="batch-name">Batch name</Label><Input id="batch-name" required value={batch.name} onChange={e=>setBatch({...batch,name:e.target.value})} /></div><div><Label htmlFor="batch-date">Planned date</Label><Input id="batch-date" type="date" required value={batch.planned_date} onChange={e=>setBatch({...batch,planned_date:e.target.value})} /></div><div><Label htmlFor="batch-notes">Notes</Label><Textarea id="batch-notes" value={batch.notes} onChange={e=>setBatch({...batch,notes:e.target.value})} /></div><Button type="submit" loading={createBatch.isPending}>Create batch</Button>
+    <Dialog open={batchOpen} onOpenChange={setBatchOpen}><DialogContent><DialogHeader><DialogTitle>Create distribution batch</DialogTitle></DialogHeader><form className="space-y-4" onSubmit={e=>{e.preventDefault();createBatch.mutate({...batch,program_id:batch.program_id || null,project_id:batch.project_id || null},{onSuccess:()=>{setBatchOpen(false);setBatch({name:'',planned_date:today(),notes:'',program_id:'',project_id:''});}});}}>
+      {scopePicker(batch,scope=>setBatch({...batch,...scope}))}<div><Label htmlFor="batch-name">Batch name</Label><Input id="batch-name" required value={batch.name} onChange={e=>setBatch({...batch,name:e.target.value})} /></div><div><Label htmlFor="batch-date">Planned date</Label><Input id="batch-date" type="date" required value={batch.planned_date} onChange={e=>setBatch({...batch,planned_date:e.target.value})} /></div><div><Label htmlFor="batch-notes">Notes</Label><Textarea id="batch-notes" value={batch.notes} onChange={e=>setBatch({...batch,notes:e.target.value})} /></div><Button type="submit" loading={createBatch.isPending}>Create batch</Button>
     </form></DialogContent></Dialog>
-    <Dialog open={itemOpen} onOpenChange={setItemOpen}><DialogContent className="max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>Plan distribution</DialogTitle></DialogHeader><form className="space-y-3" onSubmit={e=>{e.preventDefault();create.mutate({...item,need_type_id:item.need_type_id || null},{onSuccess:()=>{setItemOpen(false);setItem(initialItem());setSearch('');}});}}>
-      <div><Label htmlFor="distribution-search">Search recipients</Label><Input id="distribution-search" value={search} onChange={e=>setSearch(e.target.value)} /></div>
+    <Dialog open={itemOpen} onOpenChange={setItemOpen}><DialogContent className="max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>Plan distribution</DialogTitle></DialogHeader><form className="space-y-3" onSubmit={e=>{e.preventDefault();create.mutate({...item,need_type_id:item.need_type_id || null,program_id:item.program_id || null,project_id:item.project_id || null},{onSuccess:()=>{setItemOpen(false);setItem(initialItem());setSearch('');}});}}>
+      {batchId ? <p className="text-sm text-muted-foreground">Uses the selected batch’s programme and project.</p> : scopePicker(item,scope=>setItem({...item,...scope}))}<div><Label htmlFor="distribution-search">Search recipients</Label><Input id="distribution-search" value={search} onChange={e=>setSearch(e.target.value)} /></div>
       {people.error ? <p role="alert">{people.error.message}</p> : people.isLoading ? <Skeleton className="h-10" /> : <div><Label>Beneficiary</Label><Select value={item.beneficiary_id} onValueChange={beneficiary_id=>setItem({...item,beneficiary_id})}><SelectTrigger aria-label="Beneficiary"><SelectValue placeholder="Choose a beneficiary" /></SelectTrigger><SelectContent>{people.data?.map(p=><SelectItem key={p.id} value={p.id}>{p.display_name || [p.first_name,p.last_name].filter(Boolean).join(' ')}</SelectItem>)}</SelectContent></Select><p className="text-xs text-muted-foreground">Showing up to 50 permitted recipients. Search to find another person.</p></div>}
       <div><Label htmlFor="distribution-item">Item</Label><Input id="distribution-item" required value={item.item_description} onChange={e=>setItem({...item,item_description:e.target.value})} /></div>
       <div className="grid grid-cols-2 gap-3"><div><Label htmlFor="distribution-quantity">Quantity</Label><Input id="distribution-quantity" required type="number" min="0.001" step="any" value={item.quantity} onChange={e=>setItem({...item,quantity:Number(e.target.value)})} /></div><div><Label htmlFor="distribution-unit">Unit</Label><Input id="distribution-unit" required value={item.unit} onChange={e=>setItem({...item,unit:e.target.value})} /></div></div>

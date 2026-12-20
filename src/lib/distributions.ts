@@ -7,3 +7,7 @@ export function distributionSummary(rows: { status: string }[]) {
   const notCollected = rows.filter(row => isDistributionStatus(row.status, DISTRIBUTION_STATUS.NOT_COLLECTED)).length;
   return { total: rows.length, delivered, notCollected, deliveredPercent: rows.length ? Math.round(delivered / rows.length * 100) : 0 };
 }
+
+export function distributionScope(input: { program_id: string | null; project_id: string | null }, batch?: { program_id: string | null; project_id: string | null } | null) {
+  return batch ? { program_id: batch.program_id, project_id: batch.project_id } : input;
+}
