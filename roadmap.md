@@ -129,3 +129,16 @@
 - [ ] Finish removing allocation, donations, currencies and remaining money modules after replacing their donor/reporting readers.
 - [ ] Remove remaining donor/reporting money readers before dropping the ledger/allocation tables and shared money columns.
 - [~] Generated types updated; 318 frontend tests and 4 analytics privacy tests passed. Five retired/new paths reach sign-in without runtime errors. H2HO/Umazi/non-admin signed-in flows unavailable: user-managed authentication cannot mint test sessions.
+
+## I1 — Data catalogue and Explore (current request)
+- [x] Inventory: existing Analytics builder, saved views, privacy helpers, M&E forms/surveys, custom fields, scope helpers.
+- [x] Decision (user): keep the Analytics page for now; Explore is added beside it.
+- [x] Server catalogue + one allow-listed, run-as-caller query engine with <5 suppression; saved-view sharing; dashboards and tiles; indexes.
+- [ ] Exercise the engine against live data (grouping, filters, compare, forms, custom fields, suppression).
+- [ ] Server entry point for Explore reusing the shared privacy helpers, with tests.
+- [ ] Explore screen: dataset, measure, up to 2 breakdowns, filters, compare, chart suggestion, table, CSV/Excel.
+- [ ] Catalogue screen: search, fields, row counts, last updated, completeness.
+- [ ] Saved views (me / team / organisation) and pinning; custom dashboards with shared filters; pinned tiles on admin and programme dashboards.
+- [ ] Menu: Explore and Dashboards under Insight & Impact; list merged pages.
+- [ ] Map shading by county/sub-county for location breakdowns.
+- [ ] Verify the six yes/no checks; signed-in Umazi / non-admin checks depend on a test session.

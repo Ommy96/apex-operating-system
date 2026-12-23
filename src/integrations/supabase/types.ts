@@ -1091,27 +1091,39 @@ export type Database = {
       analytics_saved_views: {
         Row: {
           created_at: string
+          description: string | null
           id: string
+          kind: string
           name: string
           organization_id: string
           params: NonNullable<Json>
+          shared_with: string
+          updated_at: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          description?: string | null
           id?: string
+          kind?: string
           name: string
           organization_id: string
           params: NonNullable<Json>
+          shared_with?: string
+          updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
+          description?: string | null
           id?: string
+          kind?: string
           name?: string
           organization_id?: string
           params?: NonNullable<Json>
+          shared_with?: string
+          updated_at?: string
           user_id?: string
         }
         Relationships: [
@@ -7190,6 +7202,131 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations_public_view"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      explore_dashboard_tiles: {
+        Row: {
+          created_at: string
+          created_by: string
+          dashboard_id: string
+          id: string
+          organization_id: string
+          position: number
+          view_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          dashboard_id: string
+          id?: string
+          organization_id: string
+          position?: number
+          view_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          dashboard_id?: string
+          id?: string
+          organization_id?: string
+          position?: number
+          view_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "explore_dashboard_tiles_dashboard_id_fkey"
+            columns: ["dashboard_id"]
+            isOneToOne: false
+            referencedRelation: "explore_dashboards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "explore_dashboard_tiles_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "explore_dashboard_tiles_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations_public_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "explore_dashboard_tiles_view_id_fkey"
+            columns: ["view_id"]
+            isOneToOne: false
+            referencedRelation: "analytics_saved_views"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      explore_dashboards: {
+        Row: {
+          created_at: string
+          description: string | null
+          filters: NonNullable<Json>
+          id: string
+          name: string
+          organization_id: string
+          placement: string
+          program_id: string | null
+          shared_with: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string | null
+          filters?: NonNullable<Json>
+          id?: string
+          name: string
+          organization_id: string
+          placement?: string
+          program_id?: string | null
+          shared_with?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          filters?: NonNullable<Json>
+          id?: string
+          name?: string
+          organization_id?: string
+          placement?: string
+          program_id?: string | null
+          shared_with?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "explore_dashboards_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "explore_dashboards_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations_public_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "explore_dashboards_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "programs"
             referencedColumns: ["id"]
           },
         ]
@@ -18235,6 +18372,16 @@ export type Database = {
         Returns: boolean
       }
       donor_review_allowed: { Args: { _org: string }; Returns: boolean }
+      explore_catalogue: { Args: { _org: string }; Returns: Json }
+      explore_dataset_profile: {
+        Args: { _dataset: string; _org: string }
+        Returns: Json
+      }
+      explore_field_values: {
+        Args: { _dataset: string; _field: string; _org: string }
+        Returns: Json
+      }
+      explore_run: { Args: { _org: string; _spec: Json }; Returns: Json }
       find_potential_duplicates: {
         Args: { _org_id: string }
         Returns: {
