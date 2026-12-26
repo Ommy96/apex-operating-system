@@ -86,7 +86,7 @@ export function useExploreViews() {
     queryKey: [KEY, orgId, 'views'], enabled: !!orgId && !!user, staleTime: 30_000,
     queryFn: async (): Promise<ExploreView[]> => {
       const { data, error } = await db.from('analytics_saved_views').select('id, name, description, params, shared_with, user_id, created_at')
-        .eq('organization_id', orgId).eq('kind', 'explore').order('name');
+        .eq('organization_id', orgId).eq('kind', 'explore').is('deleted_at', null).order('name');
       if (error) throw new Error(error.message);
       return (data ?? []) as ExploreView[];
     },
@@ -95,7 +95,7 @@ export function useExploreViews() {
   const save = useMutation({
     mutationFn: async (v: { id?: string; name: string; description?: string | null; shared_with: ShareLevel; spec: ExploreSpec }): Promise<string> => {
       if (!orgId || !user) throw new Error('Please sign in again.');
-      const row = { name: v.name.trim(), description: v.description?.trim() || null, shared_with: v.shared_with, params: v.spec };
+      const row = { name: v.name.trim(), description: v.description?.trim() || null, shared_with: v.shared_with, params: v.spec, updated_by: user.id };
       if (v.id) {
         const res = await db.from('analytics_saved_views').update(row).eq('id', v.id).select('id');
         if (res.error) throw new Error(res.error.message);
@@ -111,7 +111,7 @@ export function useExploreViews() {
 
   const share = useMutation({
     mutationFn: async (v: { id: string; shared_with: ShareLevel }) => {
-      const res = await db.from('analytics_saved_views').update({ shared_with: v.shared_with }).eq('id', v.id).select('id');
+      const res = await db.from('analytics_saved_views').update({ shared_with: v.shared_with, updated_by: user?.id }).eq('id', v.id).select('id');
       if (res.error) throw new Error(res.error.message);
       if (!res.data?.length) throw new Error('Only the person who created this view can change who sees it.');
     },
@@ -120,7 +120,7 @@ export function useExploreViews() {
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      const res = await db.from('analytics_saved_views').delete().eq('id', id).select('id');
+      const res = await db.from('analytics_saved_views').update({ deleted_at: new Date().toISOString(), updated_by: user?.id }).eq('id', id).select('id');
       if (res.error) throw new Error(res.error.message);
       if (!res.data?.length) throw new Error('Only the person who created this view can delete it.');
     },
@@ -143,7 +143,7 @@ export function useExploreDashboards() {
     queryKey: [KEY, orgId, 'dashboards'], enabled: !!orgId && !!user, staleTime: 30_000,
     queryFn: async (): Promise<ExploreDashboard[]> => {
       const { data, error } = await db.from('explore_dashboards').select('id, name, description, shared_with, placement, program_id, filters, user_id, updated_at')
-        .eq('organization_id', orgId).order('name');
+        .eq('organization_id', orgId).is('deleted_at', null).order('name');
       if (error) throw new Error(error.message);
       return (data ?? []) as ExploreDashboard[];
     },
@@ -162,7 +162,7 @@ export function useExploreDashboards() {
 
   const update = useMutation({
     mutationFn: async (v: { id: string; patch: Partial<Pick<ExploreDashboard, 'name' | 'description' | 'shared_with' | 'filters'>> }) => {
-      const res = await db.from('explore_dashboards').update(v.patch).eq('id', v.id).select('id');
+      const res = await db.from('explore_dashboards').update({ ...v.patch, updated_by: user?.id }).eq('id', v.id).select('id');
       ensureWritten(res, 'This dashboard');
     },
     onSuccess: invalidate,
@@ -170,7 +170,7 @@ export function useExploreDashboards() {
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      const res = await db.from('explore_dashboards').delete().eq('id', id).select('id');
+      const res = await db.from('explore_dashboards').update({ deleted_at: new Date().toISOString(), updated_by: user?.id }).eq('id', id).select('id');
       if (res.error) throw new Error(res.error.message);
       if (!res.data?.length) throw new Error("Your role can't delete this dashboard.");
     },
@@ -180,7 +180,7 @@ export function useExploreDashboards() {
   /** Find the admin or programme dashboard, creating it the first time something is pinned there. */
   const ensurePlacement = async (placement: Placement, programId: string | null, name: string): Promise<string> => {
     if (!orgId) throw new Error('Please sign in again.');
-    let q = db.from('explore_dashboards').select('id').eq('organization_id', orgId).eq('placement', placement);
+    let q = db.from('explore_dashboards').select('id').eq('organization_id', orgId).eq('placement', placement).is('deleted_at', null);
     if (programId) q = q.eq('program_id', programId);
     const { data, error } = await q.limit(1);
     if (error) throw new Error(error.message);
@@ -201,7 +201,7 @@ export function useExploreDashboards() {
 
   const unpin = useMutation({
     mutationFn: async (tileId: string) => {
-      const res = await db.from('explore_dashboard_tiles').delete().eq('id', tileId).select('id');
+      const res = await db.from('explore_dashboard_tiles').update({ deleted_at: new Date().toISOString(), updated_by: user?.id }).eq('id', tileId).select('id');
       if (res.error) throw new Error(res.error.message);
       if (!res.data?.length) throw new Error("Your role can't change this dashboard.");
     },
@@ -216,7 +216,7 @@ export function useDashboardTiles(dashboardId: string | undefined) {
   return useQuery({
     queryKey: [KEY, orgId, 'tiles', dashboardId], enabled: !!orgId && !!dashboardId, staleTime: 30_000,
     queryFn: async (): Promise<ExploreTileRow[]> => {
-      const { data, error } = await db.from('explore_dashboard_tiles').select('id, dashboard_id, view_id, position').eq('dashboard_id', dashboardId).order('position');
+      const { data, error } = await db.from('explore_dashboard_tiles').select('id, dashboard_id, view_id, position').eq('dashboard_id', dashboardId).is('deleted_at', null).order('position');
       if (error) throw new Error(error.message);
       return (data ?? []) as ExploreTileRow[];
     },

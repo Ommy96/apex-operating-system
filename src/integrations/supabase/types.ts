@@ -1091,6 +1091,7 @@ export type Database = {
       analytics_saved_views: {
         Row: {
           created_at: string
+          deleted_at: string | null
           description: string | null
           id: string
           kind: string
@@ -1099,11 +1100,13 @@ export type Database = {
           params: NonNullable<Json>
           shared_with: string
           updated_at: string
+          updated_by: string | null
           user_id: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           id?: string
           kind?: string
@@ -1112,10 +1115,12 @@ export type Database = {
           params: NonNullable<Json>
           shared_with?: string
           updated_at?: string
+          updated_by?: string | null
           user_id: string
         }
         Update: {
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           id?: string
           kind?: string
@@ -1124,6 +1129,7 @@ export type Database = {
           params?: NonNullable<Json>
           shared_with?: string
           updated_at?: string
+          updated_by?: string | null
           user_id?: string
         }
         Relationships: [
@@ -7211,9 +7217,12 @@ export type Database = {
           created_at: string
           created_by: string
           dashboard_id: string
+          deleted_at: string | null
           id: string
           organization_id: string
           position: number
+          updated_at: string
+          updated_by: string | null
           view_id: string
         }
         ComputedFields: never
@@ -7221,18 +7230,24 @@ export type Database = {
           created_at?: string
           created_by: string
           dashboard_id: string
+          deleted_at?: string | null
           id?: string
           organization_id: string
           position?: number
+          updated_at?: string
+          updated_by?: string | null
           view_id: string
         }
         Update: {
           created_at?: string
           created_by?: string
           dashboard_id?: string
+          deleted_at?: string | null
           id?: string
           organization_id?: string
           position?: number
+          updated_at?: string
+          updated_by?: string | null
           view_id?: string
         }
         Relationships: [
@@ -7269,6 +7284,7 @@ export type Database = {
       explore_dashboards: {
         Row: {
           created_at: string
+          deleted_at: string | null
           description: string | null
           filters: NonNullable<Json>
           id: string
@@ -7278,11 +7294,13 @@ export type Database = {
           program_id: string | null
           shared_with: string
           updated_at: string
+          updated_by: string | null
           user_id: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           filters?: NonNullable<Json>
           id?: string
@@ -7292,10 +7310,12 @@ export type Database = {
           program_id?: string | null
           shared_with?: string
           updated_at?: string
+          updated_by?: string | null
           user_id: string
         }
         Update: {
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           filters?: NonNullable<Json>
           id?: string
@@ -7305,6 +7325,7 @@ export type Database = {
           program_id?: string | null
           shared_with?: string
           updated_at?: string
+          updated_by?: string | null
           user_id?: string
         }
         Relationships: [

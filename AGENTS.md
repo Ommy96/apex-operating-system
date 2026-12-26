@@ -51,3 +51,4 @@
 - confirmSuccess wraps the existing toast, only in confirmed-success branches; loading controls keep labels and block repeat submissions.
 - Dashboard counts share paginated active-status facts and one gated attention list.
 - Organisation owner is `organizations.owner_user_id` (trigger-guarded), never a role name; owner RPCs check it via auth.uid().
+
