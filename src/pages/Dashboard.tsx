@@ -1,3 +1,4 @@
+import { PinnedViews } from '@/components/explore/PinnedViews';
 import { Link, useNavigate } from 'react-router-dom';
 import { Plus, Users, HandCoins, Layers3, CheckSquare, ArrowUpRight, AlertTriangle, CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -92,6 +93,7 @@ const Dashboard = () => {
     {work.isError ? <SectionError label="work, deadlines and recent activity" retry={() => { void work.refetch(); }} /> : work.isLoading ? <Skeleton className="mb-4 h-12 w-full" /> : comingUp.length > 0 && <FoldSection id="dashboard-coming-up" title="Coming up" icon={CalendarDays} summary={`${comingUp.length} in the next 30 days`}><ul className="divide-y">{comingUp.map(item => <li key={item.id}><Link to={item.href} className="flex items-center justify-between gap-3 py-3 text-sm hover:text-primary"><span><span className="mr-2 text-xs text-muted-foreground">{item.kind}</span>{item.title}</span><span className="shrink-0 text-xs tabular-nums text-muted-foreground">{new Date(`${item.date}T12:00:00`).toLocaleDateString('en-KE', { day: 'numeric', month: 'short' })}</span></Link></li>)}</ul></FoldSection>}
     {recentCount > 0 && <FoldSection id="dashboard-recent-activity" title="Recent activity" summary={`${recentCount} events this week`}><ActivityFeed donations={activityDonations} receipts={recentReceipts} recentAdded={work.data?.recentAdded} /></FoldSection>}
     {!loading && setup.length > 0 && <section className="mt-6 border-t pt-5"><h2 className="mb-3 text-base font-semibold">Get set up</h2><ul className="grid gap-x-8 sm:grid-cols-2">{setup.map(item => <li key={item.title}><Link to={item.href} className="flex items-center gap-3 py-2.5 text-sm hover:text-primary"><span className="h-4 w-4 shrink-0 rounded-sm border border-muted-foreground/40" /><span>{item.title}</span><ArrowUpRight className="ml-auto h-3.5 w-3.5 text-muted-foreground" /></Link></li>)}</ul></section>}
+    <PinnedViews placement="admin" />
     {data.canCreateActivity && <Button size="icon" aria-label="New activity" onClick={() => navigate('/activities')} className="fixed bottom-20 right-5 z-header h-12 w-12 rounded-full shadow-lg md:hidden"><Plus className="h-5 w-5" /></Button>}
   </main>;
 };

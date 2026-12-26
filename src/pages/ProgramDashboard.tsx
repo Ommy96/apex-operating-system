@@ -1,3 +1,4 @@
+import { PinnedViews } from '@/components/explore/PinnedViews';
 import { PageHeroHeader } from "@/components/PageHeroHeader";
 import { useState, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -307,6 +308,7 @@ const ProgramDashboard = () => {
         )}
         {isOldTabActive("overview") && (
           <TabsContent value="overview" forceMount className="mt-6 space-y-6">
+            {programId && <PinnedViews placement="program" programId={programId} />}
             {programId && currentOrganization?.organization_id && (
               <ProgramOnlyEnrollments
                 programId={programId}

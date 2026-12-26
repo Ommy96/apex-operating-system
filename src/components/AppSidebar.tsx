@@ -355,6 +355,8 @@ export function AppSidebar() {
     {
       label: "Insight & Impact",
       items: [
+        { title: "Explore", url: "/explore", icon: BarChart3, show: can.viewReports || can.viewAnalytics },
+        { title: "Dashboards", url: "/dashboards", icon: LayoutDashboard, show: can.viewReports || can.viewAnalytics },
         { title: "Analytics", url: "/analytics", icon: BarChart3, show: can.viewReports || can.viewAnalytics },
         { title: "Impact & Outcomes", url: "/me", icon: TrendingUp, show: can.viewME, badgeCount: overdueCollections },
         { title: "Logframe & ToC", url: "/me?tab=logframe", icon: Network, show: can.viewME },

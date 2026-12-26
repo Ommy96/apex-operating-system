@@ -168,6 +168,8 @@ export function WorkspaceSidebar() {
         { title: "Grant Discovery", url: "/ai/grants", icon: Target, show: can.viewAI },
         { title: "Risk Intelligence", url: "/risk-intelligence", icon: ShieldAlert, show: can.viewRisk },
         { title: "Burn vs Impact", url: "/intelligence/burn-vs-impact", icon: TrendingUp, show: can.viewAnalytics || can.viewReports },
+        { title: "Explore", url: "/explore", icon: BarChart3, show: can.viewReports || can.viewAnalytics },
+        { title: "Dashboards", url: "/dashboards", icon: LayoutDashboard, show: can.viewReports || can.viewAnalytics },
         { title: "Analytics", url: "/analytics", icon: BarChart3, show: can.viewReports || can.viewAnalytics },
         { title: "Map view", url: "/map", icon: MapPin, show: can.viewPrograms },
       ],

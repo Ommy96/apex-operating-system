@@ -7,7 +7,7 @@ import {
   type ChartKind, type ExploreResult, type MeasureType,
 } from '@/lib/explore';
 
-const colour = (i: number) => `hsl(var(--chart-${(i % 6) + 1}))`;
+const colour = (i: number) => `hsl(var(--${['primary','info','warning','destructive','success','muted-foreground'][i % 6]}))`;
 const axis = { fontSize: 12, fill: 'hsl(var(--muted-foreground))' };
 const tooltipStyle = { background: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: 8, color: 'hsl(var(--popover-foreground))', fontSize: 12 };
 

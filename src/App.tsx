@@ -48,6 +48,9 @@ const EntityDataPage = lazyWithRetry(() => import("./pages/EntityDataPage"));
 const OrganizationSettings = lazyWithRetry(() => import("./pages/OrganizationSettings"));
 const InferaAdminDashboard = lazyWithRetry(() => import("./pages/InferaAdminDashboard"));
 const Analytics = lazyWithRetry(() => import("./pages/Analytics"));
+const Explore = lazyWithRetry(() => import("./pages/Explore"));
+const DataCatalogue = lazyWithRetry(() => import("./pages/DataCatalogue"));
+const ExploreDashboards = lazyWithRetry(() => import("./pages/ExploreDashboards"));
 const RoleManagement = lazyWithRetry(() => import("./pages/RoleManagement"));
 const AllocationEngine = lazyWithRetry(() => import("./pages/AllocationEngine"));
 const DonationsInbox = lazyWithRetry(() => import("./pages/DonationsInbox"));
@@ -426,6 +429,10 @@ const App = () => (
               </ProtectedRoute>
             } />
             <Route path="/reports-analytics" element={<Navigate to="/analytics" replace />} />
+            <Route path="/explore" element={<ProtectedRoute><DashboardLayout><LazyRoute><Explore /></LazyRoute></DashboardLayout></ProtectedRoute>} />
+            <Route path="/data-catalogue" element={<ProtectedRoute><DashboardLayout><LazyRoute><DataCatalogue /></LazyRoute></DashboardLayout></ProtectedRoute>} />
+            <Route path="/dashboards" element={<ProtectedRoute><DashboardLayout><LazyRoute><ExploreDashboards /></LazyRoute></DashboardLayout></ProtectedRoute>} />
+            <Route path="/dashboards/:dashboardId" element={<ProtectedRoute><DashboardLayout><LazyRoute><ExploreDashboards /></LazyRoute></DashboardLayout></ProtectedRoute>} />
             <Route path="/analytics" element={
               <ProtectedRoute>
                 <DashboardLayout><LazyRoute><Analytics /></LazyRoute></DashboardLayout>
