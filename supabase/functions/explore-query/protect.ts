@@ -18,7 +18,7 @@ export function protectTotal(total: Total | null | undefined, cells: Cell[], min
   return hide ? { ...HIDDEN } : total;
 }
 
-export function protectResult<T extends RawResult>(raw: T, requestedMinimum?: number) {
+export function protectResult(raw: RawResult, requestedMinimum?: number): RawResult & { cells: Cell[]; total: Total | null; previous_cells: Cell[] | null; previous_total: Total | null; minimum_cell_size: number } {
   const minimum = Math.max(validatedCellSize(requestedMinimum), validatedCellSize(raw.minimum_cell_size));
   const cells = protectCells(raw.cells, minimum);
   const previous = raw.previous_cells ? protectCells(raw.previous_cells, minimum) : null;
