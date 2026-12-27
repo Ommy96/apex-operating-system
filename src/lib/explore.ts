@@ -17,9 +17,9 @@ export type ShareLevel = typeof SHARE[keyof typeof SHARE];
 export const SHARE_LABELS: Record<ShareLevel, string> = { me: 'Only me', team: 'My team', organisation: 'Whole organisation' };
 export const PLACEMENT = { custom: 'custom', admin: 'admin', program: 'program' } as const;
 export type Placement = typeof PLACEMENT[keyof typeof PLACEMENT];
-export const CHART = { auto: 'auto', number: 'number', bar: 'bar', line: 'line', stacked: 'stacked', heatmap: 'heatmap', table: 'table' } as const;
+export const CHART = { auto: 'auto', number: 'number', bar: 'bar', line: 'line', stacked: 'stacked', heatmap: 'heatmap', map: 'map', table: 'table' } as const;
 export type ChartKind = typeof CHART[keyof typeof CHART];
-export const CHART_LABELS: Record<ChartKind, string> = { auto: 'Suggested', number: 'Single number', bar: 'Bar', line: 'Line', stacked: 'Stacked bar', heatmap: 'Cross-tab', table: 'Table only' };
+export const CHART_LABELS: Record<ChartKind, string> = { auto: 'Suggested', number: 'Single number', bar: 'Bar', line: 'Line', stacked: 'Stacked bar', heatmap: 'Cross-tab', map: 'County map', table: 'Table only' };
 export const TIME_GROUPS = [{ key: 't:week', label: 'Week' }, { key: 't:month', label: 'Month' }, { key: 't:quarter', label: 'Quarter' }, { key: 't:year', label: 'Year' }];
 export const SOURCE_LABELS: Record<string, string> = { core: 'Records', form: 'M&E forms', survey: 'Surveys' };
 export const OP_LABELS: Record<string, string> = { eq: 'is', neq: 'is not', gte: 'at least / on or after', lte: 'at most / on or before', contains: 'contains', is_set: 'is filled in', is_empty: 'is empty' };
@@ -183,6 +183,7 @@ export function suggestChart(types: (FieldType | null)[], secondValues = 0): Cha
 export function resolveChart(spec: ExploreSpec, ds: ExploreDataset | undefined, result: ExploreResult | undefined): ChartKind {
   const chosen = spec.chart ?? CHART.auto;
   if (!same(chosen, CHART.auto)) return chosen;
+  if (spec.groups.length === 1 && spec.groups[0] === 'd:county') return CHART.map;
   const second = new Set((result?.cells ?? []).map(c => c.g2)).size;
   return suggestChart(spec.groups.map(g => fieldTypeOf(ds, g)), second);
 }
@@ -268,3 +269,16 @@ export function completenessPct(filled: number | null | undefined, rows: number 
   return Math.round((filled / rows) * 100);
 }
 export const exploreLink = (spec: ExploreSpec, viewId?: string) => `/explore?q=${encodeURIComponent(encodeSpec(spec))}${viewId ? `&view=${viewId}` : ''}`;
+
+/** CSV formula protection applies to both user-defined field labels and category values. */
+export function exploreCsv(rows: Record<string, unknown>[]): string {
+  if (!rows.length) return '';
+  const headers = Array.from(new Set(rows.flatMap(r => Object.keys(r))));
+  const escape = (v: unknown): string => {
+    if (v == null) return '';
+    let raw = String(v);
+    if (typeof v === 'string' && /^[\s\u0000-\u001f]*[=+@\-]/.test(raw)) raw = "'" + raw;
+    return /[",\r\n]/.test(raw) ? '"' + raw.replace(/"/g, '""') + '"' : raw;
+  };
+  return [headers.map(escape).join(','), ...rows.map(r => headers.map(h => escape(r[h])).join(','))].join('\n');
+}

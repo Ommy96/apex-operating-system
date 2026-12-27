@@ -11,10 +11,11 @@ import { useExploreCatalogue, useExplorePrograms, useExploreQuery, useExploreVie
 import { usePermissions } from '@/hooks/usePermissions';
 import {
   CHART, CHART_LABELS, MEASURE, OP_LABELS, defaultSpec, decodeSpec, encodeSpec, fieldTypeOf, filterOptions, groupOptions,
-  labelOf, measureLabel, measureOptions, normaliseSpec, opNeedsValue, opsFor, resolveChart, specReady, toExportRows,
+  labelOf, measureLabel, measureOptions, normaliseSpec, opNeedsValue, opsFor, resolveChart, specReady, toExportRows, exploreCsv,
   type ChartKind, type ExploreSpec,
 } from '@/lib/explore';
-import { exportToCsv, exportToXlsx } from '@/lib/analyticsExport';
+import { exportToXlsx } from '@/lib/analyticsExport';
+import { downloadBlob } from '@/lib/fileDelivery';
 import { ExploreSelect, ExploreValue } from '@/components/explore/ExploreControls';
 import { ExploreChart, ExploreTable } from '@/components/explore/ExploreChart';
 import { SaveExploreView } from '@/components/explore/SaveExploreView';
@@ -57,7 +58,7 @@ export default function Explore() {
       { Detail: 'Measure', Value: mLabel }, { Detail: 'Privacy', Value: 'Cells below 5 distinct people show <5; hidden totals cannot be inferred.' },
       { Detail: 'Generated', Value: query.data.generated_at },
     ];
-    if (format === 'csv') exportToCsv(rows, `explore-${ds?.label ?? 'data'}`);
+    if (format === 'csv') downloadBlob(new Blob([exploreCsv(rows)], { type: 'text/csv;charset=utf-8' }), `explore-${spec.dataset.replace(/[^a-z0-9_-]/gi, '-')}.csv`);
     else exportToXlsx({ Results: rows, Context: metadata }, `explore-${ds?.label ?? 'data'}`);
     toast.success(`${format.toUpperCase()} download started`);
   };
@@ -95,7 +96,7 @@ export default function Explore() {
       </section>
       <section className="mt-6" aria-label="Answer">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-lg font-semibold">{mLabel}{g1 ? ` by ${g1}` : ''}{g2 ? ` and ${g2}` : ''}</h2>{spec.compare && query.data?.period.previous_from && <p className="mt-1 text-xs text-muted-foreground">Previous period: {query.data.period.previous_from} to {query.data.period.previous_to}</p>}</div>
-          <div className="flex items-end gap-2"><div className="w-40"><ExploreSelect label="Chart" value={spec.chart ?? CHART.auto} onChange={chart => update({ chart: chart as ChartKind })} options={Object.entries(CHART_LABELS).map(([key, label]) => ({ key, label, group: '' }))} /></div><Button variant="outline" size="icon" aria-label="Download CSV" disabled={!query.data || query.isFetching || !can.exportReports} onClick={() => download('csv')}><Download className="h-4 w-4" /></Button><Button variant="outline" disabled={!query.data || query.isFetching || !can.exportReports} onClick={() => download('xlsx')}>Excel</Button></div>
+          <div className="flex items-end gap-2"><div className="w-40"><ExploreSelect label="Chart" value={spec.chart ?? CHART.auto} onChange={chart => update({ chart: chart as ChartKind })} options={Object.entries(CHART_LABELS).map(([key, label]) => ({ key, label, group: '' }))} /></div><Button variant="outline" size="icon" aria-label="Download CSV" disabled={!query.data || query.isFetching || query.data.truncated || !can.exportReports} onClick={() => download('csv')}><Download className="h-4 w-4" /></Button><Button variant="outline" disabled={!query.data || query.isFetching || query.data.truncated || !can.exportReports} onClick={() => download('xlsx')}>Excel</Button></div>
         </div>
         {!ready ? <div className="rounded-lg border border-dashed py-12 text-center text-sm text-muted-foreground">Choose a dataset, then complete the measure and any filters to see your answer.</div>
           : query.isLoading || query.isFetching ? <Skeleton className="h-72 w-full" />

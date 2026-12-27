@@ -1,3 +1,4 @@
+import { ExploreCountyMap } from './ExploreCountyMap';
 import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -17,6 +18,7 @@ export function ExploreChart({ result, kind, g1Label, g2Label, measureLabel, mea
   const unit = isPercent(measureType) ? '%' : '';
   const total = result.total;
   if (kind === CHART.table) return null;
+  if (kind === CHART.map) return !g2Label && g1Label === 'County' ? <ExploreCountyMap result={result} measureType={measureType} /> : <p className="py-8 text-sm text-muted-foreground">The map supports one county breakdown. Other breakdowns are shown in the table.</p>;
   if (kind === CHART.number || !g1Label) {
     const prev = result.previous_total;
     const change = total && prev && !total.suppressed && !prev.suppressed ? changePct(total.value, prev.value) : null;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { toCsv } from '@/lib/analyticsExport';
 import {
-  applyDashboardFilters, canGroupBy, changePct, decodeSpec, defaultSpec, encodeSpec, formatValue, groupOptions, normaliseSpec, specReady,
+  applyDashboardFilters, canGroupBy, changePct, decodeSpec, defaultSpec, encodeSpec, formatValue, groupOptions, normaliseSpec, specReady, exploreCsv,
   suggestChart, toExportRows, toServerSpec, SUPPRESSED_LABEL, type ExploreDataset, type ExploreResult,
 } from '@/lib/explore';
 
@@ -105,4 +105,8 @@ describe('explore: dashboard filters', () => {
     expect(t.skipped).toEqual(['period', 'programme', 'location']);
     expect(t.spec.program_id).toBeUndefined();
   });
+});
+
+it('CSV escapes user-defined labels and values, including whitespace-prefixed formulas', () => {
+  expect(exploreCsv([{ '=SUM(A1)': '\t=HYPERLINK("x")', 'County, area': 'Nairobi' }])).toBe("'=SUM(A1),\"County, area\"\n\"'\t=HYPERLINK(\"\"x\"\")\",Nairobi");
 });
