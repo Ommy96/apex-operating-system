@@ -131,14 +131,12 @@
 - [~] Generated types updated; 318 frontend tests and 4 analytics privacy tests passed. Five retired/new paths reach sign-in without runtime errors. H2HO/Umazi/non-admin signed-in flows unavailable: user-managed authentication cannot mint test sessions.
 
 ## I1 — Data catalogue and Explore (current request)
-- [x] Inventory: existing Analytics builder, saved views, privacy helpers, M&E forms/surveys, custom fields, scope helpers.
-- [x] Decision (user): keep the Analytics page for now; Explore is added beside it.
-- [x] Server catalogue + one allow-listed, run-as-caller query engine with <5 suppression; saved-view sharing; dashboards and tiles; indexes.
-- [ ] Exercise the engine against live data (grouping, filters, compare, forms, custom fields, suppression).
-- [ ] Server entry point for Explore reusing the shared privacy helpers, with tests.
-- [ ] Explore screen: dataset, measure, up to 2 breakdowns, filters, compare, chart suggestion, table, CSV/Excel.
-- [ ] Catalogue screen: search, fields, row counts, last updated, completeness.
-- [ ] Saved views (me / team / organisation) and pinning; custom dashboards with shared filters; pinned tiles on admin and programme dashboards.
-- [ ] Menu: Explore and Dashboards under Insight & Impact; list merged pages.
-- [ ] Map shading by county/sub-county for location breakdowns.
-- [ ] Verify the six yes/no checks; signed-in Umazi / non-admin checks depend on a test session.
+- [x] Inventory and user decision: keep Analytics, its saved views and schedules; add Explore beside it.
+- [x] Server catalogue, dynamic forms/surveys/custom beneficiary fields, one allow-listed caller-scoped aggregation engine, protected percentages/cells/totals, indexes.
+- [x] Explore builder, compare totals, suggested charts, county map, table, safe CSV/Excel; catalogue with profiles; saved/shared views and dashboard pinning.
+- [x] Custom dashboard grid and common filters; admin/programme pinned views; Explore and Dashboards in both sidebars.
+- [x] Two review findings fixed: archived-view tile removal and full portable function definitions.
+- [x] Live authenticated-role SQL checks: form discovery, 3-person suppression, raw SQL refusal, programme-manager scope, Umazi isolation and orphan tile removal. Tests rolled back.
+- [x] Full suite 332 passed; component browser fixture verified protected table/CSV/chart/map and mobile/dark/light; signed-out routes work.
+- [ ] Actual signed-in screen/save/share/pin verification and timed under-a-minute flow — no test session can be minted on this user-managed backend.
+- [ ] Remaining I1 scope: sub-county boundaries, all legacy/programme-custom datasets, multi-beneficiary form attribution, database aggregate paging and 50k performance; details in docs/audits/Explore_I1_Verification.md.

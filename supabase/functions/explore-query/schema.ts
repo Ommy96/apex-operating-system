@@ -1,4 +1,4 @@
-import { z } from 'npm:zod@3';
+import { z } from 'https://esm.sh/zod@3.25.76';
 
 /**
  * The only shape Explore accepts. `.strict()` rejects every unknown key, so there is no
