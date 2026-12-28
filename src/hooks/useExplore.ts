@@ -13,8 +13,9 @@ function useOrgId() { return useOrganization().currentOrganization?.organization
 
 export function useExploreCatalogue() {
   const orgId = useOrgId();
+  const userId = useAuth().user?.id;
   return useQuery({
-    queryKey: [KEY, orgId, 'catalogue'], enabled: !!orgId, staleTime: 60_000,
+    queryKey: [KEY, orgId, 'catalogue', userId], enabled: !!orgId, staleTime: 60_000,
     queryFn: async (): Promise<ExploreDataset[]> => {
       const { data, error } = await db.rpc('explore_catalogue', { _org: orgId });
       if (error) throw new Error(error.message);
@@ -25,8 +26,9 @@ export function useExploreCatalogue() {
 
 export function useExploreProfile(dataset: string | undefined, enabled: boolean) {
   const orgId = useOrgId();
+  const userId = useAuth().user?.id;
   return useQuery({
-    queryKey: [KEY, orgId, 'profile', dataset], enabled: !!orgId && !!dataset && enabled, staleTime: 60_000,
+    queryKey: [KEY, orgId, 'profile', dataset, userId], enabled: !!orgId && !!dataset && enabled, staleTime: 60_000,
     queryFn: async (): Promise<{ rows: number; filled: Record<string, number> }> => {
       const { data, error } = await db.rpc('explore_dataset_profile', { _org: orgId, _dataset: dataset });
       if (error) throw new Error(error.message);
@@ -37,8 +39,9 @@ export function useExploreProfile(dataset: string | undefined, enabled: boolean)
 
 export function useExploreFieldValues(dataset: string | undefined, field: string | undefined, enabled = true) {
   const orgId = useOrgId();
+  const userId = useAuth().user?.id;
   return useQuery({
-    queryKey: [KEY, orgId, 'values', dataset, field], enabled: !!orgId && !!dataset && !!field && enabled, staleTime: 60_000,
+    queryKey: [KEY, orgId, 'values', dataset, field, userId], enabled: !!orgId && !!dataset && !!field && enabled, staleTime: 60_000,
     queryFn: async (): Promise<string[]> => {
       const { data, error } = await db.rpc('explore_field_values', { _org: orgId, _dataset: dataset, _field: field });
       if (error) throw new Error(error.message);
@@ -56,16 +59,18 @@ export async function runExplore(orgId: string, spec: ExploreSpec): Promise<Expl
 }
 export function useExploreQuery(spec: ExploreSpec | null, enabled: boolean) {
   const orgId = useOrgId();
+  const userId = useAuth().user?.id;
   return useQuery({
-    queryKey: [KEY, orgId, 'run', spec ? toServerSpec(spec) : null], enabled: !!orgId && !!spec && enabled, staleTime: 30_000, retry: false,
+    queryKey: [KEY, orgId, 'run', spec ? toServerSpec(spec) : null, userId], enabled: !!orgId && !!spec && enabled, staleTime: 30_000, retry: false,
     queryFn: () => runExplore(orgId!, spec!),
   });
 }
 
 export function useExplorePrograms() {
   const orgId = useOrgId();
+  const userId = useAuth().user?.id;
   return useQuery({
-    queryKey: [KEY, orgId, 'programmes'], enabled: !!orgId, staleTime: 300_000,
+    queryKey: [KEY, orgId, 'programmes', userId], enabled: !!orgId, staleTime: 300_000,
     queryFn: async (): Promise<{ id: string; name: string }[]> => {
       const { data, error } = await supabase.from('programs').select('id, name').eq('organization_id', orgId!).is('deleted_at', null).order('name');
       if (error) throw new Error(error.message);
@@ -83,7 +88,7 @@ export function useExploreViews() {
   const invalidate = () => qc.invalidateQueries({ queryKey: [KEY, orgId, 'views'] });
 
   const list = useQuery({
-    queryKey: [KEY, orgId, 'views'], enabled: !!orgId && !!user, staleTime: 30_000,
+    queryKey: [KEY, orgId, 'views', user?.id], enabled: !!orgId && !!user, staleTime: 30_000,
     queryFn: async (): Promise<ExploreView[]> => {
       const { data, error } = await db.from('analytics_saved_views').select('id, name, description, params, shared_with, user_id, created_at')
         .eq('organization_id', orgId).eq('kind', 'explore').is('deleted_at', null).order('name');
@@ -140,7 +145,7 @@ export function useExploreDashboards() {
   const invalidate = () => { qc.invalidateQueries({ queryKey: [KEY, orgId, 'dashboards'] }); qc.invalidateQueries({ queryKey: [KEY, orgId, 'tiles'] }); };
 
   const list = useQuery({
-    queryKey: [KEY, orgId, 'dashboards'], enabled: !!orgId && !!user, staleTime: 30_000,
+    queryKey: [KEY, orgId, 'dashboards', user?.id], enabled: !!orgId && !!user, staleTime: 30_000,
     queryFn: async (): Promise<ExploreDashboard[]> => {
       const { data, error } = await db.from('explore_dashboards').select('id, name, description, shared_with, placement, program_id, filters, user_id, updated_at')
         .eq('organization_id', orgId).is('deleted_at', null).order('name');
@@ -213,8 +218,9 @@ export function useExploreDashboards() {
 
 export function useDashboardTiles(dashboardId: string | undefined) {
   const orgId = useOrgId();
+  const userId = useAuth().user?.id;
   return useQuery({
-    queryKey: [KEY, orgId, 'tiles', dashboardId], enabled: !!orgId && !!dashboardId, staleTime: 30_000,
+    queryKey: [KEY, orgId, 'tiles', dashboardId, userId], enabled: !!orgId && !!dashboardId, staleTime: 30_000,
     queryFn: async (): Promise<ExploreTileRow[]> => {
       const { data, error } = await db.from('explore_dashboard_tiles').select('id, dashboard_id, view_id, position').eq('dashboard_id', dashboardId).is('deleted_at', null).order('position');
       if (error) throw new Error(error.message);

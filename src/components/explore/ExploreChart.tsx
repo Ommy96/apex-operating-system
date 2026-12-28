@@ -47,8 +47,8 @@ export function ExploreChart({ result, kind, g1Label, g2Label, measureLabel, mea
           <Tooltip contentStyle={tooltipStyle} />
           {hasPrev && <Legend wrapperStyle={{ fontSize: 12 }} />}
           {kind === CHART.line
-            ? <><Line type="monotone" dataKey="value" name={measureLabel} stroke={colour(0)} strokeWidth={2} dot={false} connectNulls={false} />{hasPrev && <Line type="monotone" dataKey="previous" name="Previous period" stroke={colour(5)} strokeDasharray="4 4" strokeWidth={2} dot={false} />}</>
-            : <><Bar dataKey="value" name={measureLabel} fill={colour(0)} radius={[4, 4, 0, 0]} />{hasPrev && <Bar dataKey="previous" name="Previous period" fill={colour(5)} radius={[4, 4, 0, 0]} />}</>}
+            ? <><Line isAnimationActive={false} type="monotone" dataKey="value" name={measureLabel} stroke={colour(0)} strokeWidth={2} dot={false} connectNulls={false} />{hasPrev && <Line isAnimationActive={false} type="monotone" dataKey="previous" name="Previous period" stroke={colour(5)} strokeDasharray="4 4" strokeWidth={2} dot={false} />}</>
+            : <><Bar isAnimationActive={false} dataKey="value" name={measureLabel} fill={colour(0)} radius={[4, 4, 0, 0]} />{hasPrev && <Bar isAnimationActive={false} dataKey="previous" name="Previous period" fill={colour(5)} radius={[4, 4, 0, 0]} />}</>}
         </Chart>
       </ResponsiveContainer>
     </div>{note}</div>;
@@ -79,8 +79,8 @@ export function ExploreChart({ result, kind, g1Label, g2Label, measureLabel, mea
         <Tooltip contentStyle={tooltipStyle} />
         <Legend wrapperStyle={{ fontSize: 12 }} />
         {series.map((s, i) => kind === CHART.line
-          ? <Line key={s} type="monotone" dataKey={s} stroke={colour(i)} strokeWidth={2} dot={false} />
-          : <Bar key={s} dataKey={s} fill={colour(i)} stackId={isPercent(measureType) ? undefined : 'a'} />)}
+          ? <Line isAnimationActive={false} key={s} type="monotone" dataKey={s} stroke={colour(i)} strokeWidth={2} dot={false} />
+          : <Bar isAnimationActive={false} key={s} dataKey={s} fill={colour(i)} stackId={isPercent(measureType) ? undefined : 'a'} />)}
       </Chart>
     </ResponsiveContainer>
   </div>
