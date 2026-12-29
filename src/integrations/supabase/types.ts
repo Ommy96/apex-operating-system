@@ -9141,6 +9141,8 @@ export type Database = {
       indicator_values: {
         Row: {
           actual_value: number
+          computation: NonNullable<Json>
+          computed: boolean
           computed_at: string | null
           created_at: string
           created_by: string | null
@@ -9161,6 +9163,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           actual_value: number
+          computation?: NonNullable<Json>
+          computed?: boolean
           computed_at?: string | null
           created_at?: string
           created_by?: string | null
@@ -9180,6 +9184,8 @@ export type Database = {
         }
         Update: {
           actual_value?: number
+          computation?: NonNullable<Json>
+          computed?: boolean
           computed_at?: string | null
           created_at?: string
           created_by?: string | null
@@ -18726,6 +18732,10 @@ export type Database = {
         Args: { p_beneficiary_id: string }
         Returns: undefined
       }
+      record_calculated_period: {
+        Args: { _end: string; _indicator: string; _start: string }
+        Returns: Json
+      }
       record_finance_archive_download: {
         Args: { _archive: string; _org: string }
         Returns: string
@@ -18795,6 +18805,10 @@ export type Database = {
         Returns: Json
       }
       rpc_allocate_donation: { Args: { _donation_id: string }; Returns: Json }
+      save_indicator_definition: {
+        Args: { _definition: Json; _indicator: string; _reason?: string }
+        Returns: string
+      }
       save_quality_rule: {
         Args: { _config: Json; _enabled: boolean; _id: string }
         Returns: string
