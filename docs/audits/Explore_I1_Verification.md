@@ -12,7 +12,7 @@ The user explicitly chose **Keep Analytics for now**. `/analytics`, its question
 
 ## Verification
 - Full frontend suite: 332 tests passed (58 files), including 14 Explore tests.
-- Five Deno request/privacy tests passed with an isolated Deno command; the tool runner's npm resolution problem was fixed by using a versioned HTTPS Zod import.
+- Five Deno request/privacy tests passed both with an isolated Deno command and the project edge-test runner after using a versioned HTTPS Zod import.
 - Live rollback-only SQL tests ran under `authenticated` with the H2HO owner and the Umazi non-admin identities: all 15 standard datasets and field profiles executed; catalogue and enrolment/needs questions executed; new M&E form and boolean question appeared without catalogue changes; temporary three-person activity attendance was suppressed; raw SQL and free-text grouping were rejected; the Umazi caller's H2HO request was refused.
 - Additional live authenticated-role SQL test: H2HO programme-manager enrolments matched the explicitly assigned programme/project scope, and differed from the whole-org count.
 - Additional live SQL test: a tile could be archived after its saved view was archived; inserting a new pin to the archived view was refused. Temporary test records were rolled back.

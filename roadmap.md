@@ -137,6 +137,6 @@
 - [x] Custom dashboard grid and common filters; admin/programme pinned views; Explore and Dashboards in both sidebars.
 - [x] Two review findings fixed: archived-view tile removal and full portable function definitions.
 - [x] Live authenticated-role SQL checks: form discovery, 3-person suppression, raw SQL refusal, programme-manager scope, Umazi isolation and orphan tile removal. Tests rolled back.
-- [x] Full suite 332 passed; component browser fixture verified protected table/CSV/chart/map and mobile/dark/light; signed-out routes work.
+- [x] Full suite 332 passed and five edge tests passed; component browser fixture verified protected table/CSV/chart/map and mobile/dark/light; signed-out routes work.
 - [ ] Actual signed-in screen/save/share/pin verification and timed under-a-minute flow — no test session can be minted on this user-managed backend.
 - [ ] Remaining I1 scope: sub-county boundaries, all legacy/programme-custom datasets, multi-beneficiary form attribution, database aggregate paging and 50k performance; details in docs/audits/Explore_I1_Verification.md.
