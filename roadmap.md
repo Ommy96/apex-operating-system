@@ -140,3 +140,9 @@
 - [x] Full suite 332 passed and five edge tests passed; component browser fixture verified protected table/CSV/chart/map and mobile/dark/light; signed-out routes work.
 - [ ] Actual signed-in screen/save/share/pin verification and timed under-a-minute flow — no test session can be minted on this user-managed backend.
 - [ ] Remaining I1 scope: sub-county boundaries, all legacy/programme-custom datasets, multi-beneficiary form attribution, database aggregate paging and 50k performance; details in docs/audits/Explore_I1_Verification.md.
+
+## I2 — Indicators that calculate themselves
+- [ ] Extend existing indicator definitions with protected Explore questions and ratio definitions.
+- [ ] Compute and save period drafts, lock approved periods, and schedule refresh without automatic approval.
+- [ ] Reuse targets/templates, add status/trend/disaggregation and source-quality feedback; extend logframe rollups.
+- [ ] Verify calculation changes, locks, donor compatibility and Umazi/non-admin denial; document gaps.
