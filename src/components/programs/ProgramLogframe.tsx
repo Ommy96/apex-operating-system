@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Trash2, Target, Goal, Boxes, Activity as ActivityIcon } from "lucide-react";
 import { toast } from "sonner";
+import { useLogframeIndicatorStatus } from "@/hooks/useCalculatedIndicator";
+import { rollupLogframe, rollupStatuses, INDICATOR_STATUS_CLASS } from "@/lib/calculatedIndicators";
 
 const LEVELS = [
   { key: "goal", label: "Goal", icon: Goal, color: "bg-primary/10 text-primary border-primary/20" },
@@ -42,6 +44,9 @@ export function ProgramLogframe({ programId, orgId }: Props) {
     },
     enabled: !!programId,
   });
+
+  const statusQuery = useLogframeIndicatorStatus(programId, entries);
+  const rollups = rollupLogframe(entries, statusQuery.data?.indicatorEntry ?? {}, statusQuery.data?.statusByIndicator ?? {});
 
   const create = useMutation({
     mutationFn: async (level: string) => {
@@ -108,10 +113,15 @@ export function ProgramLogframe({ programId, orgId }: Props) {
   }
 
   return (
+    <div className="space-y-3">
+    {statusQuery.error && <p role="alert" className="text-sm text-destructive">Could not load indicator status: {(statusQuery.error as Error).message} <button className="underline" onClick={() => { void statusQuery.refetch(); }}>Retry</button></p>}
+    <p className="text-xs text-muted-foreground">Latest recorded results · % of measured indicators on track. Entries without measurements stay unclassified.</p>
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
       {LEVELS.map(level => {
         const items = entries.filter((e: any) => e.level === level.key);
         const Icon = level.icon;
+        const levelIndicatorIds = Array.from(new Set(items.flatMap((e: any) => rollups[e.id]?.indicatorIds ?? [])));
+        const levelRollup = rollupStatuses(levelIndicatorIds.map(id => statusQuery.data?.statusByIndicator[id] ?? 'no_data'));
         return (
           <Card key={level.key} className="border-border/60">
             <CardContent className="p-4 space-y-3">
@@ -122,6 +132,7 @@ export function ProgramLogframe({ programId, orgId }: Props) {
                   </div>
                   <div>
                     <h3 className="text-sm font-semibold text-foreground">{level.label}</h3>
+                    {statusQuery.isLoading ? <Skeleton className="mt-1 h-4 w-24" /> : levelRollup.total > 0 && <Badge variant="outline" className={`mt-1 text-[10px] ${INDICATOR_STATUS_CLASS[levelRollup.status]}`}>{levelRollup.percentOnTrack == null ? 'No measured data' : `${levelRollup.percentOnTrack}% on track`}</Badge>}
                     <p className="text-[10px] text-muted-foreground">{items.length} item{items.length !== 1 ? "s" : ""}</p>
                   </div>
                 </div>
@@ -130,6 +141,7 @@ export function ProgramLogframe({ programId, orgId }: Props) {
               <div className="space-y-2">
                 {items.map((item: any) => (
                   <div key={item.id} className="rounded-lg border border-border/60 p-2 bg-muted/20 group">
+                    {rollups[item.id]?.total > 0 && <Badge variant="outline" className={`mb-2 text-[10px] ${INDICATOR_STATUS_CLASS[rollups[item.id].status]}`}>{rollups[item.id].percentOnTrack == null ? 'No measured data' : `${rollups[item.id].percentOnTrack}% on track`} · {rollups[item.id].measured}/{rollups[item.id].total} measured</Badge>}
                     {editingId === item.id ? (
                       <div className="space-y-2">
                         <Input value={draft.title} onChange={e => setDraft(p => ({ ...p, title: e.target.value }))} className="h-8 text-xs" />
@@ -175,6 +187,7 @@ export function ProgramLogframe({ programId, orgId }: Props) {
           </Card>
         );
       })}
+    </div>
     </div>
   );
 }

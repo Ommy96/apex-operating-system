@@ -26,6 +26,7 @@ import { DisaggregationPanel } from "@/components/indicators/DisaggregationPanel
 import { useDataQualityFlags } from "@/hooks/useDataQuality";
 import { IndicatorValueEntryForm } from '@/components/indicators/IndicatorValueEntryForm';
 import { ResultsPeriodPanel } from '@/components/indicators/ResultsPeriodPanel';
+import { readDefinition } from '@/lib/calculatedIndicators';
 
 function useIndicator(id?: string) {
   return useQuery({
@@ -61,6 +62,7 @@ export default function IndicatorDetail() {
 
   const hasValues = values.length > 0;
   const isPublished = indicator?.publish_status === "published";
+  const calculation = readDefinition(indicator?.formula_config);
 
   const onEdit = () => {
     setForm({
@@ -301,7 +303,7 @@ export default function IndicatorDetail() {
         </TabsContent>
 
         <TabsContent value="data" className="mt-4">
-          {recording ? <IndicatorValueEntryForm indicatorId={indicator.id} onSuccess={() => setRecording(false)} onCancel={() => setRecording(false)} /> : <Button className="mb-3" onClick={() => setRecording(true)}>Record measurement</Button>}
+          {calculation ? <p className="mb-3 text-sm text-muted-foreground">This indicator calculates from source data. Use Reporting periods to compute a draft or approve a period.</p> : recording ? <IndicatorValueEntryForm indicatorId={indicator.id} onSuccess={() => setRecording(false)} onCancel={() => setRecording(false)} /> : <Button className="mb-3" onClick={() => setRecording(true)}>Record measurement</Button>}
           <Card>
             <CardContent className="pt-6">
               {values.length === 0 ? (
@@ -319,7 +321,7 @@ export default function IndicatorDetail() {
                     {values.slice(0, 50).map((v) => (
                       <tr key={v.id} className="border-b">
                         <td className="py-2">{formatDisplayDate(v.period_start)} – {formatDisplayDate(v.period_end)}</td>
-                        <td className="py-2 tabular-nums">{v.actual_value}</td>
+                        <td className="py-2 tabular-nums">{v.actual_value ?? 'Unavailable / protected'}</td>
                         <td className="py-2 text-muted-foreground">{formatDisplayDate(v.created_at)}</td>
                       </tr>
                     ))}
@@ -330,7 +332,7 @@ export default function IndicatorDetail() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="reporting"><ResultsPeriodPanel indicatorId={indicator.id} organizationId={indicator.organization_id} /></TabsContent>
+        <TabsContent value="reporting"><ResultsPeriodPanel indicatorId={indicator.id} organizationId={indicator.organization_id} definition={calculation} /></TabsContent>
         <TabsContent value="disaggregation" className="mt-4">
           <DisaggregationPanel indicatorId={indicator.id} />
         </TabsContent>

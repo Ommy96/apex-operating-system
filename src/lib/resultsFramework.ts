@@ -16,6 +16,9 @@ export interface ResultMeasurement {
   current: number | null; numerator: number | null; denominator: number | null; direction: string;
   level: string | null; unit: string; period_start: string; period_end: string; limitations: string;
   calculation_method: string | null; percent?: number | null; donor_shareable: boolean; program_ids?: string[];
+  computed?: boolean; status?: string; previous?: number | null; trend?: 'up' | 'down' | 'flat' | null;
+  groups?: string[]; disaggregations?: import('@/lib/calculatedIndicators').DisaggregatedCell[];
+  quality?: { flags?: string[]; profile?: { rows: number | null; filled: Record<string, number | null> } | null; late_submissions?: string; duplicates?: string };
 }
 export function resultExportRow(result: ResultMeasurement) {
   return { ...result, percent: Object.prototype.hasOwnProperty.call(result, 'percent') ? result.percent : achievementPercentage(result.current, result.target, result.direction, result.denominator) };

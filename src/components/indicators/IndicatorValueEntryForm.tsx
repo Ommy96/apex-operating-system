@@ -10,6 +10,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { AlertTriangle, Info, Save, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { readDefinition } from '@/lib/calculatedIndicators';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface IndicatorValueEntryFormProps {
   indicatorId: string;
@@ -94,6 +96,11 @@ export function IndicatorValueEntryForm({ indicatorId, onSuccess, onCancel }: In
     },
   });
 
+  const source = useQuery({ queryKey: ['indicator-source', indicatorId], queryFn: async () => {
+    const { data, error } = await supabase.from('indicators').select('formula_config').eq('id', indicatorId).single();
+    if (error) throw error;
+    return readDefinition(data.formula_config);
+  } });
   const hasDisaggregations = categories.length > 0;
 
   // Calculate total from disaggregated values
@@ -129,6 +136,7 @@ export function IndicatorValueEntryForm({ indicatorId, onSuccess, onCancel }: In
   const saveMutation = useMutation({
     mutationFn: async () => {
       if (!orgId || !user) throw new Error('Missing context');
+      if (source.isLoading || source.error || source.data) throw new Error('This indicator calculates from source data. Use Reporting periods.');
       const notes = justification.trim() || null;
 
       if (hasDisaggregations) {
@@ -190,6 +198,9 @@ export function IndicatorValueEntryForm({ indicatorId, onSuccess, onCancel }: In
     onError: (e: any) => toast.error(e.message),
   });
 
+  if (source.isLoading) return <Skeleton className="h-48" />;
+  if (source.error) return <div role="alert" className="text-sm text-destructive">{(source.error as Error).message}<Button onClick={() => { void source.refetch(); }}>Retry</Button></div>;
+  if (source.data) return <div className="space-y-3 text-sm"><p>This indicator calculates from source data. Use Reporting periods to compute and approve a draft.</p><Button variant="outline" onClick={onCancel}>Close</Button></div>;
   return (
     <div className="space-y-4">
       {/* Period Selector */}

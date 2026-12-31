@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useOrganization } from './useOrganization';
 import { toast } from '@/hooks/use-toast';
+import { readDefinition } from '@/lib/calculatedIndicators';
 
 export interface IndicatorCategory {
   id: string;
@@ -399,6 +400,7 @@ export function useImportFromTemplate() {
           decimal_places: template.decimal_places,
           trend_direction: template.trend_direction,
           is_template: false,
+          calculation_method: readDefinition(template.formula_config) ? 'Calculated from protected Explore views; configure before computing.' : null,
         })
         .select()
         .single();

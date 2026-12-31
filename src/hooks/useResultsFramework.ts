@@ -23,7 +23,7 @@ export function useResultsFramework(indicatorId: string, start: string, end: str
     if (error) throw error;
     return data;
   }, onSuccess: () => {
-    ['results-snapshots', 'donor-results', 'analytics', 'results-preview'].forEach(key => qc.invalidateQueries({ queryKey: [key] }));
+    ['results-snapshots', 'donor-results', 'analytics', 'results-preview', 'logframe-status', 'donor-portal', 'donor-period-report'].forEach(key => qc.invalidateQueries({ queryKey: [key] }));
     toast({ title: 'Reporting period approved' });
   }, onError: (e: Error) => toast({ title: 'Approval failed', description: e.message, variant: 'destructive' }) });
   useRealtimeSubscription(['beneficiaries', 'beneficiary_services', 'beneficiary_progress_logs', 'indicator_values', 'indicators'].map(table => ({ table, orgId: organizationId, enabled: !!organizationId, queryKeys: [['results-preview']] })));
