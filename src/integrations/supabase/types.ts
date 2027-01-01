@@ -9140,7 +9140,7 @@ export type Database = {
       }
       indicator_values: {
         Row: {
-          actual_value: number
+          actual_value: number | null
           computation: NonNullable<Json>
           computed: boolean
           computed_at: string | null
@@ -9162,7 +9162,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          actual_value: number
+          actual_value?: number | null
           computation?: NonNullable<Json>
           computed?: boolean
           computed_at?: string | null
@@ -9183,7 +9183,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          actual_value?: number
+          actual_value?: number | null
           computation?: NonNullable<Json>
           computed?: boolean
           computed_at?: string | null
