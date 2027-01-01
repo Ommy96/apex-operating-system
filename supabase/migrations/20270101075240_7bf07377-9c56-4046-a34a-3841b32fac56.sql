@@ -1,0 +1,43 @@
+GRANT SELECT ON public.indicator_reporting_snapshots TO authenticated;
+DO $test$
+DECLARE h uuid:='a0000000-0000-0000-0000-000000000001'; u uuid:='79996490-a5d9-463c-a86c-fe6b64d8d9d2'; ind uuid; aid uuid; bids uuid[]; label text:='I2 temporary attendance verification'; r jsonb; sid uuid; sid2 uuid; rejected boolean; total_count int; male_count int;
+BEGIN
+ PERFORM set_config('request.jwt.claim.sub','a6b2b9dc-69e6-49d0-a404-34b90b7a6e98',true);
+ PERFORM set_config('request.jwt.claims','{"sub":"a6b2b9dc-69e6-49d0-a404-34b90b7a6e98","role":"authenticated"}',true);
+ PERFORM set_config('role','authenticated',true);
+ BEGIN
+ SELECT array_agg(id ORDER BY gender,id) INTO bids FROM (SELECT id,gender,row_number() OVER(PARTITION BY lower(gender::text) ORDER BY id) rn FROM public.beneficiaries WHERE organization_id=h AND deleted_at IS NULL AND lower(gender::text) IN ('male','female')) b WHERE rn<=20;
+ IF cardinality(bids)<>40 THEN RAISE EXCEPTION 'Test requires 20 male and 20 female beneficiaries'; END IF;
+ INSERT INTO public.activities(organization_id,program_id,project_id,name,type,status,scheduled_at) VALUES(h,'7ba5b377-b882-4ad0-af70-ec1dc1d5f7ec','b105bfcf-bdc7-4d55-ae28-b874e26c3777',label,'event','planned','2026-11-12') RETURNING id INTO aid;
+ INSERT INTO public.activity_participants(organization_id,activity_id,beneficiary_id,attended) SELECT h,aid,id,(rn<=10) FROM (SELECT b.id,row_number() OVER(PARTITION BY lower(b.gender::text) ORDER BY b.id) rn FROM public.beneficiaries b WHERE b.id=ANY(bids)) b;
+ ind:=gen_random_uuid();
+ INSERT INTO public.indicators(id,organization_id,name,code,description,unit,formula_type,formula_config,aggregation_period,calculation_method,target_value,program_ids,level) VALUES(ind,h,label,'I2-TEMP-VERIFY','Attendance records marked attended, by sex','percentage','percentage','{}','quarterly','Protected Explore calculation',80,ARRAY['7ba5b377-b882-4ad0-af70-ec1dc1d5f7ec'::uuid],'output');
+ PERFORM public.save_indicator_definition(ind,jsonb_build_object('view',jsonb_build_object('dataset','attendance','measure',jsonb_build_object('type','pct_yes','field','attended'),'groups',jsonb_build_array('d:sex'),'filters',jsonb_build_array(jsonb_build_object('field','f:activity','op','eq','value',label))),'denominator',null,'ratio_scale','percentage','period','termly','terms',jsonb_build_array(jsonb_build_object('start','2026-09-01','end','2026-12-20')),'on_track',80,'at_risk',50));
+ r:=public.record_calculated_period(ind,'2026-09-01','2026-12-20');
+ IF (r->>'current')::numeric<>50 OR (r->>'numerator')::numeric<>20 OR (r->>'denominator')::numeric<>40 THEN RAISE EXCEPTION 'Initial attendance must be 20/40 = 50%%: %',r; END IF;
+ IF jsonb_array_length(r->'disaggregations')<>3 THEN RAISE EXCEPTION 'Expected total plus sex disaggregation'; END IF;
+ SELECT count(*) INTO total_count FROM public.indicator_values WHERE indicator_id=ind;
+ PERFORM public.record_calculated_period(ind,'2026-09-01','2026-12-20');
+ IF (SELECT count(*) FROM public.indicator_values WHERE indicator_id=ind)<>total_count THEN RAISE EXCEPTION 'Draft recomputation duplicated rows'; END IF;
+ UPDATE public.activity_participants SET attended=true WHERE id IN (SELECT ap.id FROM public.activity_participants ap JOIN public.beneficiaries b ON b.id=ap.beneficiary_id WHERE ap.activity_id=aid AND lower(b.gender::text)='male' AND ap.attended=false ORDER BY ap.id LIMIT 5);
+ r:=public.record_calculated_period(ind,'2026-09-01','2026-12-20');
+ IF (r->>'current')::numeric<>62.5 OR (r->>'numerator')::numeric<>25 OR (r->>'denominator')::numeric<>40 THEN RAISE EXCEPTION 'Edited attendance must be 25/40 = 62.5%%: %',r; END IF;
+ sid:=public.approve_results_period(ind,'2026-09-01','2026-12-20');
+ IF (SELECT (snapshot->>'current')::numeric FROM public.indicator_reporting_snapshots WHERE id=sid)<>62.5 THEN RAISE EXCEPTION 'Approved donor-compatible snapshot disagrees'; END IF;
+ IF (SELECT (snapshot->>'numerator')::numeric FROM public.indicator_reporting_snapshots WHERE id=sid)<5 OR (SELECT (snapshot->>'denominator')::numeric-(snapshot->>'numerator')::numeric FROM public.indicator_reporting_snapshots WHERE id=sid)<5 THEN RAISE EXCEPTION 'Donor numerator/complement rules are not satisfied'; END IF;
+ rejected:=false; BEGIN PERFORM public.record_calculated_period(ind,'2026-09-01','2026-12-20'); EXCEPTION WHEN others THEN IF SQLERRM LIKE '%locked%' THEN rejected:=true; ELSE RAISE; END IF; END; IF NOT rejected THEN RAISE EXCEPTION 'Approved period recomputed'; END IF;
+ rejected:=false; BEGIN INSERT INTO public.indicator_values(indicator_id,period_start,period_end,actual_value) VALUES(ind,'2026-01-01','2026-02-01',999); EXCEPTION WHEN others THEN IF SQLERRM LIKE '%source data%' THEN rejected:=true; ELSE RAISE; END IF; END; IF NOT rejected THEN RAISE EXCEPTION 'Manual input accepted for source-backed indicator'; END IF;
+ rejected:=false; BEGIN PERFORM public.approve_results_period(ind,'2026-09-01','2026-12-20',sid,NULL); EXCEPTION WHEN others THEN IF SQLERRM LIKE '%reason%' THEN rejected:=true; ELSE RAISE; END IF; END; IF NOT rejected THEN RAISE EXCEPTION 'Amendment without reason accepted'; END IF;
+ sid2:=public.approve_results_period(ind,'2026-09-01','2026-12-20',sid,'Verified attendance correction');
+ IF (SELECT version FROM public.indicator_reporting_snapshots WHERE id=sid2)<>2 OR NOT EXISTS(SELECT 1 FROM public.indicator_reporting_snapshots WHERE id=sid AND version=1) THEN RAISE EXCEPTION 'Immutable amendment history failed'; END IF;
+ PERFORM set_config('request.jwt.claim.sub','3a5cfe63-2725-4ba8-b8eb-2b112e59c24e',true);
+ PERFORM set_config('request.jwt.claims','{"sub":"3a5cfe63-2725-4ba8-b8eb-2b112e59c24e","role":"authenticated"}',true);
+ rejected:=false; BEGIN PERFORM public.compute_results_indicator(ind,'2026-09-01','2026-12-20'); EXCEPTION WHEN others THEN IF SQLERRM LIKE '%access denied%' THEN rejected:=true; ELSE RAISE; END IF; END; IF NOT rejected THEN RAISE EXCEPTION 'Umazi member read H2HO indicator'; END IF;
+ rejected:=false; BEGIN PERFORM public.approve_results_period(ind,'2026-09-01','2026-12-20'); EXCEPTION WHEN others THEN IF SQLERRM LIKE '%access denied%' THEN rejected:=true; ELSE RAISE; END IF; END; IF NOT rejected THEN RAISE EXCEPTION 'Umazi non-admin approved H2HO indicator'; END IF;
+ IF app_private.calculated_indicator_allowed(u) OR public.donor_review_allowed(u) THEN RAISE EXCEPTION 'Umazi non-admin has computation or approval authority'; END IF;
+ RAISE EXCEPTION USING ERRCODE='P9999',MESSAGE='ROLLBACK_I2_VERIFICATION';
+ EXCEPTION WHEN SQLSTATE 'P9999' THEN NULL;
+ END;
+ PERFORM set_config('role','none',true);
+END $test$;
+NOTIFY pgrst,'reload schema';
