@@ -142,7 +142,13 @@
 - [ ] Remaining I1 scope: sub-county boundaries, all legacy/programme-custom datasets, multi-beneficiary form attribution, database aggregate paging and 50k performance; details in docs/audits/Explore_I1_Verification.md.
 
 ## I2 — Indicators that calculate themselves
-- [ ] Extend existing indicator definitions with protected Explore questions and ratio definitions.
-- [ ] Compute and save period drafts, lock approved periods, and schedule refresh without automatic approval.
-- [ ] Reuse targets/templates, add status/trend/disaggregation and source-quality feedback; extend logframe rollups.
-- [ ] Verify calculation changes, locks, donor compatibility and Umazi/non-admin denial; document gaps.
+- [x] Inventory; user chose exact term dates per indicator.
+- [x] Explore-based definitions (value or numerator/denominator), required disaggregations, periods, thresholds; manual entry blocked for source-backed indicators.
+- [x] Computed drafts, nightly refresh (02:14 UTC, drafts only), approval lock and reasoned amendments through existing snapshots; donor numerator/denominator rules preserved.
+- [x] Status, trend vs last period, protected disaggregation table, source-quality notes; logframe roll-up by entry and level.
+- [x] Library templates: attendance rate, needs met, distribution delivery rate, reach by sex/age, confirmed full sponsorship coverage; sponsorship coverage added as an Explore source without money.
+- [x] Rollback-only live checks: 20/40 → 25/40 after an attendance edit, idempotent drafts, locked approved period, amendment needs reason, 3-person cell withheld, Umazi non-admin denied. 338 tests; browser fixtures desktop/phone.
+- [ ] Targets per disaggregation; Theory of Change roll-up (only the logframe has it); late-submission and duplicate checks (shown as "Not assessed"); completeness is all-time, not per period.
+- [ ] Templates not built: transition rate, case resolution time, MUAC-screened children (no source fields in the catalogue yet). Attendance template uses activity attendance, not school registers.
+- [ ] Indicators covering more than one programme cannot be automated yet; nightly refresh failures are only written to the database log.
+- [ ] Signed-in screen checks as H2HO, Umazi and non-admin, and a real donor-portal read of a computed snapshot — no test session can be minted on this backend.

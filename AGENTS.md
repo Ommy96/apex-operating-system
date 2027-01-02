@@ -52,3 +52,5 @@
 - Dashboard counts share paginated active-status facts and one gated attention list.
 - Organisation owner is `organizations.owner_user_id` (trigger-guarded), never a role name; owner RPCs check it via auth.uid().
 
+
+- Calculated indicators store an Explore definition in `indicators.formula_config.explore_definition` and compute only through `app_private.calculate_indicator_view` (via `explore_run`); drafts are written by `record_calculated_period`, approval stays in the existing snapshot guard, and `src/lib/calculatedIndicators.ts` mirrors status/period rules — so suppression, scope and locked periods have one path.
